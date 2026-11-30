@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-30T13:09:41.988Z",
+  "conditions": {
+    "node": "v24.22.1",
+    "browser": "Playwright 1.56.1 Chromium",
+    "viewport": "1280 × 800",
+    "samples": 3,
+    "cache": "new context per sample",
+    "network": "local server, same Pages subpath, no throttling",
+    "limitations": "Local timings and heap are noisy; this is not physical iPhone or public-network performance."
+  },
+  "build": {
+    "before": {
+      "timesMs": [
+        1053.879833,
+        893.7744949999999,
+        878.515214
+      ],
+      "medianMs": 893.7744949999999,
+      "bytes": 2849199,
+      "files": 128,
+      "asset": "assets/a7be319f5e1a"
+    },
+    "after": {
+      "timesMs": [
+        865.5855319999996,
+        1156.315435,
+        981.579428
+      ],
+      "medianMs": 981.579428,
+      "bytes": 3049785,
+      "files": 136,
+      "asset": "assets/55220923504e"
+    }
+  },
+  "home": {
+    "before": [
+      {
+        "domContentLoadedMs": 281.29999999981374,
+        "loadMs": 281.29999999981374,
+        "bytes": 1475096,
+        "requests": 87,
+        "medicationBankLoaded": false,
+        "heapBytes": 4207876
+      },
+      {
+        "domContentLoadedMs": 177.6999999997206,
+        "loadMs": 177.6999999997206,
+        "bytes": 1475096,
+        "requests": 87,
+        "medicationBankLoaded": false,
+        "heapBytes": 4191488
+      },
+      {
+        "domContentLoadedMs": 174,
+        "loadMs": 174.10000000009313,
+        "bytes": 1475096,
+        "requests": 87,
+        "medicationBankLoaded": false,
+        "heapBytes": 4239556
+      }
+    ],
+    "after": [
+      {
+        "domContentLoadedMs": 98.10000000009313,
+        "loadMs": 98.10000000009313,
+        "bytes": 333706,
+        "requests": 36,
+        "medicationBankLoaded": false,
+        "heapBytes": 2663480
+      },
+      {
+        "domContentLoadedMs": 85.89999999990687,
+        "loadMs": 85.89999999990687,
+        "bytes": 333706,
+        "requests": 36,
+        "medicationBankLoaded": false,
+        "heapBytes": 2665480
+      },
+      {
+        "domContentLoadedMs": 94.29999999981374,
+        "loadMs": 94.39999999990687,
+        "bytes": 333706,
+        "requests": 36,
+        "medicationBankLoaded": false,
+        "heapBytes": 2638424
+      }
+    ]
+  },
+  "medication": [
+    {
+      "overviewReadyMs": 39.19506200000069,
+      "questionReadyMs": 77.04408300000068,
+      "totalBytes": 531438,
+      "totalRequests": 42,
+      "unrelatedRenderers": [],
+      "domNodes": 109,
+      "heapBytes": 4533884
+    },
+    {
+      "overviewReadyMs": 40.22325000000092,
+      "questionReadyMs": 84.54824200000076,
+      "totalBytes": 531438,
+      "totalRequests": 42,
+      "unrelatedRenderers": [],
+      "domNodes": 109,
+      "heapBytes": 4535720
+    },
+    {
+      "overviewReadyMs": 73.71066900000005,
+      "questionReadyMs": 109.76256400000057,
+      "totalBytes": 531438,
+      "totalRequests": 42,
+      "unrelatedRenderers": [],
+      "domNodes": 109,
+      "heapBytes": 4508644
+    }
+  ]
+}
