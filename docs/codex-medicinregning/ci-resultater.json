@@ -1,0 +1,368 @@
+{
+  "pr": {
+    "id": 46426549693,
+    "url": "https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/46426549693",
+    "sha": "5692725473b751876a4bacc54b946f09c4960217",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 141874998862,
+        "name": "validation / plan",
+        "conclusion": "success"
+      },
+      {
+        "id": 141875350131,
+        "name": "validation / core",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759387,
+        "name": "validation / regression (oxygen-journeys-desktop-easy)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759441,
+        "name": "validation / regression (digestion-audio-desktop)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759444,
+        "name": "validation / regression (oxygen-journeys-desktop-hard)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759471,
+        "name": "validation / regression (digestion-journeys-mobile)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759479,
+        "name": "validation / regression (oxygen-journeys-desktop-medium)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759486,
+        "name": "validation / regression (oxygen-layout)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759493,
+        "name": "validation / regression (blood-anatomy)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759510,
+        "name": "validation / regression (oxygen-journeys-mobile-easy)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759539,
+        "name": "validation / regression (medication-training)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759547,
+        "name": "validation / regression (digestion-layout)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759549,
+        "name": "validation / regression (oxygen-journeys-mobile-medium)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759567,
+        "name": "validation / regression (digestion-physiology)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759573,
+        "name": "validation / regression (digestion-resume-mobile)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759576,
+        "name": "validation / regression (digestion-resume-shared)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759603,
+        "name": "validation / regression (blood-journey)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759615,
+        "name": "validation / regression (oxygen-functional)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759647,
+        "name": "validation / regression (oxygen-journeys-mobile-hard)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759676,
+        "name": "validation / regression (digestion-resume-desktop)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759682,
+        "name": "validation / regression (digestion-journeys-desktop)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759687,
+        "name": "validation / regression (blood-controls)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759712,
+        "name": "validation / regression (dose-investigation)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876759736,
+        "name": "validation / regression (digestion-world)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141876760038,
+        "name": "validation / regression (digestion-audio-mobile)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141882080833,
+        "name": "validation / gate",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "pages": {
+    "id": 46428849073,
+    "url": "https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/46428849073",
+    "sha": "02fd2dbd0b1402f2663bde45434a1095b7313e80",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 141882861181,
+        "name": "build / plan",
+        "conclusion": "success"
+      },
+      {
+        "id": 141883140561,
+        "name": "build / core",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547272,
+        "name": "build / regression (digestion-journeys-desktop)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547366,
+        "name": "build / regression (digestion-journeys-mobile)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547374,
+        "name": "build / regression (dose-investigation)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547422,
+        "name": "build / regression (digestion-resume-mobile)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547424,
+        "name": "build / regression (digestion-physiology)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547448,
+        "name": "build / regression (oxygen-functional)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547459,
+        "name": "build / regression (oxygen-journeys-desktop-easy)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547471,
+        "name": "build / regression (oxygen-journeys-desktop-hard)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547505,
+        "name": "build / regression (oxygen-journeys-desktop-medium)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547525,
+        "name": "build / regression (digestion-audio-desktop)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547537,
+        "name": "build / regression (blood-controls)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547550,
+        "name": "build / regression (blood-anatomy)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547578,
+        "name": "build / regression (blood-journey)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547580,
+        "name": "build / regression (oxygen-journeys-mobile-easy)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547599,
+        "name": "build / regression (medication-training)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547630,
+        "name": "build / regression (digestion-layout)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547642,
+        "name": "build / regression (digestion-resume-desktop)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547644,
+        "name": "build / regression (digestion-audio-mobile)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547657,
+        "name": "build / regression (oxygen-layout)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547673,
+        "name": "build / regression (oxygen-journeys-mobile-medium)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547684,
+        "name": "build / regression (digestion-resume-shared)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884547703,
+        "name": "build / regression (digestion-world)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141884548285,
+        "name": "build / regression (oxygen-journeys-mobile-hard)",
+        "conclusion": "success"
+      },
+      {
+        "id": 141889990855,
+        "name": "build / gate",
+        "conclusion": "success"
+      },
+      {
+        "id": 141890066918,
+        "name": "prepare",
+        "conclusion": "success"
+      },
+      {
+        "id": 141890162731,
+        "name": "deploy",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "live": {
+    "id": 46431100559,
+    "url": "https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/46431100559",
+    "sha": "a3fe082d4769ba9c93c436a72c09adc66c2f1fcb",
+    "conclusion": "success",
+    "publishedCommit": "02fd2dbd0b1402f2663bde45434a1095b7313e80",
+    "jobs": [
+      {
+        "id": 141890794832,
+        "name": "live",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci --ignore-scripts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Kræv den nye offentliggjorte assetversion",
+            "conclusion": "success"
+          },
+          {
+            "name": "Offentlig platform, quiz, migration og backup",
+            "conclusion": "success"
+          },
+          {
+            "name": "Alle tre eksisterende spil på desktop og mobil",
+            "conclusion": "success"
+          },
+          {
+            "name": "Dødelig dosis, fire komplette offentlige gennemspilninger",
+            "conclusion": "success"
+          },
+          {
+            "name": "Medicinregning, alle 49 opgaver på desktop og mobil",
+            "conclusion": "success"
+          },
+          {
+            "name": "Bevar måleresultater",
+            "conclusion": "success"
+          },
+          {
+            "name": "Diagnostik ved fejl",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  }
+}
