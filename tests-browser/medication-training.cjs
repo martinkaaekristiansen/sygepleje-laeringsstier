@@ -23,10 +23,16 @@ async function action(p, name, value) {
 async function shot(p, name) {
   if (screens) {
     await p.evaluate(() => document.fonts.ready);
+    const y = await p.evaluate(() => {
+      const previous = scrollY;
+      scrollTo(0, 0);
+      return previous;
+    });
     await p.screenshot({
       path: path.join(output, name + '-' + p.viewportSize().width + '.png'),
       fullPage: true,
     });
+    await p.evaluate((previous) => scrollTo(0, previous), y);
   }
 }
 (async () => {

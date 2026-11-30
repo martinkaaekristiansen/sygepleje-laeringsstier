@@ -22,14 +22,14 @@ Samme lokale server, Pages-understi, Chromium/Playwright 1.56.1, 1280 × 800 og 
 | --- | ---: | ---: |
 | Forsidens ressourcer (ukomprimeret bytes) | 1475096 | 333706 |
 | Forsidens ressourcekald | 87 | 36 |
-| Forsidens load-event, median ms | 177.7 | 94.4 |
-| Forsidens JS-heap, median bytes | 4207876 | 2663480 |
-| Hele produktionsartefaktet, bytes | 2849199 | 3049785 |
-| Lokal build, median ms | 893.8 | 981.6 |
+| Forsidens load-event, median ms | 199.9 | 81.7 |
+| Forsidens JS-heap, median bytes | 4211816 | 2668648 |
+| Hele produktionsartefaktet, bytes | 2849199 | 3049811 |
+| Lokal build, median ms | 871.2 | 890.1 |
 
 Forsidens indlæste ressourceindhold falder **77.4 %**. Eksisterende spilrenderere og deres styles indlæses ved åbning. Opgavebanken indlæses ikke på forsiden. Visse fælles gamle datamoduler har fortsat afhængigheder; der påstås ikke, at alle 3D-relaterede bytes er fjernet.
 
-Fra allerede indlæst forside er Medicinregnings oversigt interaktiv efter median **40.2 ms**, og første opgave efter **84.5 ms**, inklusive testens klik. Samlet ressourceindhold er 531438 bytes og 42 kald: 197732 ekstra bytes til modulet. Ingen uvedkommende spilrenderere indlæses. Træningen har ingen vedvarende animationsløkke og ingen ekstra runtimebiblioteker.
+Fra allerede indlæst forside er Medicinregnings oversigt interaktiv efter median **41.9 ms**, og første opgave efter **77.1 ms**, inklusive testens klik. Samlet ressourceindhold er 531464 bytes og 42 kald: 197758 ekstra bytes til modulet. Ingen uvedkommende spilrenderere indlæses. Træningen har ingen vedvarende animationsløkke og ingen ekstra runtimebiblioteker.
 
 ## Begrænsninger
 
