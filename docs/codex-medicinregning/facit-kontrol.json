@@ -1,0 +1,934 @@
+{
+  "date": "2026-11-30",
+  "method": "49 separate literal arithmetic expressions in test/medication.test.js, transcribed from givens, independent of bank formula AST",
+  "allPassed": true,
+  "results": [
+    {
+      "id": "medicinregning-e01-q01",
+      "element": 1,
+      "number": 1,
+      "category": "Faste lægemidler",
+      "drug": "Paracetamol",
+      "expected": "2",
+      "independent": 2,
+      "unit": "Tabletter",
+      "passed": true,
+      "formula": "(D / S)",
+      "substitution": "(1000 / 500)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "paracetamol"
+      ]
+    },
+    {
+      "id": "medicinregning-e01-q02",
+      "element": 1,
+      "number": 2,
+      "category": "Flydende lægemidler",
+      "drug": "Morfin",
+      "expected": "0.75",
+      "independent": 0.75,
+      "unit": "ml",
+      "passed": true,
+      "formula": "(D / S)",
+      "substitution": "(7,5 / 10)",
+      "rounding": null,
+      "risk": "Opioider",
+      "sources": [
+        "morphine",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e01-q03",
+      "element": 1,
+      "number": 3,
+      "category": "Fortyndinger",
+      "drug": "Morfin",
+      "expected": "2",
+      "independent": 2,
+      "unit": "mg/ml",
+      "passed": true,
+      "formula": "((S1 × V1) / (V1 + A))",
+      "substitution": "((10 × 2) / (2 + 8))",
+      "rounding": null,
+      "risk": "Opioider",
+      "sources": [
+        "morphine",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e01-q04",
+      "element": 1,
+      "number": 4,
+      "category": "Infusioner",
+      "drug": "Natriumchlorid",
+      "expected": "125",
+      "independent": 125,
+      "unit": "ml/time",
+      "passed": true,
+      "formula": "(V / t)",
+      "substitution": "(500 / 4)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "saline"
+      ]
+    },
+    {
+      "id": "medicinregning-e01-q05",
+      "element": 1,
+      "number": 5,
+      "category": "Procentregning",
+      "drug": "Natriumchlorid",
+      "expected": "4.5",
+      "independent": 4.5,
+      "unit": "g",
+      "passed": true,
+      "formula": "((p / 100) × V)",
+      "substitution": "((0,9 / 100) × 500)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "saline"
+      ]
+    },
+    {
+      "id": "medicinregning-e01-q06",
+      "element": 1,
+      "number": 6,
+      "category": "Enhedsomregning",
+      "drug": "Digoxin",
+      "expected": "125",
+      "independent": 125,
+      "unit": "µg",
+      "passed": true,
+      "formula": "(D × 1000)",
+      "substitution": "(0,125 × 1000)",
+      "rounding": null,
+      "risk": "Digoxin",
+      "sources": [
+        "digoxin",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e01-q07",
+      "element": 1,
+      "number": 7,
+      "category": "Dosering efter vægt og overfladeareal",
+      "drug": "Paracetamol",
+      "expected": "300",
+      "independent": 300,
+      "unit": "mg",
+      "passed": true,
+      "formula": "(d × m)",
+      "substitution": "(15 × 20)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "paracetamol"
+      ]
+    },
+    {
+      "id": "medicinregning-e02-q01",
+      "element": 2,
+      "number": 1,
+      "category": "Faste lægemidler",
+      "drug": "Methotrexat",
+      "expected": "6",
+      "independent": 6,
+      "unit": "Tabletter",
+      "passed": true,
+      "formula": "(D / S)",
+      "substitution": "(15 / 2,5)",
+      "rounding": null,
+      "risk": "Lavdosismethotrexat",
+      "sources": [
+        "methotrexate",
+        "stps",
+        "methotrexate-safety"
+      ]
+    },
+    {
+      "id": "medicinregning-e02-q02",
+      "element": 2,
+      "number": 2,
+      "category": "Flydende lægemidler",
+      "drug": "Insulin",
+      "expected": "0.08",
+      "independent": 0.08,
+      "unit": "ml",
+      "passed": true,
+      "formula": "(D / S)",
+      "substitution": "(8 / 100)",
+      "rounding": null,
+      "risk": "Diabetesmedicin (insulin og øvrige antidiabetika)",
+      "sources": [
+        "insulin",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e02-q03",
+      "element": 2,
+      "number": 3,
+      "category": "Fortyndinger",
+      "drug": "Furosemid",
+      "expected": "2",
+      "independent": 2,
+      "unit": "mg/ml",
+      "passed": true,
+      "formula": "((S1 × V1) / V2)",
+      "substitution": "((10 × 4) / 20)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "furosemide"
+      ]
+    },
+    {
+      "id": "medicinregning-e02-q04",
+      "element": 2,
+      "number": 4,
+      "category": "Infusioner",
+      "drug": "Natriumchlorid",
+      "expected": "125",
+      "independent": 125,
+      "unit": "ml/time",
+      "passed": true,
+      "formula": "(V / t)",
+      "substitution": "(1000 / 8)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "saline"
+      ]
+    },
+    {
+      "id": "medicinregning-e02-q05",
+      "element": 2,
+      "number": 5,
+      "category": "Procentregning",
+      "drug": "Glucose",
+      "expected": "12.5",
+      "independent": 12.5,
+      "unit": "g",
+      "passed": true,
+      "formula": "((p / 100) × V)",
+      "substitution": "((5 / 100) × 250)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "glucose"
+      ]
+    },
+    {
+      "id": "medicinregning-e02-q06",
+      "element": 2,
+      "number": 6,
+      "category": "Enhedsomregning",
+      "drug": "Cefuroxim",
+      "expected": "1500",
+      "independent": 1500,
+      "unit": "mg",
+      "passed": true,
+      "formula": "(D × 1000)",
+      "substitution": "(1,5 × 1000)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "cefuroxime"
+      ]
+    },
+    {
+      "id": "medicinregning-e02-q07",
+      "element": 2,
+      "number": 7,
+      "category": "Dosering efter vægt og overfladeareal",
+      "drug": "Enoxaparin",
+      "expected": "80",
+      "independent": 80,
+      "unit": "mg",
+      "passed": true,
+      "formula": "(d × m)",
+      "substitution": "(1 × 80)",
+      "rounding": null,
+      "risk": "Blodfortyndende medicin",
+      "sources": [
+        "enoxaparin",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e03-q01",
+      "element": 3,
+      "number": 1,
+      "category": "Faste lægemidler",
+      "drug": "Metformin",
+      "expected": "4",
+      "independent": 4,
+      "unit": "Tabletter",
+      "passed": true,
+      "formula": "((D / S) × k)",
+      "substitution": "((1000 / 500) × 2)",
+      "rounding": null,
+      "risk": "Diabetesmedicin (insulin og øvrige antidiabetika)",
+      "sources": [
+        "metformin",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e03-q02",
+      "element": 3,
+      "number": 2,
+      "category": "Flydende lægemidler",
+      "drug": "Paracetamol",
+      "expected": "15",
+      "independent": 15,
+      "unit": "ml",
+      "passed": true,
+      "formula": "(D / S)",
+      "substitution": "(360 / 24)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "paracetamol"
+      ]
+    },
+    {
+      "id": "medicinregning-e03-q03",
+      "element": 3,
+      "number": 3,
+      "category": "Fortyndinger",
+      "drug": "Kaliumchlorid",
+      "expected": "40",
+      "independent": 40,
+      "unit": "mmol/l",
+      "passed": true,
+      "formula": "((S1 × V1) / (V2 / 1000))",
+      "substitution": "((1 × 10) / (250 / 1000))",
+      "rounding": null,
+      "risk": "Kalium",
+      "sources": [
+        "potassium",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e03-q04",
+      "element": 3,
+      "number": 4,
+      "category": "Infusioner",
+      "drug": "Cefuroxim",
+      "expected": "200",
+      "independent": 200,
+      "unit": "ml/time",
+      "passed": true,
+      "formula": "(V / (t / 60))",
+      "substitution": "(100 / (30 / 60))",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "cefuroxime"
+      ]
+    },
+    {
+      "id": "medicinregning-e03-q05",
+      "element": 3,
+      "number": 5,
+      "category": "Procentregning",
+      "drug": "Lidocain",
+      "expected": "10",
+      "independent": 10,
+      "unit": "mg/ml",
+      "passed": true,
+      "formula": "((p × 1000) / 100)",
+      "substitution": "((1 × 1000) / 100)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "lidocaine"
+      ]
+    },
+    {
+      "id": "medicinregning-e03-q06",
+      "element": 3,
+      "number": 6,
+      "category": "Enhedsomregning",
+      "drug": "Fentanyl",
+      "expected": "0.05",
+      "independent": 0.05,
+      "unit": "mg",
+      "passed": true,
+      "formula": "(D / 1000)",
+      "substitution": "(50 / 1000)",
+      "rounding": null,
+      "risk": "Opioider",
+      "sources": [
+        "fentanyl",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e03-q07",
+      "element": 3,
+      "number": 7,
+      "category": "Dosering efter vægt og overfladeareal",
+      "drug": "Fluorouracil",
+      "expected": "720",
+      "independent": 720,
+      "unit": "mg",
+      "passed": true,
+      "formula": "(d × BSA)",
+      "substitution": "(400 × 1,8)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "fluorouracil"
+      ]
+    },
+    {
+      "id": "medicinregning-e04-q01",
+      "element": 4,
+      "number": 1,
+      "category": "Faste lægemidler",
+      "drug": "Apixaban",
+      "expected": "4",
+      "independent": 4,
+      "unit": "Tabletter",
+      "passed": true,
+      "formula": "((D / S) × k)",
+      "substitution": "((5 / 2,5) × 2)",
+      "rounding": null,
+      "risk": "Blodfortyndende medicin",
+      "sources": [
+        "apixaban",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e04-q02",
+      "element": 4,
+      "number": 2,
+      "category": "Flydende lægemidler",
+      "drug": "Gentamicin",
+      "expected": "0.5",
+      "independent": 0.5,
+      "unit": "ml",
+      "passed": true,
+      "formula": "((D / 1000) / S)",
+      "substitution": "((20000 / 1000) / 40)",
+      "rounding": null,
+      "risk": "Gentamicin",
+      "sources": [
+        "gentamicin",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e04-q03",
+      "element": 4,
+      "number": 3,
+      "category": "Fortyndinger",
+      "drug": "Morfin",
+      "expected": "2",
+      "independent": 2,
+      "unit": "ml",
+      "passed": true,
+      "formula": "((S2 × V2) / S1)",
+      "substitution": "((1 × 20) / 10)",
+      "rounding": null,
+      "risk": "Opioider",
+      "sources": [
+        "morphine",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e04-q04",
+      "element": 4,
+      "number": 4,
+      "category": "Infusioner",
+      "drug": "Natriumchlorid",
+      "expected": "42",
+      "independent": 42,
+      "unit": "Dråber/min",
+      "passed": true,
+      "formula": "((V × k) / (t × 60))",
+      "substitution": "((500 × 20) / (4 × 60))",
+      "rounding": {
+        "digits": 0,
+        "mode": "half-up"
+      },
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "saline"
+      ]
+    },
+    {
+      "id": "medicinregning-e04-q05",
+      "element": 4,
+      "number": 5,
+      "category": "Procentregning",
+      "drug": "Furosemid",
+      "expected": "25",
+      "independent": 25,
+      "unit": "%",
+      "passed": true,
+      "formula": "(((D0 − D1) / D0) × 100)",
+      "substitution": "(((80 − 60) / 80) × 100)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "furosemide"
+      ]
+    },
+    {
+      "id": "medicinregning-e04-q06",
+      "element": 4,
+      "number": 6,
+      "category": "Enhedsomregning",
+      "drug": "Noradrenalin",
+      "expected": "2",
+      "independent": 2,
+      "unit": "µg/min",
+      "passed": true,
+      "formula": "((R × 1000) / 60)",
+      "substitution": "((0,12 × 1000) / 60)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "noradrenaline"
+      ]
+    },
+    {
+      "id": "medicinregning-e04-q07",
+      "element": 4,
+      "number": 7,
+      "category": "Dosering efter vægt og overfladeareal",
+      "drug": "Amoxicillin",
+      "expected": "400",
+      "independent": 400,
+      "unit": "mg",
+      "passed": true,
+      "formula": "((d × m) / k)",
+      "substitution": "((50 × 24) / 3)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "amoxicillin"
+      ]
+    },
+    {
+      "id": "medicinregning-e05-q01",
+      "element": 5,
+      "number": 1,
+      "category": "Faste lægemidler",
+      "drug": "Prednisolon",
+      "expected": "25",
+      "independent": 25,
+      "unit": "Tabletter",
+      "passed": true,
+      "formula": "((D / S) × k)",
+      "substitution": "((25 / 5) × 5)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "prednisolone"
+      ]
+    },
+    {
+      "id": "medicinregning-e05-q02",
+      "element": 5,
+      "number": 2,
+      "category": "Flydende lægemidler",
+      "drug": "Enoxaparin",
+      "expected": "0.7",
+      "independent": 0.7,
+      "unit": "ml",
+      "passed": true,
+      "formula": "(D / S)",
+      "substitution": "(70 / 100)",
+      "rounding": null,
+      "risk": "Blodfortyndende medicin",
+      "sources": [
+        "enoxaparin",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e05-q03",
+      "element": 5,
+      "number": 3,
+      "category": "Fortyndinger",
+      "drug": "Ceftriaxon",
+      "expected": "10",
+      "independent": 10,
+      "unit": "mg/ml",
+      "passed": true,
+      "formula": "(D / V2)",
+      "substitution": "(1000 / 100)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "ceftriaxone"
+      ]
+    },
+    {
+      "id": "medicinregning-e05-q04",
+      "element": 5,
+      "number": 4,
+      "category": "Infusioner",
+      "drug": "Heparin",
+      "expected": "12",
+      "independent": 12,
+      "unit": "ml/time",
+      "passed": true,
+      "formula": "(R / (D / V))",
+      "substitution": "(1200 / (25000 / 250))",
+      "rounding": null,
+      "risk": "Blodfortyndende medicin",
+      "sources": [
+        "heparin",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e05-q05",
+      "element": 5,
+      "number": 5,
+      "category": "Procentregning",
+      "drug": "Insulin glargin",
+      "expected": "25",
+      "independent": 25,
+      "unit": "%",
+      "passed": true,
+      "formula": "(((D1 − D0) / D0) × 100)",
+      "substitution": "(((30 − 24) / 24) × 100)",
+      "rounding": null,
+      "risk": "Diabetesmedicin (insulin og øvrige antidiabetika)",
+      "sources": [
+        "insulin-glargine",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e05-q06",
+      "element": 5,
+      "number": 6,
+      "category": "Enhedsomregning",
+      "drug": "Fentanyl",
+      "expected": "0.6",
+      "independent": 0.6,
+      "unit": "mg",
+      "passed": true,
+      "formula": "((R × t) / 1000)",
+      "substitution": "((25 × 24) / 1000)",
+      "rounding": null,
+      "risk": "Opioider",
+      "sources": [
+        "fentanyl-patch",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e05-q07",
+      "element": 5,
+      "number": 7,
+      "category": "Dosering efter vægt og overfladeareal",
+      "drug": "Oxaliplatin",
+      "expected": "170",
+      "independent": 170,
+      "unit": "mg",
+      "passed": true,
+      "formula": "(d × √(((h × m) / 3600)))",
+      "substitution": "(85 × √(((180 × 80) / 3600)))",
+      "rounding": {
+        "digits": 0,
+        "mode": "half-up"
+      },
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "oxaliplatin",
+        "mosteller"
+      ]
+    },
+    {
+      "id": "medicinregning-e06-q01",
+      "element": 6,
+      "number": 1,
+      "category": "Faste lægemidler",
+      "drug": "Methotrexat",
+      "expected": "28",
+      "independent": 28,
+      "unit": "Tabletter",
+      "passed": true,
+      "formula": "((D / S) × k)",
+      "substitution": "((17,5 / 2,5) × 4)",
+      "rounding": null,
+      "risk": "Lavdosismethotrexat",
+      "sources": [
+        "methotrexate",
+        "stps",
+        "methotrexate-safety"
+      ]
+    },
+    {
+      "id": "medicinregning-e06-q02",
+      "element": 6,
+      "number": 2,
+      "category": "Flydende lægemidler",
+      "drug": "Fentanyl",
+      "expected": "1.5",
+      "independent": 1.5,
+      "unit": "ml",
+      "passed": true,
+      "formula": "((D × 1000) / S)",
+      "substitution": "((0,075 × 1000) / 50)",
+      "rounding": null,
+      "risk": "Opioider",
+      "sources": [
+        "fentanyl",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e06-q03",
+      "element": 6,
+      "number": 3,
+      "category": "Fortyndinger",
+      "drug": "Noradrenalin",
+      "expected": "4",
+      "independent": 4,
+      "unit": "ml",
+      "passed": true,
+      "formula": "((S2 × V2) / (S1 × 1000))",
+      "substitution": "((80 × 50) / (1 × 1000))",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "noradrenaline"
+      ]
+    },
+    {
+      "id": "medicinregning-e06-q04",
+      "element": 6,
+      "number": 4,
+      "category": "Infusioner",
+      "drug": "Insulin",
+      "expected": "6",
+      "independent": 6,
+      "unit": "ml/time",
+      "passed": true,
+      "formula": "(R / (D / V))",
+      "substitution": "(6 / (50 / 50))",
+      "rounding": null,
+      "risk": "Diabetesmedicin (insulin og øvrige antidiabetika)",
+      "sources": [
+        "insulin",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e06-q05",
+      "element": 6,
+      "number": 5,
+      "category": "Procentregning",
+      "drug": "Glucose",
+      "expected": "200",
+      "independent": 200,
+      "unit": "ml",
+      "passed": true,
+      "formula": "(D / (p / 100))",
+      "substitution": "(20 / (10 / 100))",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "glucose"
+      ]
+    },
+    {
+      "id": "medicinregning-e06-q06",
+      "element": 6,
+      "number": 6,
+      "category": "Enhedsomregning",
+      "drug": "Kaliumchlorid",
+      "expected": "20",
+      "independent": 20,
+      "unit": "mmol",
+      "passed": true,
+      "formula": "(D × 1000)",
+      "substitution": "(0,02 × 1000)",
+      "rounding": null,
+      "risk": "Kalium",
+      "sources": [
+        "potassium",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e06-q07",
+      "element": 6,
+      "number": 7,
+      "category": "Dosering efter vægt og overfladeareal",
+      "drug": "Paracetamol",
+      "expected": "11.25",
+      "independent": 11.25,
+      "unit": "ml",
+      "passed": true,
+      "formula": "((d × m) / S)",
+      "substitution": "((15 × 18) / 24)",
+      "rounding": null,
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "paracetamol"
+      ]
+    },
+    {
+      "id": "medicinregning-e07-q01",
+      "element": 7,
+      "number": 1,
+      "category": "Faste lægemidler",
+      "drug": "Digoxin",
+      "expected": "14",
+      "independent": 14,
+      "unit": "Tabletter",
+      "passed": true,
+      "formula": "(((D × 1000) / S) × k)",
+      "substitution": "(((0,125 × 1000) / 62,5) × 7)",
+      "rounding": null,
+      "risk": "Digoxin",
+      "sources": [
+        "digoxin",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e07-q02",
+      "element": 7,
+      "number": 2,
+      "category": "Flydende lægemidler",
+      "drug": "Morfin",
+      "expected": "1",
+      "independent": 1,
+      "unit": "ml",
+      "passed": true,
+      "formula": "((D / S) − Va)",
+      "substitution": "((3 / 2) − 0,5)",
+      "rounding": null,
+      "risk": "Opioider",
+      "sources": [
+        "morphine",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e07-q03",
+      "element": 7,
+      "number": 3,
+      "category": "Fortyndinger",
+      "drug": "Anidulafungin",
+      "expected": "769.23",
+      "independent": 769.23,
+      "unit": "µg/ml",
+      "passed": true,
+      "formula": "((D × 1000) / (V1 + A))",
+      "substitution": "((100 × 1000) / (30 + 100))",
+      "rounding": {
+        "digits": 2,
+        "mode": "half-up"
+      },
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "anidulafungin"
+      ]
+    },
+    {
+      "id": "medicinregning-e07-q04",
+      "element": 7,
+      "number": 4,
+      "category": "Infusioner",
+      "drug": "Noradrenalin",
+      "expected": "4.5",
+      "independent": 4.5,
+      "unit": "ml/time",
+      "passed": true,
+      "formula": "((d × m × 60) / ((D × 1000) / V))",
+      "substitution": "((0,08 × 75 × 60) / ((4 × 1000) / 50))",
+      "rounding": {
+        "digits": 1,
+        "mode": "half-up"
+      },
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "noradrenaline"
+      ]
+    },
+    {
+      "id": "medicinregning-e07-q05",
+      "element": 7,
+      "number": 5,
+      "category": "Procentregning",
+      "drug": "Morfin",
+      "expected": "40",
+      "independent": 40,
+      "unit": "%",
+      "passed": true,
+      "formula": "(((D0 − (D0 × (1 − (p1 / 100)) × (1 − (p2 / 100)))) / D0) × 100)",
+      "substitution": "(((60 − (60 × (1 − (25 / 100)) × (1 − (20 / 100)))) / 60) × 100)",
+      "rounding": null,
+      "risk": "Opioider",
+      "sources": [
+        "morphine",
+        "stps"
+      ]
+    },
+    {
+      "id": "medicinregning-e07-q06",
+      "element": 7,
+      "number": 6,
+      "category": "Enhedsomregning",
+      "drug": "Noradrenalin",
+      "expected": "0.075",
+      "independent": 0.075,
+      "unit": "µg/kg/min",
+      "passed": true,
+      "formula": "((R × 1000) / (60 × m))",
+      "substitution": "((0,36 × 1000) / (60 × 80))",
+      "rounding": {
+        "digits": 3,
+        "mode": "half-up"
+      },
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "noradrenaline"
+      ]
+    },
+    {
+      "id": "medicinregning-e07-q07",
+      "element": 7,
+      "number": 7,
+      "category": "Dosering efter vægt og overfladeareal",
+      "drug": "Fluorouracil",
+      "expected": "14.75",
+      "independent": 14.75,
+      "unit": "ml",
+      "passed": true,
+      "formula": "((d × √(((h × m) / 3600))) / S)",
+      "substitution": "((400 × √(((170 × 72) / 3600))) / 50)",
+      "rounding": {
+        "digits": 2,
+        "mode": "half-up"
+      },
+      "risk": "Ikke blandt de syv STPS-grupper",
+      "sources": [
+        "fluorouracil",
+        "mosteller"
+      ]
+    }
+  ]
+}

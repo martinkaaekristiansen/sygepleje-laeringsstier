@@ -1,13 +1,11 @@
+import { MEDICATION_ID } from './medication-catalog.js';
+import { mountLazy } from './activity-loader.js';
 import { DIGESTION_ID } from './digestion-data.js';
 import { DOSE_ID } from './dose-catalog.js';
 import { OXYGEN_ID } from './oxygen-data.js';
-import { mountOxygen } from './oxygen-game.js';
-import { mountDigestion } from './digestion-game.js';
 import { backupFile, restoreFile } from './backup.js';
 import { CIRCULATION_ID } from './circulation-data.js';
-import { mountCirculation } from './circulation-learning.js';
 import { BLOOD_PATH_ID, levelStepId } from './blood-routes.js';
-import { mountBloodGame } from './blood-game.js';
 import { chooseAnswer, restartStep } from './quiz.js';
 import { ALL_SUBJECTS, semesterSubjects } from './subjects.js';
 import { subjects, safeURL, youtubeEmbed } from './data.js';
@@ -17,6 +15,8 @@ import { renderLearn } from './learner.js';
 import { esc, download } from './ui.js';
 import { openStorage } from './storage.js';
 import { emptyState, validateState } from './model.js';
+const sharedGameStyles = [new URL('./blood-game.css',import.meta.url).href,new URL('./journey-3d.css',import.meta.url).href,new URL('./blood-fullscreen.css',import.meta.url).href,new URL('./digestion.css',import.meta.url).href,new URL('./oxygen.css',import.meta.url).href];
+const medicationStyles=[new URL('./medication.css',import.meta.url).href];
 const $ = (selector) => document.querySelector(selector);
 const clone = (value) => structuredClone(value);
 let store,
@@ -94,6 +94,7 @@ function header() {
   return `<a class="skip-link" href="#main-content">Spring til indhold</a><header><a href="#/" class="brand"><span class="logo" aria-hidden="true">⌁</span>Læringsstier</a></header>`;
 }
 function learningView(path, stepIndex) {
+  if (path.id === MEDICATION_ID) return '<div id="medication-root"></div>';
   if (path.id === DOSE_ID) return '<div id="dose-root"></div>';
   if (path.id === OXYGEN_ID) return '<div id="oxygen-root"></div>';
   if (path.id === DIGESTION_ID) return '<div id="digestion-root"></div>';
@@ -144,7 +145,7 @@ function render(focus) {
     `<div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content" tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer><span class="brand small">⌁ Læringsstier</span><span>Ingen konto · Gemmes på din enhed</span><span>Version 0.15.0</span></footer>`;
   if (view === 'learn' && current === BLOOD_PATH_ID) {
     const path = state.paths.find((p) => p.id === current);
-    disposeGame = mountBloodGame($('#blood-root'), {
+    disposeGame = mountLazy($('#blood-root'), () => import('./blood-game.js'), 'mountBloodGame', {
       record: recordFor(path),
       initialLevel: path.steps[index].id.replace('blood-', ''),
       save: (options) => persist(options),
@@ -153,11 +154,11 @@ function render(focus) {
         index = path.steps.findIndex((s) => s.id === levelStepId(level));
         history.replaceState(null, '', pathRoute(path, path.steps[index]));
       },
-    });
+    }, sharedGameStyles);
   }
   if (view === 'learn' && current === CIRCULATION_ID) {
     const path = state.paths.find((p) => p.id === current);
-    disposeGame = mountCirculation($('#circulation-root'), {
+    disposeGame = mountLazy($('#circulation-root'), () => import('./circulation-learning.js'), 'mountCirculation', {
       record: recordFor(path),
       initialActivity: path.steps[index].id.replace('circulation-', ''),
       save: () => persist(),
@@ -166,11 +167,11 @@ function render(focus) {
         recordFor(path).last = path.steps[index].id;
         history.replaceState(null, '', pathRoute(path, path.steps[index]) + '/' + level);
       },
-    });
+    }, sharedGameStyles);
   }
   if (view === 'learn' && current === DIGESTION_ID) {
     const path = state.paths.find((p) => p.id === current);
-    disposeGame = mountDigestion($('#digestion-root'), {
+    disposeGame = mountLazy($('#digestion-root'), () => import('./digestion-game.js'), 'mountDigestion', {
       record: recordFor(path),
       initialCharacter: path.steps[index].id.replace('digestion-', ''),
       save: (options) => persist(options),
@@ -179,14 +180,14 @@ function render(focus) {
         recordFor(path).last = path.steps[index].id;
         history.replaceState(null, '', pathRoute(path, path.steps[index]));
       },
-    });
+    }, sharedGameStyles);
   }
   if (view === 'learn' && current === OXYGEN_ID) {
     const path = state.paths.find(p => p.id === current);
-    disposeGame = mountOxygen($('#oxygen-root'), {
+    disposeGame = mountLazy($('#oxygen-root'), () => import('./oxygen-game.js'), 'mountOxygen', {
       record: recordFor(path), initialLevel: path.steps[index].id.replace('oxygen-', ''), save: () => persist(),
       onLevel: level => { index = path.steps.findIndex(s => s.id === 'oxygen-' + level); recordFor(path).last = path.steps[index].id; history.replaceState(null, '', pathRoute(path, path.steps[index])); },
-    });
+    }, sharedGameStyles);
   }
   displayStorage();
   if (view === 'learn' && current === DOSE_ID) {
@@ -207,6 +208,18 @@ function render(focus) {
     }).catch(error => {
       if (root.isConnected) root.textContent = 'Spillet kunne ikke indlæses. Genindlæs siden. ' + error.message;
     });
+  }
+  if (view === 'learn' && current === MEDICATION_ID) {
+    const path=state.paths.find(p=>p.id===MEDICATION_ID);
+    disposeGame=mountLazy($('#medication-root'),()=>import('./medication-game.js'),'mountMedication',{
+      onProgress:summary=>{
+        const record=recordFor(path);
+        record.done=summary.complete?path.steps.map(s=>s.id):[];
+        record.reviewSteps=summary.activeErrors?path.steps.map(s=>s.id):[];
+        record.updatedAt=Date.now();
+        persist();
+      }
+    },medicationStyles);
   }
   $('.step-navigation')?.addEventListener('toggle', (e) => {
     expanded = e.target.open;
@@ -280,7 +293,7 @@ async function click(event) {
     }
     return;
   }
-  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game')) return;
+  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training')) return;
   const button = event.target.closest('button,[data-action]');
   if (!button || button.disabled) return;
   const d = button.dataset,

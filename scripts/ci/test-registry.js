@@ -1,6 +1,11 @@
 // Every existing browser entrypoint has an explicit role. Fixtures are listed
 // separately; adding a new test without classifying it fails the registry test.
 export const GROUPS = {
+  'medication-training': {
+    domains: ['medication'],
+    tags: ['journey', 'layout', 'storage'],
+    files: ['medication-training'],
+  },
   'dose-investigation': {
     domains: ['dose'],
     tags: ['journey', 'layout', 'storage'],

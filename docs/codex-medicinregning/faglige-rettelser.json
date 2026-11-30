@@ -1,0 +1,20 @@
+[
+  {
+    "question": "3.2",
+    "change": "Paracetamol24mg/ml beskrives som oral suspension (Panodil Junior); matematik uændret."
+  },
+  {
+    "question": "4.2",
+    "change": "Gentamicin40mg/ml erstatter den ikke verificerede danske digoxin-injektionsvæske. Dosis er20.000µg i en eksplicit omregningsøvelse til et4kg spædbarn>1uge. Sammeµg→mg→ml-struktur og samme facit0,5ml. Den manglende officielle risikogruppe er nu dækket.",
+    "old": "0,5 ml",
+    "new": "0,5 ml"
+  },
+  {
+    "question": "5.3",
+    "change": "Det overflødige antagne stamvolumen10ml fjernes; rekonstitution følger produktvejledningen. Samme1000mg, samlede100ml og facit10mg/ml."
+  },
+  {
+    "question": "6.7",
+    "change": "Paracetamol24mg/ml beskrives som oral suspension (Panodil Junior); matematik uændret."
+  }
+]
