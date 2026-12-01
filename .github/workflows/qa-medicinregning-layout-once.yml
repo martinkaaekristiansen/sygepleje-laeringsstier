@@ -1,0 +1,48 @@
+name: Kontrollér offentlig Medicinregning layout én gang
+on:
+  push:
+    branches: [qa-medicinregning-layout-20261201]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    env:
+      APP_URL: https://martinkaaekristiansen.github.io/sygepleje-laeringsstier/
+      EXPECTED_ASSET_HASH: e2e6d87f5e8c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f17855b83a2400b8d881b16d1efe1c51e1509850
+          persist-credentials: false
+          sparse-checkout: |
+            public
+            test
+            tests-browser
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Kræv den nye offentlige version
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const response=await fetch(process.env.APP_URL);
+          assert.equal(response.status,200);
+          assert((await response.text()).includes('./assets/'+process.env.EXPECTED_ASSET_HASH+'/app.js'));
+          JS
+      - name: Layout, lommeregner, opgavesæt og alle49 opgaver på desktop og mobil
+        run: node tests-browser/medication-training.cjs
+      - name: Gem offentlig kontrol
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: live-medicinregning-layout-resultater
+          path: artifacts/medication/browser-results.json
+          if-no-files-found: ignore
+          retention-days: 7
