@@ -11,7 +11,9 @@ const output = process.env.MEDICATION_OUTPUT || 'artifacts/medication',
 const read = (p) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
 async function action(p, name, value) {
   const target = p
-    .locator(`[data-med="${name}"]${value === undefined ? '' : `[data-value="${value}"]`}`)
+    .locator(
+      `[data-med="${name}"]${name === 'help' && value === undefined ? '[aria-expanded="false"]' : value === undefined ? '' : `[data-value="${value}"]`}`,
+    )
     .first();
   if (!(await target.isVisible()))
     await target.evaluate((el) => {
@@ -104,30 +106,62 @@ async function shot(p, name) {
       await p.locator('.med-check').click();
       assert.equal((await read(p)).questions[q.id].attempts.length, 0);
       assert.equal(Object.keys((await read(p)).errors).length, 0);
+      // Three independent hint boxes are always available, including level3 first.
+      assert.equal(await p.locator('[data-med=help]').count(), 3);
+      await action(p, 'question', bank.elements[6].questionIds[1]);
+      await action(p, 'help', '3');
+      assert.equal((await read(p)).questions[bank.elements[6].questionIds[1]].draft.help, 3);
+      assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 1);
+      await action(p, 'help', '3');
+      assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 0);
+      // Calculator uses no help, submits no answer and never replaces written work.
+      await p.locator('#med-work').fill('Bevar mine egne mellemregninger');
+      await action(p, 'calc-toggle');
+      await p.locator('#med-calc-expression').fill('(7,5 / 10) + 1');
+      await p.locator('#med-calc-expression').press('Enter');
+      assert.match(await p.locator('#med-calc-result').innerText(), /1,75/);
+      assert.equal((await read(p)).questions[bank.elements[6].questionIds[1]].attempts.length, 0);
+      assert.equal(await p.locator('#med-answer').inputValue(), '');
+      await p.reload();
+      await p.locator('#med-calc-expression').waitFor();
+      assert.equal(await p.locator('#med-calc-expression').inputValue(), '(7,5 / 10) + 1');
+      assert.match(await p.locator('#med-calc-result').innerText(), /1,75/);
+      assert.equal(await p.locator('#med-work').inputValue(), 'Bevar mine egne mellemregninger');
+      await action(p, 'calc-key', 'C');
+      for (const token of ['7', ',', '5', '÷', '1', '0', '=']) await action(p, 'calc-key', token);
+      assert.match(await p.locator('#med-calc-result').innerText(), /0,75/);
+      await p.locator('#med-calc-expression').fill('1/0');
+      await p.locator('#med-calc-expression').press('Enter');
+      assert.match(await p.locator('#med-calc-result').innerText(), /nul/);
+      await action(p, 'calc-key', 'C');
+      await shot(p, '09-lommeregner');
+      await action(p, 'calc-toggle');
+      assert.equal(await p.locator('#med-calc-panel').isVisible(), false);
+      await action(p, 'question', q.id);
       await p.locator('#med-work').fill('Dosis / styrke × dage = min beregning ≤ 7.');
       await p.locator('#med-answer').fill('15');
       await p.locator('#med-unit').selectOption('tablets');
       await action(p, 'help');
-      assert.equal(await p.locator('[data-hint]').count(), 1);
+      assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 1);
       await shot(p, '02-klinisk-formel');
       let work = await p.locator('#med-work').inputValue();
       await p.locator('.med-check').click();
       assert.equal((await read(p)).questions[q.id].draft.help, 2);
       assert.match(await p.locator('#med-feedback').innerText(), /Din enhed er korrekt/);
-      assert.equal(await p.locator('[data-hint]').count(), 2);
+      assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 2);
       assert((await p.locator('.med-variable-label').count()) > 0);
       await p.locator('#med-simple').check();
       assert.equal(await p.locator('#med-work').inputValue(), work);
       assert.equal(await p.locator('#med-answer').inputValue(), '15');
       assert.equal(await p.locator('#med-unit').inputValue(), 'tablets');
-      assert.equal(await p.locator('[data-hint]').count(), 2);
+      assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 2);
       assert(!/digoxin/i.test(await p.locator('#med-stem').innerText()));
       await shot(p, '03-forenklet-markeret');
       await p.locator('#med-answer').fill('14');
       await p.locator('#med-unit').selectOption('mg');
       await p.locator('.med-check').click();
       assert.match(await p.locator('#med-feedback').innerText(), /Din beregning er korrekt/);
-      assert.equal(await p.locator('[data-hint]').count(), 3);
+      assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 3);
       await shot(p, '04-tre-hjaelpeniveauer');
       await p.locator('#med-answer').fill('15');
       await p.locator('.med-check').click();
@@ -162,7 +196,7 @@ async function shot(p, name) {
       await p.reload();
       await p.locator('#med-work').waitFor();
       assert.equal(await p.locator('#med-work').inputValue(), work);
-      assert.equal(await p.locator('[data-hint]').count(), 3);
+      assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 3);
       await action(p, 'overview');
       await action(p, 'review');
       assert.equal(await p.locator('.med-review-list article').count(), 1);
@@ -171,7 +205,7 @@ async function shot(p, name) {
       assert.equal(await p.locator('#med-answer').inputValue(), '');
       assert.equal(await p.locator('#med-unit').inputValue(), '');
       assert.equal(await p.locator('#med-work').inputValue(), '');
-      assert.equal(await p.locator('[data-hint]').count(), 0);
+      assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 0);
       await action(p, 'help');
       await p.locator('#med-answer').fill('14');
       await p.locator('#med-unit').selectOption('tablets');
@@ -202,6 +236,16 @@ async function shot(p, name) {
         for (const id of element.questionIds) {
           if ((await read(p)).last.question !== id) await action(p, 'question', id);
           const question = bank.questions.find((q) => q.id === id);
+          if (id === 'medicinregning-e01-q03') {
+            await action(p, 'help', '1');
+            assert.equal(
+              await p.locator('#med-hint-content-1 msub').filter({ hasText: 'Vt' }).count(),
+              1,
+            );
+            await shot(p, '10-tilsat-volumen');
+            await action(p, 'help', '1');
+          }
+
           assert.equal(await p.locator('#med-unit option').count(), optionCount);
           await p
             .locator('#med-work')
@@ -295,10 +339,29 @@ async function shot(p, name) {
           const box = await p.locator('#med-answer').boundingBox(),
             unit = await p.locator('#med-unit').boundingBox();
           assert(box.width >= 90 && unit.width >= 100);
+          const heads = await p.locator('.med-hint-toggle').evaluateAll((nodes) =>
+            nodes.map((el) => {
+              const b = el.getBoundingClientRect();
+              return { x: b.x, y: b.y, width: b.width };
+            }),
+          );
+          assert(heads[0].x < heads[1].x && heads[1].x < heads[2].x);
+          assert(
+            heads.every((h) => Math.abs(h.y - heads[0].y) < 2),
+            'hint headings stay horizontal',
+          );
+          await action(p, 'calc-toggle');
+          assert.equal(await p.locator('#med-calc-panel').isVisible(), true);
+          assert(
+            await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+            'calculator overflow ' + width,
+          );
           await shot(p, '08-layout-' + width + 'x' + height);
+          await action(p, 'calc-toggle');
         }
         await p.setViewportSize({ width: 390, height: 844 });
         await p.locator('.medication-training').evaluate((el) => (el.style.fontSize = '200%'));
+        await action(p, 'calc-toggle');
         assert(
           await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           'text zoom',

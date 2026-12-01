@@ -451,9 +451,9 @@ export const medicationBank = {
       riskGroup: 'opioids',
       views: {
         clinical:
-          'En patient med postoperative smerter skal behandles med morfin. Til en beregningsøvelse anvendes {{V1}} morfin med en styrke på {{S1}}. Opløsningen fortyndes med {{A}} kompatibel fortyndingsvæske.\n\nHvad bliver styrken efter fortyndingen?\n\nAngiv svaret i mg/ml.',
+          'En patient med postoperative smerter skal behandles med morfin. Til en beregningsøvelse anvendes {{V1}} morfin med en styrke på {{S1}}. Opløsningen fortyndes med {{Vt}} kompatibel fortyndingsvæske.\n\nHvad bliver styrken efter fortyndingen?\n\nAngiv svaret i mg/ml.',
         simple:
-          'Du har {{V1}} lægemiddel med en styrke på {{S1}}. Du tilsætter {{A}} fortyndingsvæske.\n\nHvad bliver styrken efter fortyndingen?\n\nAngiv svaret i mg/ml.',
+          'Du har {{V1}} lægemiddel med en styrke på {{S1}}. Du tilsætter {{Vt}} fortyndingsvæske.\n\nHvad bliver styrken efter fortyndingen?\n\nAngiv svaret i mg/ml.',
       },
       variables: {
         S1: {
@@ -472,7 +472,7 @@ export const medicationBank = {
           label: 'Startvolumen',
           role: 'volume',
         },
-        A: {
+        Vt: {
           value: '8',
           unit: 'ml',
           display: '8 ml',
@@ -486,13 +486,13 @@ export const medicationBank = {
         unit: 'mg_per_ml',
       },
       rounding: null,
-      formula: ['/', ['*', 'S1', 'V1'], ['+', 'V1', 'A']],
+      formula: ['/', ['*', 'S1', 'V1'], ['+', 'V1', 'Vt']],
       outputSymbol: 'S2',
       hints: [
         {
           equations: [
             ['D', ['*', 'S1', 'V1']],
-            ['V2', ['+', 'V1', 'A']],
+            ['V2', ['+', 'V1', 'Vt']],
             ['S2', ['/', 'D', 'V2']],
           ],
           explanation:
@@ -509,7 +509,7 @@ export const medicationBank = {
               unit: 'ml',
             },
             {
-              symbol: 'A',
+              symbol: 'Vt',
               label: 'Tilsat volumen',
               unit: 'ml',
             },
@@ -531,10 +531,10 @@ export const medicationBank = {
           ],
         },
         {
-          variables: ['S1', 'V1', 'A'],
+          variables: ['S1', 'V1', 'Vt'],
         },
         {
-          expression: ['/', ['*', 'S1', 'V1'], ['+', 'V1', 'A']],
+          expression: ['/', ['*', 'S1', 'V1'], ['+', 'V1', 'Vt']],
           explanation:
             'Lægemiddelmængden bevares. Læg startvolumen og tilsat volumen sammen før divisionen.',
         },
@@ -4005,9 +4005,9 @@ export const medicationBank = {
       riskGroup: null,
       views: {
         clinical:
-          'En patient med invasiv svampeinfektion skal behandles med anidulafungin. Et hætteglas med {{D}} tørstof rekonstitueres med {{V1}} sterilt vand. I denne beregningsopgave er stamopløsningens samlede volumen {{V1}}.\n\nHele stamopløsningen overføres til {{A}} kompatibel infusionsvæske. Det samlede slutvolumen er dermed {{V2}}.\n\nHvad bliver styrken af infusionsopløsningen?\n\nAngiv svaret i µg/ml afrundet til to decimaler.',
+          'En patient med invasiv svampeinfektion skal behandles med anidulafungin. Et hætteglas med {{D}} tørstof rekonstitueres med {{V1}} sterilt vand. I denne beregningsopgave er stamopløsningens samlede volumen {{V1}}.\n\nHele stamopløsningen overføres til {{Vt}} kompatibel infusionsvæske. Det samlede slutvolumen er dermed {{V2}}.\n\nHvad bliver styrken af infusionsopløsningen?\n\nAngiv svaret i µg/ml afrundet til to decimaler.',
         simple:
-          '{{D}} tørstof rekonstitueres til et samlet volumen på {{V1}}. Hele stamopløsningen tilsættes {{A}} infusionsvæske, så slutvolumen bliver {{V2}}.\n\nBeregn den endelige styrke i µg/ml, afrundet til to decimaler.',
+          '{{D}} tørstof rekonstitueres til et samlet volumen på {{V1}}. Hele stamopløsningen tilsættes {{Vt}} infusionsvæske, så slutvolumen bliver {{V2}}.\n\nBeregn den endelige styrke i µg/ml, afrundet til to decimaler.',
       },
       variables: {
         D: {
@@ -4026,7 +4026,7 @@ export const medicationBank = {
           label: 'Startvolumen',
           role: 'volume',
         },
-        A: {
+        Vt: {
           value: '100',
           unit: 'ml',
           display: '100 ml',
@@ -4051,13 +4051,13 @@ export const medicationBank = {
         digits: 2,
         mode: 'half-up',
       },
-      formula: ['/', ['*', 'D', 1000], ['+', 'V1', 'A']],
+      formula: ['/', ['*', 'D', 1000], ['+', 'V1', 'Vt']],
       outputSymbol: 'S2',
       hints: [
         {
           equations: [
             ['D (µg)', ['*', 'D', 1000]],
-            ['V2', ['+', 'V1', 'A']],
+            ['V2', ['+', 'V1', 'Vt']],
             ['S2', ['/', 'D (µg)', 'V2']],
           ],
           explanation:
@@ -4074,7 +4074,7 @@ export const medicationBank = {
               unit: 'ml',
             },
             {
-              symbol: 'A',
+              symbol: 'Vt',
               label: 'Tilsat volumen',
               unit: 'ml',
             },
@@ -4096,10 +4096,10 @@ export const medicationBank = {
           ],
         },
         {
-          variables: ['D', 'V1', 'A', 'V2'],
+          variables: ['D', 'V1', 'Vt', 'V2'],
         },
         {
-          expression: ['/', ['*', 'D', 1000], ['+', 'V1', 'A']],
+          expression: ['/', ['*', 'D', 1000], ['+', 'V1', 'Vt']],
           explanation:
             'Omregn mg til µg. Læg de oplyste volumener sammen og afrund først slutresultatet.',
         },

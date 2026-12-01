@@ -1,6 +1,5 @@
 import { medicationBank as defaultBank } from './medication-bank.js';
 import {
-  freshDraft,
   getQuestion,
   currentRecord,
   openQuestion,
@@ -15,7 +14,7 @@ import {
   bankErrors,
 } from './medication-engine.js';
 import { openMedicationStore } from './medication-storage.js';
-import { mathHTML, formatNumber } from './medication-math.js';
+import { mathHTML, formatNumber, calculatorResult } from './medication-math.js';
 import { esc, download } from './ui.js';
 const e = esc;
 const button = (label, action, value = '', extra = '') =>
@@ -118,17 +117,93 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       .join('');
   }
   function helpers(q, r) {
-    const h = r.draft.help;
-    return `<h2>Gradueret hjælp</h2>${h >= 1 ? `<section class="med-hint" data-hint="1"><h3>Hjælp 1 · Formlen</h3>${q.hints[0].equations.map(([lhs, expr]) => mathHTML(lhs, expr)).join('')}<dl class="med-definitions">${q.hints[0].definitions.map((v) => `<div><dt>${e(v.symbol)}</dt><dd>${e(v.label)}${v.unit ? ' · ' + e(v.unit) : ''}</dd></div>`).join('')}</dl></section>` : ''}${
-      h >= 2
-        ? `<section class="med-hint" data-hint="2"><h3>Hjælp 2 · Relevante oplysninger</h3><p>De samme oplysninger er markeret i opgaven med labels og farver.</p><dl class="med-variables">${q.hints[1].variables
-            .map((id) => {
-              const v = q.variables[id];
-              return `<div class="med-${e(v.role)}"><dt>${e(v.label)} (${e(id)})</dt><dd>${e(formatNumber(v.value))} ${e(v.unit)}</dd></div>`;
-            })
-            .join('')}</dl></section>`
-        : ''
-    }${h >= 3 ? `<section class="med-hint" data-hint="3"><h3 tabindex="-1">Hjælp 3 · Opsætning af udregningen</h3>${mathHTML(q.outputSymbol, q.hints[2].expression, q.variables, true, q.outputUnit)}<p>${e(q.hints[2].explanation)}</p><p>Udfør selv den sidste beregning.</p></section>` : ''}${h < 3 ? button(['Vis formlen', 'Vis de relevante tal', 'Vis udregningen'][h], 'help', '', 'class="secondary"') : ''}`;
+    const opened = r.draft.helpOpen || [1, 2, 3].map((n) => r.draft.help >= n);
+    const contents = [
+      q.hints[0].equations.map(([lhs, expr]) => mathHTML(lhs, expr)).join('') +
+        `<dl class="med-definitions">${q.hints[0].definitions.map((v) => `<div><dt>${e(v.symbol === 'Vt' ? 'Vₜ' : v.symbol)}</dt><dd>${e(v.label)} · ${e(v.unit)}</dd></div>`).join('')}</dl>`,
+      `<p>De relevante oplysninger markeres i opgaven med labels og farver.</p><dl class="med-variables">${q.hints[1].variables
+        .map((id) => {
+          const v = q.variables[id];
+          return `<div class="med-${e(v.role)}"><dt>${e(v.label)} (${e(id === 'Vt' ? 'Vₜ' : id)})</dt><dd>${e(formatNumber(v.value))} ${e(v.unit)}</dd></div>`;
+        })
+        .join('')}</dl>`,
+      mathHTML(q.outputSymbol, q.hints[2].expression, q.variables, true, q.outputUnit) +
+        `<p>${e(q.hints[2].explanation)}</p><p>Udfør selv den sidste beregning.</p>`,
+    ];
+    return `<h2>Hjælp til opgaven</h2><div class="med-hint-row">${['Formlen', 'Relevante tal', 'Udregningen'].map((title, i) => `<section class="med-hint" data-hint="${i + 1}" style="--hint-column:${i + 1}"><button type="button" class="med-hint-toggle" id="med-hint-toggle-${i + 1}" data-med="help" data-value="${i + 1}" aria-expanded="${Boolean(opened[i])}" aria-controls="med-hint-content-${i + 1}"><span>Hjælp ${i + 1}</span><strong>${title}</strong><span aria-hidden="true">${opened[i] ? '−' : '+'}</span></button><div class="med-hint-content" id="med-hint-content-${i + 1}" ${opened[i] ? '' : 'hidden'}>${contents[i]}</div></section>`).join('')}</div>`;
+  }
+  function calculatorHTML(r) {
+    const c = r.draft.calculator || { open: false, expression: '', result: '', error: '' };
+    return `<aside class="med-calculator" aria-label="Lommeregner"><button type="button" id="med-calc-toggle" data-med="calc-toggle" aria-expanded="${c.open}" aria-controls="med-calc-panel">Lommeregner <span aria-hidden="true">${c.open ? '−' : '+'}</span></button><div id="med-calc-panel" ${c.open ? '' : 'hidden'}><label for="med-calc-expression">Regneudtryk<input type="text" inputmode="decimal" id="med-calc-expression" maxlength="200" autocomplete="off" value="${e(c.expression)}" aria-describedby="med-calc-result"></label><output id="med-calc-result" aria-live="polite">${e(c.error || (c.result ? 'Resultat: ' + c.result : 'Brug komma eller punktum.'))}</output><div class="med-calc-keys">${[
+      ['C', 'Ryd lommeregner'],
+      ['⌫', 'Slet sidste tegn'],
+      ['(', 'Venstre parentes'],
+      [')', 'Højre parentes'],
+      ['7', '7'],
+      ['8', '8'],
+      ['9', '9'],
+      ['÷', 'Divider'],
+      ['4', '4'],
+      ['5', '5'],
+      ['6', '6'],
+      ['×', 'Gang'],
+      ['1', '1'],
+      ['2', '2'],
+      ['3', '3'],
+      ['−', 'Minus'],
+      ['0', '0'],
+      [',', 'Decimaltegn'],
+      ['%', 'Procent'],
+      ['+', 'Plus'],
+      ['√', 'Kvadratrod'],
+      ['²', 'Kvadrat'],
+      ['=', 'Beregn'],
+    ]
+      .map(([key, label]) =>
+        button(
+          e(key),
+          'calc-key',
+          key,
+          `aria-label="${e(label)}" ${key === '=' ? 'class="primary med-calc-equals"' : ''}`,
+        ),
+      )
+      .join('')}</div></div></aside>`;
+  }
+  function updateCalculator() {
+    const c = record().draft.calculator;
+    const field = root.querySelector('#med-calc-expression');
+    if (field.value !== c.expression) field.value = c.expression;
+    root.querySelector('#med-calc-panel').hidden = !c.open;
+    root.querySelector('#med-calc-toggle').setAttribute('aria-expanded', String(c.open));
+    root.querySelector('#med-calc-toggle span').textContent = c.open ? '−' : '+';
+    root.querySelector('#med-calc-result').textContent =
+      c.error || (c.result ? 'Resultat: ' + c.result : 'Brug komma eller punktum.');
+  }
+  function calculatorKey(key) {
+    const c = record().draft.calculator;
+    c.error = '';
+    if (key === 'C') {
+      c.expression = '';
+      c.result = '';
+    } else if (key === '⌫') {
+      c.expression = c.expression.slice(0, -1);
+      c.result = '';
+    } else if (key === '=') {
+      try {
+        c.result = calculatorResult(c.expression);
+      } catch (error) {
+        c.result = '';
+        c.error = error.message;
+      }
+    } else {
+      if (c.result) c.expression = /^[+−×÷%²]$/.test(key) ? c.result : '';
+      c.result = '';
+      const token = key === '√' ? '√(' : key;
+      if (c.expression.length + token.length <= 200) c.expression += token;
+      else c.error = 'Udtrykket er for langt.';
+    }
+    save();
+    updateCalculator();
   }
   function feedback(q, r) {
     const f = r.draft.feedback;
@@ -146,7 +221,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       el = bank.elements.find((el) => el.id === q.elementId),
       s = elementStats(state, bank, q.elementId),
       position = el.questionIds.indexOf(q.id) + 1;
-    return `<div class="med-question-meta"><p class="med-eyebrow">${review ? 'Træn dine fejl · oprindeligt element ' + el.number : 'Element ' + el.number}</p><p>Spørgsmål ${position} af ${el.questionIds.length}</p><progress value="${s.answered}" max="${s.total}" aria-label="${s.answered} af ${s.total} besvaret i elementet"></progress><p id="med-progress-text" class="med-help">${s.answered} af ${s.total} besvaret i elementet</p><p class="med-category">${e(categoryLabel(q.category))}</p></div><h1 id="med-heading" class="med-question-title" tabindex="-1">${review ? 'Repetér opgaven' : 'Din regneopgave'}</h1><label class="med-toggle"><input type="checkbox" id="med-simple" ${r.draft.simple ? 'checked' : ''}>Vis kun regneopgaven</label><section id="med-stem" class="med-stem ${r.draft.help >= 2 ? 'med-marked' : ''}" aria-label="Regneopgave">${stemHTML(q, r.draft)}</section><form id="med-answer-form"><label for="med-work">Dine mellemregninger</label><textarea id="med-work" data-med-field="work" maxlength="20000" placeholder="Skriv din formel og dine mellemregninger her...">${e(r.draft.work)}</textarea><p class="med-help">Dine mellemregninger gemmes, men bedømmes ikke automatisk.</p><div class="med-answer-row"><label for="med-answer">Dit numeriske facit<input id="med-answer" data-med-field="answer" inputmode="decimal" type="text" autocomplete="off" maxlength="80" value="${e(r.draft.answer)}" aria-describedby="med-number-help med-feedback"></label><label for="med-unit">Enhed<select id="med-unit" data-med-field="unit"><option value="">Vælg enhed …</option>${bank.units.map((u) => `<option value="${e(u.id)}" ${r.draft.unit === u.id ? 'selected' : ''}>${e(u.label)}</option>`).join('')}</select></label></div><p id="med-number-help" class="med-help">Skriv tal uden tusindtalsseparator. Både komma og punktum kan bruges som decimaltegn.</p><button class="primary med-check" type="submit">Kontrollér svar</button></form><div id="med-feedback" aria-live="polite" aria-atomic="true">${feedback(q, r)}</div><div id="med-hints">${helpers(q, r)}</div>${navigation(q, el, review)}<details class="med-secondary"><summary>Dine besvarelser i dette forsøg</summary><div id="med-attempt-history">${attemptHistory(r)}</div></details>`;
+    return `<div class="med-question-meta"><p class="med-eyebrow">${review ? 'Træn dine fejl · oprindeligt element ' + el.number : 'Element ' + el.number}</p><p>Spørgsmål ${position} af ${el.questionIds.length}</p><progress value="${s.answered}" max="${s.total}" aria-label="${s.answered} af ${s.total} besvaret i elementet"></progress><p id="med-progress-text" class="med-help">${s.answered} af ${s.total} besvaret i elementet</p><p class="med-category">${e(categoryLabel(q.category))}</p></div><h1 id="med-heading" class="med-question-title" tabindex="-1">${review ? 'Repetér opgaven' : 'Din regneopgave'}</h1><label class="med-toggle"><input type="checkbox" id="med-simple" ${r.draft.simple ? 'checked' : ''}>Vis kun regneopgaven</label><section id="med-stem" class="med-stem ${r.draft.help >= 2 ? 'med-marked' : ''}" aria-label="Regneopgave">${stemHTML(q, r.draft)}</section><div id="med-hints">${helpers(q, r)}</div><form id="med-answer-form"><div class="med-workspace"><div class="med-scratch"><label for="med-work">Dine mellemregninger</label><textarea id="med-work" data-med-field="work" maxlength="20000" placeholder="Skriv din formel og dine mellemregninger her...">${e(r.draft.work)}</textarea><p class="med-help">Dine mellemregninger gemmes, men bedømmes ikke automatisk.</p></div>${calculatorHTML(r)}</div><div class="med-answer-row"><label for="med-answer">Dit numeriske facit<input id="med-answer" data-med-field="answer" inputmode="decimal" type="text" autocomplete="off" maxlength="80" value="${e(r.draft.answer)}" aria-describedby="med-number-help med-feedback"></label><label for="med-unit">Enhed<select id="med-unit" data-med-field="unit"><option value="">Vælg enhed …</option>${bank.units.map((u) => `<option value="${e(u.id)}" ${r.draft.unit === u.id ? 'selected' : ''}>${e(u.label)}</option>`).join('')}</select></label></div><p id="med-number-help" class="med-help">Skriv tal uden tusindtalsseparator. Både komma og punktum kan bruges som decimaltegn.</p><button class="primary med-check" type="submit">Kontrollér svar</button></form><div id="med-feedback" aria-live="polite" aria-atomic="true">${feedback(q, r)}</div>${navigation(q, el, review)}<details class="med-secondary"><summary>Dine besvarelser i dette forsøg</summary><div id="med-attempt-history">${attemptHistory(r)}</div></details>`;
   }
   function attemptHistory(r) {
     return `<p>${r.attempts.length} gyldige forsøg. Hjælpeniveau ${r.draft.help} af 3.</p><ol>${r.attempts.map((a) => `<li>${e(a.answer)} ${e(unitLabel(a.unit))} · ${a.numericCorrect && a.unitCorrect ? 'Korrekt' : 'Prøv igen'} · hjælp ${a.help}</li>`).join('') || '<li>Intet svar kontrolleret endnu.</li>'}</ol>`;
@@ -310,13 +385,21 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       if (el.questionIds[index]) startQuestion(el.questionIds[index]);
     } else if (action === 'help') {
       const r = record(),
-        q = question();
-      openHelp(state, questionId, { review: elementId === 'review' });
+        level = Number(value);
+      r.draft.helpOpen ??= [1, 2, 3].map((n) => r.draft.help >= n);
+      if (r.draft.helpOpen[level - 1]) r.draft.helpOpen[level - 1] = false;
+      else openHelp(state, questionId, { review: elementId === 'review', level });
       save();
       patchQuestion();
-      const next = root.querySelector('[data-med=help]');
-      if (next) next.focus({ preventScroll: true });
-      else root.querySelector('[data-hint="3"] h3')?.focus({ preventScroll: true });
+      root.querySelector('#med-hint-toggle-' + level)?.focus({ preventScroll: true });
+    } else if (action === 'calc-toggle') {
+      const r = record();
+      r.draft.calculator ??= { open: false, expression: '', result: '', error: '' };
+      r.draft.calculator.open = !r.draft.calculator.open;
+      save();
+      updateCalculator();
+    } else if (action === 'calc-key') {
+      calculatorKey(value);
     } else if (action === 'reset-element') {
       const el = bank.elements.find((e) => e.id === value);
       if (
@@ -372,6 +455,15 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
   }
   function input(event) {
     const el = event.target;
+    if (el.id === 'med-calc-expression') {
+      const c = record().draft.calculator;
+      c.expression = el.value;
+      c.result = '';
+      c.error = '';
+      save();
+      updateCalculator();
+      return;
+    }
     if (el.id === 'med-simple') {
       const r = record();
       r.draft.simple = el.checked;
@@ -407,7 +499,13 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       status();
     }
   }
-  const handlers = { click, input, change: input, submit };
+  function keydown(event) {
+    if (event.target.id === 'med-calc-expression' && event.key === 'Enter') {
+      event.preventDefault();
+      calculatorKey('=');
+    }
+  }
+  const handlers = { click, input, change: input, submit, keydown };
   Object.entries(handlers).forEach(([key, fn]) => root.addEventListener(key, fn));
   window.addEventListener('storage', otherTab);
   if (view === 'question' && (!question() || !record())) {

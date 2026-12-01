@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { medicationBank as b } from '../public/medication-bank.js';
-import { parseDecimal, equalDecimal, calculate, mathHTML } from '../public/medication-math.js';
+import {
+  parseDecimal,
+  equalDecimal,
+  calculate,
+  mathHTML,
+  calculatorResult,
+} from '../public/medication-math.js';
 import {
   freshMedication,
   openQuestion,
@@ -238,6 +244,8 @@ test('Medicinregning error history survives ordinary correction, mastery, assist
     work: '',
     simple: false,
     help: 0,
+    helpOpen: [false, false, false],
+    calculator: { open: false, expression: '', result: '', error: '' },
     feedback: null,
   });
   openHelp(s, q.id, { review: true });
@@ -445,4 +453,91 @@ test('Medicinregning leaves the approved clinical mystery and its engine byte-id
     ['public/dose-engine.js', 'engineSHA256'],
   ])
     assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), baseline[key]);
+});
+
+test('Medicinregning uses Vt consistently for added volume without changing any expected answer', () => {
+  const questions = b.questions.filter((q) => q.variables.Vt);
+  assert.equal(questions.length, 2);
+  for (const q of questions) {
+    assert(!Object.hasOwn(q.variables, 'A'));
+    assert(q.hints[0].definitions.some((d) => d.symbol === 'Vt' && /tilsat/i.test(d.label)));
+    assert(!JSON.stringify(q.formula).includes('"A"'));
+    assert(q.views.clinical.includes('{{Vt}}') && q.views.simple.includes('{{Vt}}'));
+  }
+  assert.match(mathHTML('V2', ['+', 'V1', 'Vt']), /<msub><mi>V<\/mi><mi>t<\/mi><\/msub>/);
+});
+test('Medicinregning any hint can be opened first; folding it never erases help usage or grants unassisted mastery', () => {
+  const { s, q, r } = setup();
+  openHelp(s, q.id, { level: 3 });
+  assert.deepEqual(r.draft.helpOpen, [false, false, true]);
+  assert.equal(r.draft.help, 3);
+  r.draft.helpOpen[2] = false;
+  openHelp(s, q.id, { level: 1 });
+  assert.equal(r.draft.help, 3);
+  assert.equal(r.maxHelp, 3);
+  r.draft.answer = '99';
+  r.draft.unit = 'tablets';
+  submitAnswer(s, b, q.id, { now: 1000 });
+  assert(r.draft.helpOpen[2]);
+  openQuestion(s, b, q.id, { review: true });
+  openHelp(s, q.id, { review: true, level: 3 });
+  s.review.draft.helpOpen = [false, false, false];
+  s.review.draft.answer = q.expected.value;
+  s.review.draft.unit = q.expected.unit;
+  submitAnswer(s, b, q.id, { review: true, now: 2000 });
+  assert.equal(s.errors[q.id].status, 'active');
+});
+test('Medicinregning old saves gain optional panels and calculator without losing any attempts or work', () => {
+  const { s, q, r } = setup();
+  r.draft.work = 'Bevar 10 / 2';
+  r.draft.answer = '9';
+  r.draft.unit = 'mg';
+  submitAnswer(s, b, q.id, { now: 1000 });
+  delete r.draft.helpOpen;
+  delete r.draft.calculator;
+  const migrated = restoreMedication(b, s).questions[q.id];
+  assert.deepEqual(migrated.draft.helpOpen, [true, false, false]);
+  assert.equal(migrated.draft.calculator.open, false);
+  assert.equal(migrated.attempts.length, 1);
+  assert.equal(migrated.draft.work, 'Bevar 10 / 2');
+  migrated.draft.helpOpen = [false, false, false];
+  migrated.draft.calculator = { open: true, expression: '7,5/10', result: '0,75', error: '' };
+  s.questions[q.id] = migrated;
+  const again = restoreMedication(b, s).questions[q.id];
+  assert.deepEqual(again, migrated);
+});
+test('Medicinregning calculator handles precedence, decimal commas, roots, percent and repeated results', () => {
+  for (const [expression, expected] of [
+    ['7,5/10', '0,75'],
+    ['2+3×4', '14'],
+    ['(2+3)×4', '20'],
+    ['√(180×80/3600)', '2'],
+    ['100×10%', '10'],
+    ['5²', '25'],
+    ['-3²', '-9'],
+    ['0,1+0.2', '0,3'],
+    ['1e-3*1000', '1'],
+    ['2÷-4', '-0,5'],
+  ])
+    assert.equal(calculatorResult(expression), expected);
+  const result = calculatorResult('7,5/10');
+  assert.equal(calculatorResult(result + '×2'), '1,5');
+});
+test('Medicinregning calculator rejects malformed arithmetic, division by zero and JavaScript', () => {
+  for (const expression of [
+    '',
+    '1/0',
+    '√(-1)',
+    '1..2',
+    '(2+3',
+    '2+3)',
+    '2**3',
+    '1e309',
+    'globalThis.injected=1',
+    'Math.sqrt(4)',
+    '(()=>1)()',
+    '9'.repeat(201),
+  ])
+    assert.throws(() => calculatorResult(expression));
+  assert.equal(globalThis.injected, undefined);
 });

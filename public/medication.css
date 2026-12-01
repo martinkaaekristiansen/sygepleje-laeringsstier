@@ -279,6 +279,107 @@
   margin: 20px 0;
   padding-top: 16px;
 }
+.med-hint-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.medication-training .med-hint {
+  padding: 0;
+  margin: 0;
+}
+.medication-training .med-hint-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 70px;
+  text-align: left;
+  background: var(--surface);
+}
+.med-hint-toggle span:first-child {
+  width: 100%;
+  font-size: 0.8rem;
+}
+.med-hint-toggle strong {
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+.med-hint-toggle span:last-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+.med-hint-content {
+  padding: 12px;
+}
+.med-hint .med-definitions,
+.med-hint .med-variables {
+  grid-template-columns: 1fr;
+}
+.med-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 20px;
+  align-items: start;
+}
+.med-calculator {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.med-calculator #med-calc-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+#med-calc-panel {
+  padding: 12px;
+}
+#med-calc-result {
+  display: block;
+  min-height: 48px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.med-calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.medication-training .med-calc-keys button {
+  padding: 8px 4px;
+}
+.med-calc-equals {
+  grid-column: span 2;
+}
+@media (max-width: 700px) {
+  .med-workspace {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .med-hint-row {
+    gap: 8px;
+  }
+  .medication-training .med-hint {
+    display: contents;
+  }
+  .medication-training .med-hint-toggle {
+    grid-row: 1;
+    grid-column: var(--hint-column);
+    padding: 8px;
+    font-size: 0.85rem;
+    height: 100%;
+  }
+  .med-hint-content {
+    grid-column: 1/-1;
+    grid-row: calc(var(--hint-column) + 1);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+}
 .med-hint {
   padding: 14px 16px;
   background: var(--surface);

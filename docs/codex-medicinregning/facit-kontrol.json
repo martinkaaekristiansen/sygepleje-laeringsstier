@@ -50,7 +50,7 @@
       "independent": 2,
       "unit": "mg/ml",
       "passed": true,
-      "formula": "((S1 × V1) / (V1 + A))",
+      "formula": "((S1 × V1) / (V1 + Vt))",
       "substitution": "((10 × 2) / (2 + 8))",
       "rounding": null,
       "risk": "Opioider",
@@ -836,7 +836,7 @@
       "independent": 769.23,
       "unit": "µg/ml",
       "passed": true,
-      "formula": "((D × 1000) / (V1 + A))",
+      "formula": "((D × 1000) / (V1 + Vt))",
       "substitution": "((100 × 1000) / (30 + 100))",
       "rounding": {
         "digits": 2,

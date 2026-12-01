@@ -38,12 +38,83 @@ const escape = (s) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 function symbol(s) {
+  if (s === 'Vt') return '<msub><mi>V</mi><mi>t</mi></msub>';
   const m = String(s).match(/^([A-Za-z]+)(\d+)$/);
   return m
     ? `<msub><mi>${m[1]}</mi><mn>${m[2]}</mn></msub>`
     : /^[A-Za-z]+$/.test(s)
       ? `<mi>${escape(s)}</mi>`
       : `<mtext>${escape(s)}</mtext>`;
+}
+
+// Small arithmetic parser for the optional calculator. Never evaluates JavaScript
+// or reads question data; its result is independent of answer grading.
+export function calculatorResult(source) {
+  if (typeof source !== 'string' || source.length > 200) throw Error('Udtrykket er for langt.');
+  const text = source
+    .replaceAll(',', '.')
+    .replaceAll('×', '*')
+    .replaceAll('÷', '/')
+    .replaceAll('−', '-')
+    .replaceAll(/\s/g, '');
+  let at = 0;
+  const checked = (n) => {
+    if (!Number.isFinite(n)) throw Error('Beregningen giver ikke et endeligt tal.');
+    return n;
+  };
+  function primary() {
+    let value;
+    if (text[at] === '(') {
+      at++;
+      value = expression();
+      if (text[at++] !== ')') throw Error('Kontrollér parenteserne.');
+    } else {
+      const number = text.slice(at).match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+      if (!number) throw Error('Skriv et gyldigt regneudtryk.');
+      at += number[0].length;
+      value = checked(Number(number[0]));
+    }
+    while (text[at] === '%' || text[at] === '²')
+      value = checked(text[at++] === '%' ? value / 100 : value * value);
+    return value;
+  }
+  function unary() {
+    if (text[at] === '+') {
+      at++;
+      return unary();
+    }
+    if (text[at] === '-') {
+      at++;
+      return -unary();
+    }
+    if (text[at] === '√') {
+      at++;
+      return checked(Math.sqrt(unary()));
+    }
+    return primary();
+  }
+  function product() {
+    let value = unary();
+    while (text[at] === '*' || text[at] === '/') {
+      const op = text[at++],
+        right = unary();
+      if (op === '/' && right === 0) throw Error('Du kan ikke dividere med nul.');
+      value = checked(op === '*' ? value * right : value / right);
+    }
+    return value;
+  }
+  function expression() {
+    let value = product();
+    while (text[at] === '+' || text[at] === '-') {
+      const op = text[at++],
+        right = product();
+      value = checked(op === '+' ? value + right : value - right);
+    }
+    return value;
+  }
+  const value = expression();
+  if (at !== text.length) throw Error('Brug tal, parenteser og regnetegn.');
+  return String(Number(checked(value).toPrecision(14))).replace('.', ',');
 }
 export function plainMath(expr, variables = {}, numbers = false) {
   if (typeof expr === 'number') return formatNumber(expr);

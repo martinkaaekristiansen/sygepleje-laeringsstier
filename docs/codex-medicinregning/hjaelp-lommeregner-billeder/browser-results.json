@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "runs": [
+    {
+      "mobile": false,
+      "questionsVerified": 49,
+      "passed": true
+    },
+    {
+      "mobile": true,
+      "questionsVerified": 49,
+      "passed": true
+    }
+  ],
+  "viewports": 10
+}
