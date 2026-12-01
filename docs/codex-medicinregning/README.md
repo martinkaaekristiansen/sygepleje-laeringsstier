@@ -2,6 +2,8 @@
 
 Udgangspunkt: `origin/main` **49f176c9bf3fe9fbb703e68d0dbd57d79c5b8051**, hentet 30. november 2026. Udviklingsbranch: `medicinregning-3-semester`. Ingen gamle læringsaktiviteter eller deres gemte data fjernes.
 
+[Opdatering 1. december 2026: udfoldelig hjælp, Vₜ og lommeregner](hjaelp-lommeregner-rapport.md).
+
 ## Indhold
 
 Syv frit tilgængelige ordinære elementer med syv spørgsmål hver: **49 opgaver**. Element 1–2 er grundlæggende, 3–4 let øvede, 5–6 øvede og 7 eksamenslignende træning. Hvert element har præcis én opgave om faste lægemidler, flydende lægemidler, fortyndinger, infusioner, procentregning, enhedsomregning og vægt/overfladeareal. Kort nummer otte er **Træn dine fejl**, ikke en ottende fast opgavebank.

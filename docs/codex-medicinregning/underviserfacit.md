@@ -10,7 +10,7 @@ Alle 49 tal og enheder er bevaret fra den oprindelige bank. Beregninger er kontr
 | --- | --- | --- | --- | --- |
 | 1 | Faste lægemidler · Paracetamol | **2 Tabletter** | `(D / S)` → `(1000 / 500)` · eksakt | Grundlæggende medicinregning · Ikke blandt de syv STPS-grupper |
 | 2 | Flydende lægemidler · Morfin | **0,75 ml** | `(D / S)` → `(7,5 / 10)` · eksakt | Grundlæggende medicinregning · Opioider |
-| 3 | Fortyndinger · Morfin | **2 mg/ml** | `((S1 × V1) / (V1 + A))` → `((10 × 2) / (2 + 8))` · eksakt | Grundlæggende medicinregning · Opioider |
+| 3 | Fortyndinger · Morfin | **2 mg/ml** | `((S1 × V1) / (V1 + Vt))` → `((10 × 2) / (2 + 8))` · eksakt | Grundlæggende medicinregning · Opioider |
 | 4 | Infusioner · Natriumchlorid | **125 ml/time** | `(V / t)` → `(500 / 4)` · eksakt | Grundlæggende medicinregning · Ikke blandt de syv STPS-grupper |
 | 5 | Procentregning · Natriumchlorid | **4,5 g** | `((p / 100) × V)` → `((0,9 / 100) × 500)` · eksakt | Grundlæggende medicinregning · Ikke blandt de syv STPS-grupper |
 | 6 | Enhedsomregning · Digoxin | **125 µg** | `(D × 1000)` → `(0,125 × 1000)` · eksakt | Grundlæggende medicinregning · Digoxin |
@@ -82,7 +82,7 @@ Alle 49 tal og enheder er bevaret fra den oprindelige bank. Beregninger er kontr
 | --- | --- | --- | --- | --- |
 | 1 | Faste lægemidler · Digoxin | **14 Tabletter** | `(((D × 1000) / S) × k)` → `(((0,125 × 1000) / 62,5) × 7)` · eksakt | Eksamenslignende træning · Digoxin |
 | 2 | Flydende lægemidler · Morfin | **1 ml** | `((D / S) − Va)` → `((3 / 2) − 0,5)` · eksakt | Eksamenslignende træning · Opioider |
-| 3 | Fortyndinger · Anidulafungin | **769,23 µg/ml** | `((D × 1000) / (V1 + A))` → `((100 × 1000) / (30 + 100))` · 2 decimaler | Eksamenslignende træning · Ikke blandt de syv STPS-grupper |
+| 3 | Fortyndinger · Anidulafungin | **769,23 µg/ml** | `((D × 1000) / (V1 + Vt))` → `((100 × 1000) / (30 + 100))` · 2 decimaler | Eksamenslignende træning · Ikke blandt de syv STPS-grupper |
 | 4 | Infusioner · Noradrenalin | **4,5 ml/time** | `((d × m × 60) / ((D × 1000) / V))` → `((0,08 × 75 × 60) / ((4 × 1000) / 50))` · 1 decimaler | Eksamenslignende træning · Ikke blandt de syv STPS-grupper |
 | 5 | Procentregning · Morfin | **40 %** | `(((D0 − (D0 × (1 − (p1 / 100)) × (1 − (p2 / 100)))) / D0) × 100)` → `(((60 − (60 × (1 − (25 / 100)) × (1 − (20 / 100)))) / 60) × 100)` · eksakt | Eksamenslignende træning · Opioider |
 | 6 | Enhedsomregning · Noradrenalin | **0,075 µg/kg/min** | `((R × 1000) / (60 × m))` → `((0,36 × 1000) / (60 × 80))` · 3 decimaler | Eksamenslignende træning · Ikke blandt de syv STPS-grupper |

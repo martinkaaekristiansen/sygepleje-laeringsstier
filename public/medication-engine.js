@@ -7,6 +7,8 @@ export const freshDraft = () => ({
   work: '',
   simple: false,
   help: 0,
+  helpOpen: [false, false, false],
+  calculator: { open: false, expression: '', result: '', error: '' },
   feedback: null,
 });
 export function freshMedication(bank) {
@@ -104,10 +106,14 @@ function finishReviewSession(state, now) {
 export function leaveReview(state, now = Date.now()) {
   finishReviewSession(state, now);
 }
-export function openHelp(state, id, { review = false } = {}) {
+export function openHelp(state, id, { review = false, level } = {}) {
   const r = currentRecord(state, id, review);
   if (!r) return 0;
-  r.draft.help = Math.min(3, r.draft.help + 1);
+  const next =
+    Number.isInteger(level) && level >= 1 && level <= 3 ? level : Math.min(3, r.draft.help + 1);
+  r.draft.help = Math.max(r.draft.help, next);
+  r.draft.helpOpen ??= [false, false, false];
+  r.draft.helpOpen[next - 1] = true;
   r.maxHelp = Math.max(r.maxHelp, r.draft.help);
   if (state.errors[id]) state.errors[id].maxHelp = Math.max(state.errors[id].maxHelp, r.draft.help);
   return r.draft.help;
@@ -314,14 +320,33 @@ export function restoreMedication(bank, raw) {
     a.help >= 0 &&
     a.help <= 3 &&
     Number.isFinite(a.at);
-  const validRecord = (r) =>
-    object(r) &&
-    validDraft(r.draft) &&
-    Array.isArray(r.attempts) &&
-    r.attempts.every(validAttempt) &&
-    Number.isInteger(r.maxHelp) &&
-    r.maxHelp >= 0 &&
-    r.maxHelp <= 3;
+  const validRecord = (r) => {
+    const valid =
+      object(r) &&
+      validDraft(r.draft) &&
+      Array.isArray(r.attempts) &&
+      r.attempts.every(validAttempt) &&
+      Number.isInteger(r.maxHelp) &&
+      r.maxHelp >= 0 &&
+      r.maxHelp <= 3;
+    if (valid) {
+      const d = r.draft;
+      if (
+        !Array.isArray(d.helpOpen) ||
+        d.helpOpen.length !== 3 ||
+        d.helpOpen.some((v) => typeof v !== 'boolean')
+      )
+        d.helpOpen = [1, 2, 3].map((level) => d.help >= level);
+      const c = d.calculator;
+      d.calculator = {
+        open: c?.open === true,
+        expression: typeof c?.expression === 'string' ? c.expression.slice(0, 200) : '',
+        result: typeof c?.result === 'string' ? c.result.slice(0, 100) : '',
+        error: typeof c?.error === 'string' ? c.error.slice(0, 200) : '',
+      };
+    }
+    return valid;
+  };
   for (const [id, r] of Object.entries(next.questions)) {
     if (!validRecord(r)) throw Error('En gemt besvarelse har ugyldigt format.');
     if (known.has(id)) {
