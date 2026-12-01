@@ -10,6 +10,17 @@ const output = process.env.MEDICATION_OUTPUT || 'artifacts/medication',
   screens = process.env.MEDICATION_SCREENSHOTS === '1';
 const read = (p) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
 async function action(p, name, value) {
+  if (
+    name === 'question' &&
+    (await p.locator(`[data-med="question"][data-value="${value}"]`).count()) === 0
+  ) {
+    const current = (await read(p)).last.question;
+    assert.equal(current.slice(0, -3), value.slice(0, -3), 'same opgavesæt');
+    const delta = Number(value.slice(-2)) - Number(current.slice(-2));
+    for (let i = 0; i < Math.abs(delta); i++)
+      await p.locator(`[data-med="${delta > 0 ? 'next' : 'previous'}"]`).click();
+    return;
+  }
   const target = p
     .locator(
       `[data-med="${name}"]${name === 'help' && value === undefined ? '[aria-expanded="false"]' : value === undefined ? '' : `[data-value="${value}"]`}`,
@@ -101,6 +112,26 @@ async function shot(p, name) {
       const q = bank.questions.find((q) => q.elementId === 'e07' && q.number === 1);
       assert.equal((await read(p)).last.question, q.id);
       assert.equal(await p.locator('#med-unit').inputValue(), '');
+      assert.equal(
+        await p.locator('#med-number-help, #med-attempt-history, .med-navigation details').count(),
+        0,
+      );
+      assert(
+        !/Din regneopgave|Skriv tal uden tusindtalsseparator|Både komma og punktum kan bruges som decimaltegn|\bElement\b/i.test(
+          await p.locator('.medication-training').innerText(),
+        ),
+      );
+      assert.equal(
+        await p.locator('[data-med=overview]').first().innerText(),
+        'Tilbage til opgavesæt',
+      );
+      const typography = await p.locator('#med-hints h2').evaluate((el) => {
+        const a = getComputedStyle(el),
+          b = getComputedStyle(document.querySelector('label[for="med-work"]'));
+        return ['fontFamily', 'fontSize', 'fontWeight'].every((k) => a[k] === b[k]);
+      });
+      assert(typography, 'help heading matches scratch label');
+
       const optionCount = await p.locator('#med-unit option').count();
       assert.equal(optionCount, bank.units.length + 1);
       await p.locator('.med-check').click();
@@ -117,6 +148,11 @@ async function shot(p, name) {
       // Calculator uses no help, submits no answer and never replaces written work.
       await p.locator('#med-work').fill('Bevar mine egne mellemregninger');
       await action(p, 'calc-toggle');
+      assert(
+        !/Regneudtryk|Brug komma eller punktum/.test(
+          await p.locator('.med-calculator').innerText(),
+        ),
+      );
       await p.locator('#med-calc-expression').fill('(7,5 / 10) + 1');
       await p.locator('#med-calc-expression').press('Enter');
       assert.match(await p.locator('#med-calc-result').innerText(), /1,75/);
@@ -350,7 +386,62 @@ async function shot(p, name) {
             heads.every((h) => Math.abs(h.y - heads[0].y) < 2),
             'hint headings stay horizontal',
           );
-          await action(p, 'calc-toggle');
+          const answerBox = await p.locator('#med-answer').boundingBox(),
+            unitBox = await p.locator('#med-unit').boundingBox();
+          assert(
+            Math.abs(answerBox.width - unitBox.width) < 1 &&
+              Math.abs(answerBox.height - unitBox.height) < 1 &&
+              Math.abs(answerBox.y - unitBox.y) < 1,
+            'equal answer and unit fields ' + width,
+          );
+          if (width > 700) {
+            await p.locator('#med-calc-toggle').scrollIntoViewIfNeeded();
+            const before = await p.evaluate(() =>
+              ['#med-work', '#med-answer', '#med-unit', '.med-check', '.med-navigation'].map(
+                (s) => {
+                  const b = document.querySelector(s).getBoundingClientRect();
+                  return [b.x, b.y + scrollY, b.width, b.height];
+                },
+              ),
+            );
+            const workBox = await p.locator('#med-work').boundingBox(),
+              calcBox = await p.locator('.med-calculator').boundingBox();
+            assert(
+              Math.abs(workBox.y - calcBox.y) < 1,
+              'calculator aligned to scratch box ' + width,
+            );
+            await action(p, 'calc-toggle');
+            const after = await p.evaluate(() =>
+              ['#med-work', '#med-answer', '#med-unit', '.med-check', '.med-navigation'].map(
+                (s) => {
+                  const b = document.querySelector(s).getBoundingClientRect();
+                  return [b.x, b.y + scrollY, b.width, b.height];
+                },
+              ),
+            );
+            assert.deepEqual(after, before, 'calculator must not move any other content ' + width);
+            const panel = await p.locator('#med-calc-panel').boundingBox();
+            for (const selector of [
+              '#med-work',
+              '#med-answer',
+              '#med-unit',
+              '.med-check',
+              '.med-navigation button',
+            ]) {
+              for (const el of await p.locator(selector).all()) {
+                const b = await el.boundingBox();
+                assert(
+                  !(
+                    panel.x < b.x + b.width &&
+                    panel.x + panel.width > b.x &&
+                    panel.y < b.y + b.height &&
+                    panel.y + panel.height > b.y
+                  ),
+                  'calculator overlaps ' + selector + ' at' + width,
+                );
+              }
+            }
+          } else await action(p, 'calc-toggle');
           assert.equal(await p.locator('#med-calc-panel').isVisible(), true);
           assert(
             await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

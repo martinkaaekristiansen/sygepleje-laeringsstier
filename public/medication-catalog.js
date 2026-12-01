@@ -9,13 +9,13 @@ export const medicationPath = {
   contentVersion: 1,
   durationMinutes: 90,
   description:
-    'Syv elementer med 49 regneopgaver og individuel repetition. Øv beregning, enheder og sikker medicinhåndtering i dit eget tempo.',
+    'Syv opgavesæt med 49 regneopgaver og individuel repetition. Øv beregning, enheder og sikker medicinhåndtering i dit eget tempo.',
   steps: [
     {
       id: 'oversigt',
-      title: 'Elementoversigt',
+      title: 'Tilbage til opgavesæt',
       type: 'text',
-      text: 'Vælg et element eller træn dine fejl.',
+      text: 'Vælg et opgavesæt eller træn dine fejl.',
       questions: [],
     },
   ],

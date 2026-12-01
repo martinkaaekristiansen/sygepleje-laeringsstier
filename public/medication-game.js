@@ -75,13 +75,13 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
     return `<h1 id="med-heading" tabindex="-1">${e(title)}</h1>${sub ? `<p class="med-lead">${e(sub)}</p>` : ''}`;
   }
   function toolbar() {
-    return `<div class="med-top"><a class="med-back" href="#/">← Læringsstier</a>${view === 'overview' ? '' : button('Elementoversigt', 'overview')}</div><p id="med-save" class="med-save" role="status"></p>`;
+    return `<div class="med-top"><a class="med-back" href="#/">← Læringsstier</a>${view === 'overview' ? '' : button('Tilbage til opgavesæt', 'overview')}</div><p id="med-save" class="med-save" role="status"></p>`;
   }
   function overview() {
-    return `${heading('Medicinregning', '7 emner · 49 opgaver · 3. semester')}<p>Vælg frit mellem elementerne. Du kan også starte med element 7.</p><div class="med-elements">${bank.elements
+    return `${heading('Medicinregning', '7 emner · 49 opgaver · 3. semester')}<p>Vælg frit mellem opgavesættene. Du kan også starte med opgavesæt 7.</p><div class="med-elements">${bank.elements
       .map((el) => {
         const s = elementStats(state, bank, el.id);
-        return `<article class="med-element"><p class="med-eyebrow">Element ${el.number}</p><h2>${e(el.title)}</h2><p class="med-status">${s.status}</p><p>${s.answered} af ${s.total} besvaret · ${s.correct} korrekte</p><progress value="${s.answered}" max="${s.total}" aria-label="Element ${el.number}: ${s.answered} af ${s.total} besvaret"></progress>${button(s.answered || state.positions[el.id] ? 'Genoptag' : 'Start', 'element', el.id, 'class="primary"')}${s.answered ? button('Se opsummering', 'summary', el.id) : ''}</article>`;
+        return `<article class="med-element"><p class="med-eyebrow">Opgavesæt ${el.number}</p><h2>${e(el.title)}</h2><p class="med-status">${s.status}</p><p>${s.answered} af ${s.total} besvaret · ${s.correct} korrekte</p><progress value="${s.answered}" max="${s.total}" aria-label="Opgavesæt ${el.number}: ${s.answered} af ${s.total} besvaret"></progress>${button(s.answered || state.positions[el.id] ? 'Genoptag' : 'Start', 'element', el.id, 'class="primary"')}${s.answered ? button('Se opsummering', 'summary', el.id) : ''}</article>`;
       })
       .join(
         '',
@@ -134,7 +134,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
   }
   function calculatorHTML(r) {
     const c = r.draft.calculator || { open: false, expression: '', result: '', error: '' };
-    return `<aside class="med-calculator" aria-label="Lommeregner"><button type="button" id="med-calc-toggle" data-med="calc-toggle" aria-expanded="${c.open}" aria-controls="med-calc-panel">Lommeregner <span aria-hidden="true">${c.open ? '−' : '+'}</span></button><div id="med-calc-panel" ${c.open ? '' : 'hidden'}><label for="med-calc-expression">Regneudtryk<input type="text" inputmode="decimal" id="med-calc-expression" maxlength="200" autocomplete="off" value="${e(c.expression)}" aria-describedby="med-calc-result"></label><output id="med-calc-result" aria-live="polite">${e(c.error || (c.result ? 'Resultat: ' + c.result : 'Brug komma eller punktum.'))}</output><div class="med-calc-keys">${[
+    return `<aside class="med-calculator" aria-label="Lommeregner"><button type="button" id="med-calc-toggle" data-med="calc-toggle" aria-expanded="${c.open}" aria-controls="med-calc-panel">Lommeregner <span aria-hidden="true">${c.open ? '−' : '+'}</span></button><div id="med-calc-panel" ${c.open ? '' : 'hidden'}><input aria-label="Lommeregnerens indtastningsfelt" type="text" inputmode="decimal" id="med-calc-expression" maxlength="200" autocomplete="off" value="${e(c.expression)}" aria-describedby="med-calc-result"><output id="med-calc-result" aria-live="polite">${e(c.error || (c.result ? 'Resultat: ' + c.result : ''))}</output><div class="med-calc-keys">${[
       ['C', 'Ryd lommeregner'],
       ['⌫', 'Slet sidste tegn'],
       ['(', 'Venstre parentes'],
@@ -177,7 +177,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
     root.querySelector('#med-calc-toggle').setAttribute('aria-expanded', String(c.open));
     root.querySelector('#med-calc-toggle span').textContent = c.open ? '−' : '+';
     root.querySelector('#med-calc-result').textContent =
-      c.error || (c.result ? 'Resultat: ' + c.result : 'Brug komma eller punktum.');
+      c.error || (c.result ? 'Resultat: ' + c.result : '');
   }
   function calculatorKey(key) {
     const c = record().draft.calculator;
@@ -221,23 +221,20 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       el = bank.elements.find((el) => el.id === q.elementId),
       s = elementStats(state, bank, q.elementId),
       position = el.questionIds.indexOf(q.id) + 1;
-    return `<div class="med-question-meta"><p class="med-eyebrow">${review ? 'Træn dine fejl · oprindeligt element ' + el.number : 'Element ' + el.number}</p><p>Spørgsmål ${position} af ${el.questionIds.length}</p><progress value="${s.answered}" max="${s.total}" aria-label="${s.answered} af ${s.total} besvaret i elementet"></progress><p id="med-progress-text" class="med-help">${s.answered} af ${s.total} besvaret i elementet</p><p class="med-category">${e(categoryLabel(q.category))}</p></div><h1 id="med-heading" class="med-question-title" tabindex="-1">${review ? 'Repetér opgaven' : 'Din regneopgave'}</h1><label class="med-toggle"><input type="checkbox" id="med-simple" ${r.draft.simple ? 'checked' : ''}>Vis kun regneopgaven</label><section id="med-stem" class="med-stem ${r.draft.help >= 2 ? 'med-marked' : ''}" aria-label="Regneopgave">${stemHTML(q, r.draft)}</section><div id="med-hints">${helpers(q, r)}</div><form id="med-answer-form"><div class="med-workspace"><div class="med-scratch"><label for="med-work">Dine mellemregninger</label><textarea id="med-work" data-med-field="work" maxlength="20000" placeholder="Skriv din formel og dine mellemregninger her...">${e(r.draft.work)}</textarea><p class="med-help">Dine mellemregninger gemmes, men bedømmes ikke automatisk.</p></div>${calculatorHTML(r)}</div><div class="med-answer-row"><label for="med-answer">Dit numeriske facit<input id="med-answer" data-med-field="answer" inputmode="decimal" type="text" autocomplete="off" maxlength="80" value="${e(r.draft.answer)}" aria-describedby="med-number-help med-feedback"></label><label for="med-unit">Enhed<select id="med-unit" data-med-field="unit"><option value="">Vælg enhed …</option>${bank.units.map((u) => `<option value="${e(u.id)}" ${r.draft.unit === u.id ? 'selected' : ''}>${e(u.label)}</option>`).join('')}</select></label></div><p id="med-number-help" class="med-help">Skriv tal uden tusindtalsseparator. Både komma og punktum kan bruges som decimaltegn.</p><button class="primary med-check" type="submit">Kontrollér svar</button></form><div id="med-feedback" aria-live="polite" aria-atomic="true">${feedback(q, r)}</div>${navigation(q, el, review)}<details class="med-secondary"><summary>Dine besvarelser i dette forsøg</summary><div id="med-attempt-history">${attemptHistory(r)}</div></details>`;
-  }
-  function attemptHistory(r) {
-    return `<p>${r.attempts.length} gyldige forsøg. Hjælpeniveau ${r.draft.help} af 3.</p><ol>${r.attempts.map((a) => `<li>${e(a.answer)} ${e(unitLabel(a.unit))} · ${a.numericCorrect && a.unitCorrect ? 'Korrekt' : 'Prøv igen'} · hjælp ${a.help}</li>`).join('') || '<li>Intet svar kontrolleret endnu.</li>'}</ol>`;
+    return `<div class="med-question-meta"><p class="med-eyebrow">${review ? 'Træn dine fejl · oprindeligt opgavesæt ' + el.number : 'Opgavesæt ' + el.number}</p><p>Spørgsmål ${position} af ${el.questionIds.length}</p><progress value="${s.answered}" max="${s.total}" aria-label="${s.answered} af ${s.total} besvaret i opgavesættet"></progress><p id="med-progress-text" class="med-help">${s.answered} af ${s.total} besvaret i opgavesættet</p><p id="med-heading" tabindex="-1" role="heading" aria-level="1" class="med-category">${e(categoryLabel(q.category))}</p></div><label class="med-toggle"><input type="checkbox" id="med-simple" ${r.draft.simple ? 'checked' : ''}>Vis kun regneopgaven</label><section id="med-stem" class="med-stem ${r.draft.help >= 2 ? 'med-marked' : ''}" aria-label="Regneopgave">${stemHTML(q, r.draft)}</section><div id="med-hints">${helpers(q, r)}</div><form id="med-answer-form"><div class="med-workspace"><div class="med-scratch"><label for="med-work">Dine mellemregninger</label><textarea id="med-work" data-med-field="work" maxlength="20000" placeholder="Skriv din formel og dine mellemregninger her...">${e(r.draft.work)}</textarea><p class="med-help">Dine mellemregninger gemmes, men bedømmes ikke automatisk.</p></div>${calculatorHTML(r)}</div><div class="med-answer-row"><label for="med-answer">Dit numeriske facit<input id="med-answer" data-med-field="answer" inputmode="decimal" type="text" autocomplete="off" maxlength="80" value="${e(r.draft.answer)}" aria-describedby="med-feedback"></label><label for="med-unit">Enhed<select id="med-unit" data-med-field="unit"><option value="">Vælg enhed …</option>${bank.units.map((u) => `<option value="${e(u.id)}" ${r.draft.unit === u.id ? 'selected' : ''}>${e(u.label)}</option>`).join('')}</select></label></div><button class="primary med-check" type="submit">Kontrollér svar</button></form><div id="med-feedback" aria-live="polite" aria-atomic="true">${feedback(q, r)}</div>${navigation(q, el, review)}`;
   }
   function navigation(q, el, review) {
     if (review)
-      return `<nav class="med-navigation" aria-label="Repetition">${button('Til fejlopsamlingen', 'review')}${button('Næste repetition', 'next-review', '', 'class="secondary"')}${button('Se det ordinære element', 'element', q.elementId)}</nav>`;
+      return `<nav class="med-navigation" aria-label="Repetition">${button('Til fejlopsamlingen', 'review')}${button('Næste repetition', 'next-review', '', 'class="secondary"')}${button('Se det ordinære opgavesæt', 'element', q.elementId)}</nav>`;
     const i = el.questionIds.indexOf(q.id);
-    return `<nav class="med-navigation" aria-label="Spørgsmålsnavigation"><div class="med-actions">${button('← Forrige', 'previous', '', i === 0 ? 'disabled' : '')}${i + 1 < el.questionIds.length ? button(rAnswered(q.id) ? 'Næste →' : 'Næste / spring over →', 'next', '', 'class="secondary"') : button('Se opsummering', 'summary', el.id, 'class="secondary"')}</div><details><summary>Vælg spørgsmål</summary><div class="med-question-links">${el.questionIds.map((id, j) => button(`${j + 1}. ${e(categoryLabel(getQuestion(bank, id).category))}${rAnswered(id) ? ' · besvaret' : ''}`, 'question', id, `aria-current="${id === q.id ? 'step' : 'false'}"`)).join('')}</div></details></nav>`;
+    return `<nav class="med-navigation" aria-label="Spørgsmålsnavigation"><div class="med-actions">${button('← Forrige', 'previous', '', i === 0 ? 'disabled' : '')}${i + 1 < el.questionIds.length ? button(rAnswered(q.id) ? 'Næste →' : 'Næste / spring over →', 'next', '', 'class="secondary"') : button('Se opsummering', 'summary', el.id, 'class="secondary"')}</div></nav>`;
   }
   const rAnswered = (id) => state.questions[id].attempts.length > 0;
   function statsView() {
     const el = bank.elements.find((el) => el.id === elementId),
       s = el && elementStats(state, bank, elementId);
     if (!el) return overview();
-    return `${heading('Element ' + el.number + ' · opsummering', el.title)}<p class="med-status">${s.status}</p><dl class="med-statistics">${[
+    return `${heading('Opgavesæt ' + el.number + ' · opsummering', el.title)}<p class="med-status">${s.status}</p><dl class="med-statistics">${[
       ['Besvarede spørgsmål', s.answered],
       ['Korrekt besvarede', s.correct],
       ['Korrekte i første forsøg uden hjælp', s.firstUnassisted],
@@ -261,19 +258,19 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       })
       .join(
         '',
-      )}</div><div class="med-actions">${button('Træn dine fejl', 'review', '', 'class="primary"')}${button('Elementoversigt', 'overview')}${button('Nulstil dette element', 'reset-element', el.id, 'class="med-destructive"')}</div>`;
+      )}</div><div class="med-actions">${button('Træn dine fejl', 'review', '', 'class="primary"')}${button('Tilbage til opgavesæt', 'overview')}${button('Nulstil dette opgavesæt', 'reset-element', el.id, 'class="med-destructive"')}</div>`;
   }
   function reviewView() {
     const list = Object.values(state.errors).filter(
       (e) => filter === 'all' || e.status === (filter === 'mastered' ? 'mastered' : 'active'),
     );
-    return `${heading('Træn dine fejl', activeErrors(state).length + ' spørgsmål klar til repetition')}<p>En fejl bliver husket, også når du senere svarer korrekt i det ordinære element. Et korrekt repetitionssvar uden hjælp markerer opgaven som mestret.</p><label for="med-review-filter">Vis<select id="med-review-filter"><option value="active" ${filter === 'active' ? 'selected' : ''}>Aktuelle fejl</option><option value="mastered" ${filter === 'mastered' ? 'selected' : ''}>Tidligere mestrede fejl</option><option value="all" ${filter === 'all' ? 'selected' : ''}>Hele fejlhistorikken</option></select></label>${state.review ? button('Genoptag igangværende repetition', 'resume-review', '', 'class="primary"') : ''}<div class="med-review-list">${
+    return `${heading('Træn dine fejl', activeErrors(state).length + ' spørgsmål klar til repetition')}<p>En fejl bliver husket, også når du senere svarer korrekt i det ordinære opgavesæt. Et korrekt repetitionssvar uden hjælp markerer opgaven som mestret.</p><label for="med-review-filter">Vis<select id="med-review-filter"><option value="active" ${filter === 'active' ? 'selected' : ''}>Aktuelle fejl</option><option value="mastered" ${filter === 'mastered' ? 'selected' : ''}>Tidligere mestrede fejl</option><option value="all" ${filter === 'all' ? 'selected' : ''}>Hele fejlhistorikken</option></select></label>${state.review ? button('Genoptag igangværende repetition', 'resume-review', '', 'class="primary"') : ''}<div class="med-review-list">${
       list
         .map((error) => {
           const q = getQuestion(bank, error.questionId);
           if (!q) return '';
           const el = bank.elements.find((el) => el.id === q.elementId);
-          return `<article><h2>Element ${el.number} · spørgsmål ${q.number}</h2><p>${e(categoryLabel(q.category))} · ${error.status === 'mastered' ? 'Mestret' : 'Klar til repetition'}</p><p>${error.wrongAttempts} forkerte forsøg · talfejl ${error.numericErrors} · enhedsfejl ${error.unitErrors} · højeste hjælp ${error.maxHelp}</p>${button(error.status === 'mastered' ? 'Træn igen' : 'Repetér', 'repeat', q.id, 'class="secondary"')}</article>`;
+          return `<article><h2>Opgavesæt ${el.number} · spørgsmål ${q.number}</h2><p>${e(categoryLabel(q.category))} · ${error.status === 'mastered' ? 'Mestret' : 'Klar til repetition'}</p><p>${error.wrongAttempts} forkerte forsøg · talfejl ${error.numericErrors} · enhedsfejl ${error.unitErrors} · højeste hjælp ${error.maxHelp}</p>${button(error.status === 'mastered' ? 'Træn igen' : 'Repetér', 'repeat', q.id, 'class="secondary"')}</article>`;
         })
         .join('') ||
       '<p>Der er ingen spørgsmål i dette udvalg. Fejl fra dine kommende besvarelser tilføjes automatisk.</p>'
@@ -281,7 +278,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       state.reviewHistory
         .map((r) => {
           const q = getQuestion(bank, r.questionId);
-          return `<li>${e(q ? 'Element ' + Number(q.elementId.slice(1)) + ' · spørgsmål ' + q.number : 'Tidligere spørgsmål')} · ${r.attempts.length} forsøg · ${r.mastered ? 'mestret uden hjælp' : 'kan repeteres igen'}</li>`;
+          return `<li>${e(q ? 'Opgavesæt ' + Number(q.elementId.slice(1)) + ' · spørgsmål ' + q.number : 'Tidligere spørgsmål')} · ${r.attempts.length} forsøg · ${r.mastered ? 'mestret uden hjælp' : 'kan repeteres igen'}</li>`;
         })
         .join('') || '<li>Ingen afsluttede repetitionsforsøg endnu.</li>'
     }</ul></details>${topics()}${dataTools()}`;
@@ -337,16 +334,14 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       stats = elementStats(state, bank, el.id),
       bar = root.querySelector('.med-question-meta progress');
     bar.value = stats.answered;
-    bar.setAttribute('aria-label', stats.answered + ' af ' + stats.total + ' besvaret i elementet');
+    bar.setAttribute(
+      'aria-label',
+      stats.answered + ' af ' + stats.total + ' besvaret i opgavesættet',
+    );
     root.querySelector('#med-progress-text').textContent =
-      stats.answered + ' af ' + stats.total + ' besvaret i elementet';
-    root.querySelector('#med-attempt-history').innerHTML = attemptHistory(r);
+      stats.answered + ' af ' + stats.total + ' besvaret i opgavesættet';
     const next = root.querySelector('[data-med=next]');
     if (next) next.textContent = rAnswered(q.id) ? 'Næste →' : 'Næste / spring over →';
-    const jump = root.querySelector(`[data-med=question][data-value="${CSS.escape(q.id)}"]`);
-    if (jump)
-      jump.textContent =
-        q.number + '. ' + categoryLabel(q.category) + (rAnswered(q.id) ? ' · besvaret' : '');
     scrollTo(0, y);
   }
   function click(event) {
@@ -404,7 +399,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       const el = bank.elements.find((e) => e.id === value);
       if (
         confirm(
-          `Nulstil element ${el.number}? De syv ordinære besvarelser, mellemregninger, forsøg og hjælp slettes. Fejlopsamling og repetitionshistorik bevares. Andre elementer og læringsaktiviteter ændres ikke.`,
+          `Nulstil opgavesæt ${el.number}? De syv ordinære besvarelser, mellemregninger, forsøg og hjælp slettes. Fejlopsamling og repetitionshistorik bevares. Andre opgavesæt og læringsaktiviteter ændres ikke.`,
         )
       ) {
         resetElement(state, bank, value);
