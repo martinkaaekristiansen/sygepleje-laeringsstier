@@ -19,7 +19,26 @@ Opdatering 1. december 2026. Udgangspunkt er main `df3e3d73d74ff689eadfda333b1bf
 
 Browseren gennemfører alle 49 opgaver på desktop og emuleret mobil. Foldning, direkte åbning af hjælp 3, lommeregner med tastatur og knapper, genindlæsning, fejlopsamling og uændrede mellemregninger kontrolleres. Ti skærmstørrelser fra 320 til 1920 pixels og 200 % tekstforstørrelse kontrolleres med lommeregneren åben. Ingen vandret dokumentoverløb. [Browserresultat](hjaelp-lommeregner-billeder/browser-results.json).
 
-CI-, deployment- og offentlig kontrol tilføjes efter den faktiske udgivelse. Der påstås endnu ingen publicering af denne opdatering.
+**Offentligt udgivet og verificeret 2026-12-01T08:32:58+01:00 (dansk tid).** [Åbn Medicinregning](https://martinkaaekristiansen.github.io/sygepleje-laeringsstier/#/sti/medicinregning/oversigt).
+
+| Trin | Resultat |
+| --- | --- |
+| Implementeringscommit | `a5e3d04f3099d5dbdbc65c2a8e2d3cc7bee4e367` |
+| Normal PR | [#16](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/pull/16) |
+| Merge og offentlig kode | `f1259ea6cfdf0434781aa407ed98062c0e5c8bf8` |
+| Udgivet assetversion | `assets/7273f3d2f5ff` |
+| PR-CI | 26 jobs bestået · [kørsel](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/46594755994) |
+| Pages inklusive main-validering | 28 jobs bestået · [kørsel](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/46596622070) |
+| Offentlig browserkontrol | Bestået · [kørsel](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/46598874261) |
+
+354 Node-tests, syntaks, build og den fulde eksisterende browserregression består på den offentliggjorte kode. Den faktiske offentlige Medicinregning er gennemført med alle 49 opgaver på desktop og emuleret mobil, inklusive ny foldbar hjælp, Vₜ, lommeregner, lagring, repetition og ti skærmstørrelser. Den offentlige platform og de tre eksisterende 3D-spil er også kontrolleret. Ingen registrerede JavaScript-fejl, fejlede ressourcekald eller eksterne runtimekald under medicinregningstesten.
+
+Alle 135 udgivne filer er hentet med normal HTTPS-certifikatvalidering og matcher kildefilerne byte for byte. [Workflowresultater](hjaelp-lommeregner-ci-resultater.json) · [Filkontrol og SHA-256](hjaelp-lommeregner-public-assets.json).
+
+Den offentlige browserkontrol kører read-only på en separat QA-branch med præcis den udgivne mergecommit og forventede assetversion. Lokal Chromium afviser miljøets certifikat; der er ikke anvendt deaktiveret TLS-kontrol. QA-workflowet ændrer ikke main eller produktionskode og bygger ikke webstedet igen.
+
+Backup- og udviklingsbranches bevares. Main blev hentet og kontrolleret før merge; ingen nyere ændringer blev overskrevet. Ingen force-push. En efterfølgende dokumentationscommit indeholder kun disse verifikationsresultater og ændrer ikke den udgivne kode.
+
 
 ## Billeder
 

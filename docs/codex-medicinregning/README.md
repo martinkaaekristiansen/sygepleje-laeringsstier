@@ -25,7 +25,7 @@ Opgaverne er fiktive beregningsøvelser. Modulet træner beregningsdelen af medi
 
 Platformens `model.js`, `home.js` og `app.js` registrerer og åbner aktiviteten. `activity-loader.js` indlæser renderere og styles ved behov; forsinkede mounts annulleres ved navigation. De gamle 3D-spil får deres hidtidige fem styles i samme rækkefølge, når et 3D-spil åbnes. Medicinregning indlæser kun sin egen ekstra stylesheet. Eksisterende spilmekanik, spørgsmål og casefiler er uændrede.
 
-`test/medication.test.js` rummer 67 nye Node-tests, herunder 49 uafhængige regneprøver. `tests-browser/medication-training.cjs` dækker alle opgaver på desktop og emuleret mobil. `scripts/ci/module-graph.js` og `test-registry.js` registrerer det nye modul i den eksisterende CI. De to generelle browsertests er kun opdateret for den ekstra læringssti og for at lade det særskilte medicinmodul bruge sine egne tests.
+`test/medication.test.js` rummer 72 Node-tests om Medicinregning, herunder 49 uafhængige regneprøver. `tests-browser/medication-training.cjs` dækker alle opgaver på desktop og emuleret mobil. `scripts/ci/module-graph.js` og `test-registry.js` registrerer det nye modul i den eksisterende CI. De to generelle browsertests er kun opdateret for den ekstra læringssti og for at lade det særskilte medicinmodul bruge sine egne tests.
 
 ## Udvidelse
 
