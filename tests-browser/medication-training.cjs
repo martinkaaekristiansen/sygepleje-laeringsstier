@@ -99,6 +99,13 @@ async function shot(p, name) {
       await p.locator('[data-open=medicinregning]').click();
       await p.locator('.med-elements').waitFor();
       assert.equal(await p.locator('.med-element').count(), 8);
+      assert.equal(await p.locator('summary').filter({ hasText: 'Om træningen' }).count(), 0);
+      assert.equal(
+        await p.locator('summary').filter({ hasText: 'Nulstilling af opgaver' }).count(),
+        1,
+      );
+      assert.equal(await p.locator('[data-med=export]').count(), 0);
+
       assert.equal(await p.locator('[data-med=element]').count(), 7);
       assert(
         !requested.some((url) => /\/(?:blood-game|digestion-game|oxygen-game)\.js/.test(url)),
@@ -179,10 +186,22 @@ async function shot(p, name) {
       await p.locator('#med-unit').selectOption('tablets');
       await action(p, 'help');
       assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 1);
-      await shot(p, '02-klinisk-formel');
+
+      assert.match(await p.locator('#med-hint-toggle-1').innerText(), /Relevante tal/);
+      assert.match(await p.locator('#med-hint-toggle-2').innerText(), /Formlen/);
+      assert.equal(await p.locator('#med-hint-content-1 math').count(), 0);
+      assert.equal(await p.locator('#med-hint-content-1 .med-variables').count(), 1);
+      assert(
+        (await p.locator('#med-stem .med-variable-label').count()) > 0,
+        'givens are marked with help1',
+      );
+      await shot(p, '02-klinisk-tal');
       let work = await p.locator('#med-work').inputValue();
       await p.locator('.med-check').click();
       assert.equal((await read(p)).questions[q.id].draft.help, 2);
+      assert((await p.locator('#med-hint-content-2 math').count()) > 0, 'help2 contains formula');
+      assert(await p.locator('#med-hint-content-1').isVisible(), 'givens remain open');
+
       assert.match(await p.locator('#med-feedback').innerText(), /Din enhed er korrekt/);
       assert.equal(await p.locator('[data-hint]:has([aria-expanded="true"])').count(), 2);
       assert((await p.locator('.med-variable-label').count()) > 0);
@@ -273,13 +292,13 @@ async function shot(p, name) {
           if ((await read(p)).last.question !== id) await action(p, 'question', id);
           const question = bank.questions.find((q) => q.id === id);
           if (id === 'medicinregning-e01-q03') {
-            await action(p, 'help', '1');
+            await action(p, 'help', '2');
             assert.equal(
-              await p.locator('#med-hint-content-1 msub').filter({ hasText: 'Vt' }).count(),
+              await p.locator('#med-hint-content-2 msub').filter({ hasText: 'Vt' }).count(),
               1,
             );
             await shot(p, '10-tilsat-volumen');
-            await action(p, 'help', '1');
+            await action(p, 'help', '2');
           }
 
           assert.equal(await p.locator('#med-unit option').count(), optionCount);
@@ -339,11 +358,11 @@ async function shot(p, name) {
       assert.equal((await read(p)).questions[firstId].attempts.length, 0);
       assert((await read(p)).questions[bank.elements[1].questionIds[0]].attempts.length > 0);
       await action(p, 'overview');
-      await p.locator('summary').filter({ hasText: 'Dine data og nulstilling' }).click();
+      await p.locator('summary').filter({ hasText: 'Nulstilling af opgaver' }).click();
       await action(p, 'reset-review');
       assert.equal(Object.keys((await read(p)).errors).length, 0);
       assert((await read(p)).questions[q.id].attempts.length > 0);
-      await p.locator('summary').filter({ hasText: 'Dine data og nulstilling' }).click();
+      await p.locator('summary').filter({ hasText: 'Nulstilling af opgaver' }).click();
       await action(p, 'reset-all');
       assert.equal((await read(p)).questions[q.id].attempts.length, 0);
       assert.equal(await p.evaluate(() => localStorage.getItem('doedelig-dosis:v1:sag-001')), dose);
@@ -461,7 +480,7 @@ async function shot(p, name) {
         await p.reload();
         await p.locator('.med-warning').waitFor();
         assert.equal(await p.evaluate((k) => localStorage.getItem(k), key), '{corrupt');
-        await p.locator('summary').filter({ hasText: 'Dine data og nulstilling' }).click();
+        await p.locator('summary').filter({ hasText: 'Nulstilling af opgaver' }).click();
         await action(p, 'reset-all');
         assert(await read(p));
       }

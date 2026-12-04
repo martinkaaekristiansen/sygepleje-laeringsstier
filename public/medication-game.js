@@ -85,7 +85,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       })
       .join(
         '',
-      )}<article class="med-element med-review-card"><p class="med-eyebrow">Individuel repetition</p><h2>Træn dine fejl</h2><p>${activeErrors(state).length} spørgsmål klar til repetition</p><p>Repetér tidligere fejl. Korrekte svar uden hjælp markerer et spørgsmål som mestret.</p>${button('Åbn fejlopsamling', 'review', '', 'class="primary"')}${state.review ? button('Genoptag repetition', 'resume-review') : ''}</article></div><details class="med-secondary"><summary>Din træning på tværs af emner</summary>${topics()}</details><details class="med-secondary"><summary>Om træningen</summary><p>Opgaverne er fiktive regneøvelser til beregningsdelen af medicinhåndtering på 3. semester. De er ikke generelle doseringsvejledninger og vurderer ikke alle semesterets læringsmål.</p><p>Træningen understøtter at anvende og begrunde medicinhåndtering. Klinisk vurdering, farmakologi, ordination og rammedelegation kræver også andre kompetencer.</p></details>${dataTools()}`;
+      )}<article class="med-element med-review-card"><p class="med-eyebrow">Individuel repetition</p><h2>Træn dine fejl</h2><p>${activeErrors(state).length} spørgsmål klar til repetition</p><p>Repetér tidligere fejl. Korrekte svar uden hjælp markerer et spørgsmål som mestret.</p>${button('Åbn fejlopsamling', 'review', '', 'class="primary"')}${state.review ? button('Genoptag repetition', 'resume-review') : ''}</article></div><details class="med-secondary"><summary>Din træning på tværs af emner</summary>${topics()}</details>${dataTools()}`;
   }
   function topics() {
     return `<ul class="med-topics">${categoryStats(state, bank)
@@ -96,7 +96,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       .join('')}</ul>`;
   }
   function dataTools() {
-    return `<details class="med-secondary"><summary>Dine data og nulstilling</summary><p>Data gemmes kun i denne browser. Nulstilling her ændrer ikke dine andre læringsaktiviteter.</p><div class="med-actions">${button('Eksportér træningsdata', 'export')}${store.original && store.warning ? button('Eksportér oprindelige data', 'original') : ''}${button('Nulstil repetitionshistorik', 'reset-review', '', 'class="med-destructive"')}${button('Nulstil hele Medicinregning', 'reset-all', '', 'class="med-destructive"')}</div></details>`;
+    return `<details class="med-secondary"><summary>Nulstilling af opgaver</summary><p>Data gemmes kun i denne browser. Nulstilling her ændrer ikke dine andre læringsaktiviteter.</p><div class="med-actions">${store.original && store.warning ? button('Eksportér oprindelige data', 'original') : ''}${button('Nulstil repetitionshistorik', 'reset-review', '', 'class="med-destructive"')}${button('Nulstil hele Medicinregning', 'reset-all', '', 'class="med-destructive"')}</div></details>`;
   }
   function stemHTML(q, draft) {
     const text = q.views[draft.simple ? 'simple' : 'clinical'];
@@ -110,7 +110,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
               const m = s.match(/^\{\{([^}]+)\}\}$/);
               if (!m) return e(s);
               const v = q.variables[m[1]];
-              return `<span class="med-variable med-${e(v.role)}" data-variable="${e(m[1])}" ${draft.help >= 2 ? `aria-label="${e(v.label + ': ' + v.literal)}"` : ''}>${draft.help >= 2 ? `<span class="med-variable-label">${e(v.label)}: </span>` : ''}${e(v.literal)}</span>`;
+              return `<span class="med-variable med-${e(v.role)}" data-variable="${e(m[1])}" ${draft.help >= 1 ? `aria-label="${e(v.label + ': ' + v.literal)}"` : ''}>${draft.help >= 1 ? `<span class="med-variable-label">${e(v.label)}: </span>` : ''}${e(v.literal)}</span>`;
             })
             .join('')}</p>`,
       )
@@ -130,7 +130,9 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       mathHTML(q.outputSymbol, q.hints[2].expression, q.variables, true, q.outputUnit) +
         `<p>${e(q.hints[2].explanation)}</p><p>Udfør selv den sidste beregning.</p>`,
     ];
-    return `<h2>Hjælp til opgaven</h2><div class="med-hint-row">${['Formlen', 'Relevante tal', 'Udregningen'].map((title, i) => `<section class="med-hint" data-hint="${i + 1}" style="--hint-column:${i + 1}"><button type="button" class="med-hint-toggle" id="med-hint-toggle-${i + 1}" data-med="help" data-value="${i + 1}" aria-expanded="${Boolean(opened[i])}" aria-controls="med-hint-content-${i + 1}"><span>Hjælp ${i + 1}</span><strong>${title}</strong><span aria-hidden="true">${opened[i] ? '−' : '+'}</span></button><div class="med-hint-content" id="med-hint-content-${i + 1}" ${opened[i] ? '' : 'hidden'}>${contents[i]}</div></section>`).join('')}</div>`;
+    // Presentation order: givens first, formula second; keep authored bank data intact.
+    const orderedContents = [contents[1], contents[0], contents[2]];
+    return `<h2>Hjælp til opgaven</h2><div class="med-hint-row">${['Relevante tal', 'Formlen', 'Udregningen'].map((title, i) => `<section class="med-hint" data-hint="${i + 1}" style="--hint-column:${i + 1}"><button type="button" class="med-hint-toggle" id="med-hint-toggle-${i + 1}" data-med="help" data-value="${i + 1}" aria-expanded="${Boolean(opened[i])}" aria-controls="med-hint-content-${i + 1}"><span>Hjælp ${i + 1}</span><strong>${title}</strong><span aria-hidden="true">${opened[i] ? '−' : '+'}</span></button><div class="med-hint-content" id="med-hint-content-${i + 1}" ${opened[i] ? '' : 'hidden'}>${orderedContents[i]}</div></section>`).join('')}</div>`;
   }
   function calculatorHTML(r) {
     const c = r.draft.calculator || { open: false, expression: '', result: '', error: '' };
@@ -221,7 +223,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       el = bank.elements.find((el) => el.id === q.elementId),
       s = elementStats(state, bank, q.elementId),
       position = el.questionIds.indexOf(q.id) + 1;
-    return `<div class="med-question-meta"><p class="med-eyebrow">${review ? 'Træn dine fejl · oprindeligt opgavesæt ' + el.number : 'Opgavesæt ' + el.number}</p><p>Spørgsmål ${position} af ${el.questionIds.length}</p><progress value="${s.answered}" max="${s.total}" aria-label="${s.answered} af ${s.total} besvaret i opgavesættet"></progress><p id="med-progress-text" class="med-help">${s.answered} af ${s.total} besvaret i opgavesættet</p><p id="med-heading" tabindex="-1" role="heading" aria-level="1" class="med-category">${e(categoryLabel(q.category))}</p></div><label class="med-toggle"><input type="checkbox" id="med-simple" ${r.draft.simple ? 'checked' : ''}>Vis kun regneopgaven</label><section id="med-stem" class="med-stem ${r.draft.help >= 2 ? 'med-marked' : ''}" aria-label="Regneopgave">${stemHTML(q, r.draft)}</section><div id="med-hints">${helpers(q, r)}</div><form id="med-answer-form"><div class="med-workspace"><div class="med-scratch"><label for="med-work">Dine mellemregninger</label><textarea id="med-work" data-med-field="work" maxlength="20000" placeholder="Skriv din formel og dine mellemregninger her...">${e(r.draft.work)}</textarea><p class="med-help">Dine mellemregninger gemmes, men bedømmes ikke automatisk.</p></div>${calculatorHTML(r)}</div><div class="med-answer-row"><label for="med-answer">Dit numeriske facit<input id="med-answer" data-med-field="answer" inputmode="decimal" type="text" autocomplete="off" maxlength="80" value="${e(r.draft.answer)}" aria-describedby="med-feedback"></label><label for="med-unit">Enhed<select id="med-unit" data-med-field="unit"><option value="">Vælg enhed …</option>${bank.units.map((u) => `<option value="${e(u.id)}" ${r.draft.unit === u.id ? 'selected' : ''}>${e(u.label)}</option>`).join('')}</select></label></div><button class="primary med-check" type="submit">Kontrollér svar</button></form><div id="med-feedback" aria-live="polite" aria-atomic="true">${feedback(q, r)}</div>${navigation(q, el, review)}`;
+    return `<div class="med-question-meta"><p class="med-eyebrow">${review ? 'Træn dine fejl · oprindeligt opgavesæt ' + el.number : 'Opgavesæt ' + el.number}</p><p>Spørgsmål ${position} af ${el.questionIds.length}</p><progress value="${s.answered}" max="${s.total}" aria-label="${s.answered} af ${s.total} besvaret i opgavesættet"></progress><p id="med-progress-text" class="med-help">${s.answered} af ${s.total} besvaret i opgavesættet</p><p id="med-heading" tabindex="-1" role="heading" aria-level="1" class="med-category">${e(categoryLabel(q.category))}</p></div><label class="med-toggle"><input type="checkbox" id="med-simple" ${r.draft.simple ? 'checked' : ''}>Vis kun regneopgaven</label><section id="med-stem" class="med-stem ${r.draft.help >= 1 ? 'med-marked' : ''}" aria-label="Regneopgave">${stemHTML(q, r.draft)}</section><div id="med-hints">${helpers(q, r)}</div><form id="med-answer-form"><div class="med-workspace"><div class="med-scratch"><label for="med-work">Dine mellemregninger</label><textarea id="med-work" data-med-field="work" maxlength="20000" placeholder="Skriv din formel og dine mellemregninger her...">${e(r.draft.work)}</textarea><p class="med-help">Dine mellemregninger gemmes, men bedømmes ikke automatisk.</p></div>${calculatorHTML(r)}</div><div class="med-answer-row"><label for="med-answer">Dit numeriske facit<input id="med-answer" data-med-field="answer" inputmode="decimal" type="text" autocomplete="off" maxlength="80" value="${e(r.draft.answer)}" aria-describedby="med-feedback"></label><label for="med-unit">Enhed<select id="med-unit" data-med-field="unit"><option value="">Vælg enhed …</option>${bank.units.map((u) => `<option value="${e(u.id)}" ${r.draft.unit === u.id ? 'selected' : ''}>${e(u.label)}</option>`).join('')}</select></label></div><button class="primary med-check" type="submit">Kontrollér svar</button></form><div id="med-feedback" aria-live="polite" aria-atomic="true">${feedback(q, r)}</div>${navigation(q, el, review)}`;
   }
   function navigation(q, el, review) {
     if (review)
@@ -327,7 +329,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
       r = record();
     const y = scrollY;
     root.querySelector('#med-stem').innerHTML = stemHTML(q, r.draft);
-    root.querySelector('#med-stem').classList.toggle('med-marked', r.draft.help >= 2);
+    root.querySelector('#med-stem').classList.toggle('med-marked', r.draft.help >= 1);
     root.querySelector('#med-feedback').innerHTML = feedback(q, r);
     root.querySelector('#med-hints').innerHTML = helpers(q, r);
     const el = bank.elements.find((e) => e.id === q.elementId),
@@ -440,12 +442,7 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
           status();
         }
       }
-    } else if (action === 'export')
-      download(
-        { kind: 'medicinregning', bankVersion: bank.version, state },
-        'medicinregning-traeningsdata.json',
-      );
-    else if (action === 'original')
+    } else if (action === 'original')
       download({ original: store.original }, 'medicinregning-oprindelige-data.json');
   }
   function input(event) {

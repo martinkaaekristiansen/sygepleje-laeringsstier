@@ -44,7 +44,7 @@ export function openMedicationStore(bank, storage) {
         return true;
       } catch {
         warning =
-          'Træningsdata kunne ikke gemmes. Eksportér dem, og giv adgang til browserlageret eller frigør plads.';
+          'Træningsdata kunne ikke gemmes. Giv adgang til browserlageret eller frigør plads.';
         return false;
       }
     },
