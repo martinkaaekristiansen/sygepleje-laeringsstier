@@ -36,7 +36,7 @@ async function click(p, a, v) {
     p.on('pageerror', (e) => errors.push(e.message));
     async function open(s) {
       await p.goto(base);
-      await p.locator('.continue-section').waitFor();
+      await p.locator('#catalog-title').waitFor();
       await p.evaluate(({ k, s }) => localStorage.setItem(k, JSON.stringify(s)), { k: key, s });
       await p.goto(base + route);
       await p.locator('.dose-folder').waitFor();

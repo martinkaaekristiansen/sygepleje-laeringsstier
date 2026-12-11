@@ -1,5 +1,6 @@
 // Small catalogue only; case documents and illustrations are loaded on entry.
 export const DOSE_ID = 'doedelig-dosis';
+export const doseSaveKey = (id) => 'doedelig-dosis:v1:' + id;
 export const dosePath = {
   id: DOSE_ID,
   title: 'Dødelig dosis – en klinisk mordgåde',

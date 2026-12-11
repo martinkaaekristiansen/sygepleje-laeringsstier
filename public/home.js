@@ -1,73 +1,188 @@
-import { MEDICATION_ID, medicationPath } from './medication-catalog.js';
-import { OXYGEN_ID } from './oxygen-data.js';
-import { CIRCULATION_ID } from './circulation-data.js';
-import { BLOOD_PATH_ID } from './blood-routes.js';
-import { pharmacologyPath } from './pharmacology.js';
-import { getInProgressPaths, getPathProgress, getReviewItems } from './progress.js';
-import { semesterSubjects, filterPaths, subjectLabel, hasSubject } from './subjects.js';
+import { cardDetails, coverURL } from './activity-cards.js';
+import { activityRoute, learningOverview } from './learning-status.js';
+import { semesterSubjects, filterPaths } from './subjects.js';
 import { esc } from './ui.js';
-export function renderHome({ paths, progress, semester, subject }) {
-  // Refresh only the visible catalog labels; keep saved IDs and progress intact.
-  const visiblePaths = paths.map(path => path.id === MEDICATION_ID ? {
-    ...path,
-    description: medicationPath.description,
-    steps: path.steps.map(step => step.id === 'oversigt' ? {...step, title: medicationPath.steps[0].title} : step),
-  } : path).filter(
-    (path) => path.title !== `${pharmacologyPath.title} (min tidligere udgave)`,
+
+const heroImage = new URL('./intro-heart.webp', import.meta.url).href;
+const heroSmall = new URL('./intro-heart-small.webp', import.meta.url).href;
+const arrow = '<span class="action-arrow" aria-hidden="true">→</span>';
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+function cover(details, { thumbnail = false } = {}) {
+  const { cover: name, alt } = details;
+  const src = thumbnail ? coverURL(name, true) : coverURL(name);
+  const variants =
+    name === 'default' || thumbnail
+      ? ''
+      : ` srcset="${coverURL(name, true)} 352w, ${src} 704w" sizes="(max-width: 599px) calc(100vw - 32px), (max-width: 999px) 46vw, 380px"`;
+  return `<img class="activity-cover" src="${src}"${variants} width="704" height="396" alt="${thumbnail ? '' : esc(alt)}" loading="lazy" decoding="async" data-cover>`;
+}
+
+export function replaceMissingCover(event) {
+  const img = event.target;
+  if (!img.matches?.('[data-cover]') || img.src === coverURL('default')) return;
+  img.removeAttribute('srcset');
+  img.removeAttribute('sizes');
+  img.alt = '';
+  img.src = coverURL('default');
+}
+
+function action(entry, className = 'primary') {
+  const { path, started, complete, inSession } = entry;
+  const label =
+    complete && !inSession ? 'Gennemgå igen' : started ? 'Fortsæt' : cardDetails(path).action;
+  return `<a class="${className} activity-action" href="${esc(activityRoute(path, entry))}" data-open="${esc(path.id)}" aria-label="${esc(label + ' – ' + path.title)}">${label} ${arrow}</a>`;
+}
+
+function progress(entry) {
+  if (!entry.started) return '';
+  const label = esc(entry.label);
+  return `<div class="activity-progress${entry.complete ? ' is-complete' : ''}">
+    <span>${entry.complete ? '<span aria-hidden="true">✓</span> ' : ''}${label}</span>
+    ${entry.linear && entry.completed > 0 ? `<progress value="${entry.completed}" max="${entry.total}" aria-label="${label}"></progress>` : ''}
+  </div>`;
+}
+
+function activityCard(entry) {
+  const { path } = entry;
+  const details = cardDetails(path);
+  return `<article class="path-card">
+    <div class="activity-art">${cover(details)}<span class="activity-type">${details.type}</span></div>
+    <div class="activity-body">
+      <h3>${esc(path.title)}</h3>
+      <p class="activity-hook">${esc(details.hook)}</p>
+      <p class="activity-meta">${esc(details.metric)}</p>
+      ${progress(entry)}
+      ${action(entry)}
+    </div>
+  </article>`;
+}
+
+function resumeCard(entry) {
+  if (!entry) return '';
+  const { path } = entry;
+  return `<section class="continue-card" aria-labelledby="resume-title">
+    ${cover(cardDetails(path), { thumbnail: true })}
+    <div class="resume-copy">
+      <p class="catalog-label">Fortsæt, hvor du slap</p>
+      <h2 id="resume-title">${esc(path.title)}</h2>
+      <p class="resume-status">${path.semester}. semester · ${esc(entry.label)}</p>
+      ${entry.context ? `<p class="resume-context">${esc(entry.context)}</p>` : ''}
+    </div>
+    <a class="primary activity-action" data-resume="${esc(path.id)}" href="${esc(activityRoute(path, entry))}" aria-label="Fortsæt ${esc(path.title)}">Fortsæt ${arrow}</a>
+  </section>`;
+}
+
+function intro() {
+  return `<section class="intro-banner" aria-labelledby="intro-title">
+    <picture class="intro-art">
+      <source media="(max-width: 599px)" srcset="${heroSmall}">
+      <img src="${heroImage}" alt="" width="900" height="600" fetchpriority="high">
+    </picture>
+    <div class="intro-copy">
+      <p class="catalog-label">Til dig, der læser sygepleje</p>
+      <h1 id="intro-title" tabindex="-1">Bliv klogere<br>på kroppen.</h1>
+      <p>Udforsk kroppen, træn medicinregning og afprøv din kliniske viden.</p>
+      <a class="primary intro-action" href="#/laeringsstier">Gå på opdagelse ${arrow}</a>
+    </div>
+  </section>`;
+}
+
+function semesters(counts, active) {
+  return `<div class="semesters" role="group" aria-labelledby="semester-label">${counts
+    .map((count, i) => {
+      const n = i + 1;
+      const label = count ? plural(count, 'aktivitet', 'aktiviteter') : 'Intet indhold';
+      return `<button type="button" class="semester-choice${count ? ' has-content' : ''}" aria-label="${n}. semester, ${label}" aria-pressed="${n === active}" data-semester="${n}">
+      <strong>${n}. <span>semester</span></strong>
+      <small class="semester-count-full">${label}</small>
+      <small class="semester-count-compact" aria-hidden="true">${count || '–'}</small>
+    </button>`;
+    })
+    .join('')}</div>`;
+}
+
+function catalog(paths, overview, semester, subject, standalone = false) {
+  const heading = standalone ? 'h1' : 'h2';
+  const counts = Array.from(
+    { length: 7 },
+    (_, i) => paths.filter((path) => path.semester === i + 1).length,
   );
-  function progressOverview() {
-    const ongoing = getInProgressPaths(visiblePaths, progress);
-    return `<details class="continue-section">
-    <summary class="continue-heading"><span><span class="eyebrow">DIN LÆRING</span><span class="overview-title">Fortsæt, hvor du slap</span></span><span class="continue-count">${ongoing.length} i gang</span></summary>
-    ${
-      ongoing.length
-        ? `<p class="continue-intro">Dine påbegyndte læringsstier på tværs af semestre og fag. Senest åbnet vises først.</p>
-    <div class="continue-grid">${ongoing
-      .map((item, i) => {
-        const p = item.path;
-        return `<article class="continue-card">
-      <div class="eyebrow">${p.semester}. SEMESTER · ${esc(subjectLabel(p))}</div>
-      <h3 id="continue-title-${i}">${esc(p.title)}</h3>
-      <div class="continue-progress-label"><span>${item.completed} af ${item.total} trin gennemført</span><strong>${item.percent}%</strong></div>
-      <div class="continue-progress" role="progressbar" aria-labelledby="continue-title-${i}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${item.percent}" aria-valuetext="${item.completed} af ${item.total} trin gennemført"><span style="width:${item.percent}%"></span></div>
-      ${item.needsReview ? '<p class="notice">Der er svar eller opdateret indhold, du bør gennemgå igen.</p>' : ''}<p class="continue-step">Du er nået til trin ${item.lastIndex + 1}: <span>${esc(p.steps[item.lastIndex].title.replace(/^\d+\.\s*/, ''))}</span></p>
-      <button class="primary wide" data-resume="${esc(p.id)}" aria-label="Fortsæt ${esc(p.title)} ved trin ${item.lastIndex + 1}">Fortsæt læringssti <span aria-hidden="true">→</span></button>
-    </article>`;
-      })
-      .join('')}</div>
-    <p class="continue-note">Progressionen viser gennemgåede trin, ikke nødvendigvis faglig mestring. Svar, der bør repeteres, bliver i oversigten.</p>`
-        : `<div class="continue-empty"><p><strong>Ingen ufærdige læringsstier.</strong> Når du starter en læringssti, kan du finde den og fortsætte her.</p><a class="secondary" href="#explore">Find en læringssti <span aria-hidden="true">↓</span></a></div>`
-    }
-  </details>`;
-  }
+  const subjects = semesterSubjects(paths, semester);
+  const selected = new Set(filterPaths(paths, semester, subject).map((path) => path.id));
+  const entries = overview.entries.filter((entry) => selected.has(entry.path.id));
+  const available = counts.flatMap((count, i) => (count ? [i + 1] : []));
+  return `<section id="explore" class="catalog" aria-labelledby="catalog-title">
+    <${heading} id="catalog-title" tabindex="-1">Læringsstier</${heading}>
+    <p class="catalog-label" id="semester-label">Vælg semester</p>
+    ${semesters(counts, semester)}
+    <div class="catalog-bar">
+      ${
+        subjects.length > 1
+          ? `<div class="filters" role="group" aria-label="Filtrér efter fagområde">${subjects
+              .map(
+                (s) =>
+                  `<button type="button" class="filter-chip" data-subject="${esc(s)}" aria-pressed="${s === subject}">${esc(s)}</button>`,
+              )
+              .join('')}</div>`
+          : ''
+      }
+      <p class="catalog-count" role="status">${plural(entries.length, 'aktivitet', 'aktiviteter')} · ${semester}. semester</p>
+    </div>
+    <div class="catalog-grid">${
+      entries.map(activityCard).join('') ||
+      `<div class="catalog-empty">
+      <h3>${counts[semester - 1] ? 'Ingen aktiviteter i dette fagområde' : 'Ingen aktiviteter på dette semester endnu'}</h3>
+      ${available.length ? `<p>Du kan gå på opdagelse på et semester med indhold.</p><div class="available-semesters">${available.map((n) => `<button type="button" class="secondary" data-semester="${n}">${n}. semester</button>`).join('')}</div>` : '<p>Der er ingen læringsstier i kataloget på denne enhed.</p>'}
+    </div>`
+    }</div>
+  </section>`;
+}
 
-  function reviewOverview() {
-    const items = getReviewItems(visiblePaths, progress);
-    return `<details class="review-section"><summary class="review-heading"><span class="overview-title">Din repetition</span></summary>${items.length ? `<p>Gennemgå forkerte svar, opdaterede trin og kredsløbsøvelser, du bør øve igen.</p><ul class="review-list">${items.map((item) => `<li><div><strong>${esc(item.pathTitle)}</strong><p>${esc(item.title)}</p><small>${esc(item.reason)}</small></div><a class="secondary" href="#/sti/${encodeURIComponent(item.pathId)}/${encodeURIComponent(item.stepId)}${item.level ? '/' + item.level : ''}" aria-label="Repetér ${esc(item.title)}">Repetér →</a></li>`).join('')}</ul>` : '<p>Ingen registrerede svar eller opdaterede trin til repetition lige nu. Nye øvepunkter vises her.</p>'}</details>`;
-  }
+function learningList(items, id, empty) {
+  if (!items.length) return `<p class="learning-empty">${empty}</p>`;
+  return `<ul class="learning-list" aria-labelledby="${id}">${items
+    .map((entry) => {
+      const { path } = entry;
+      return `<li>${cover(cardDetails(path), { thumbnail: true })}
+      <div><h3>${esc(path.title)}</h3><p>${path.semester}. semester · ${esc(entry.label)}</p>
+      ${entry.context ? `<p>${esc(entry.context)}</p>` : ''}</div>
+      ${action(entry, 'secondary')}
+    </li>`;
+    })
+    .join('')}</ul>`;
+}
 
-  function home() {
-    const filtered = filterPaths(visiblePaths, semester, subject);
-    const available = [...new Set(visiblePaths.map((p) => p.semester))].sort((a, b) => a - b);
-    return `${progressOverview()}${reviewOverview()}<section class="hero"><div><div class="eyebrow">TIL DIG, DER LÆSER SYGEPLEJE</div><h1>Små skridt.<br>Større faglig sikkerhed.</h1><p>Gør teori til forståelse med læringsstier, der forbinder<br class="desktop"> faglig viden med livet som sygeplejerske.</p><a class="primary" href="#explore">Find din læringssti <span>→</span></a><div class="hero-note"><span>✓</span> Lær i dit tempo <span>✓</span> Byg videre på din viden</div></div><div class="illustration" aria-hidden="true"><div class="orbit"></div><div class="note note-one"><span class="symbol">✚</span><b>Fra teori<br>til praksis</b></div><div class="book"><div>DIN FAGLIGE REJSE</div><svg viewBox="0 0 180 100"><path d="M5 60h40l16-35 25 60 22-55 16 30h50" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg><strong>Et skridt<br>ad gangen.</strong><span>SYGEPLEJE · LÆRING · UDVIKLING</span></div><div class="note note-two"><span class="round-check">✓</span><div><b>Du er på vej</b><small>Ny viden. Hver dag.</small></div></div><span class="spark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v34M3 20h34M8 8l24 24M8 32L32 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span></div></section><section id="explore"><div class="section-heading"><div class="eyebrow">DIN UDDANNELSE, DIT TEMPO</div><h2>Hvor er du på din rejse?</h2><p>Vælg dit semester, og gå på opdagelse i dine fagområder.</p></div><div class="semesters">${Array.from({ length: 7 }, (_, i) => `<button data-semester="${i + 1}" aria-pressed="${semester === i + 1}" class="semester ${semester === i + 1 ? 'selected' : ''}"><strong>${i + 1}.</strong><span>semester</span><small>${visiblePaths.some((p) => p.semester === i + 1) ? 'Indhold klar' : 'Intet indhold endnu'}</small>${semester === i + 1 ? '<i>→</i>' : ''}</button>`).join('')}</div><div class="section-row"><h2>Læringsstier <span class="count">${filtered.length}</span></h2><span class="muted">${semester}. semester</span></div><div class="filters">${semesterSubjects(
-      visiblePaths,
-      semester,
-    )
-      .map(
-        (s) =>
-          `<button data-subject="${esc(s)}" aria-pressed="${s === subject}" class="chip ${s === subject ? 'selected' : ''}">${esc(s)}</button>`,
-      )
-      .join('')}</div><div class="cards">${
-      filtered
-        .map((p) => {
-          const state = getPathProgress(p, progress[p.id]);
-          const n = state.percent;
-          return `<article class="path-card"><div class="card-art"><span class="tag">${esc(subjectLabel(p))}</span>${p.id === OXYGEN_ID ? `<svg viewBox="0 0 240 150" aria-hidden="true"><path d="M119 14v37m0-9L92 66m27-24 27 24" stroke="var(--brand)" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M103 48C77 31 48 58 47 97c-1 30 27 32 55 9V48Zm32 0c26-17 55 10 56 49 1 30-27 32-55 9V48Z" fill="#b7677b" stroke="var(--brand)" stroke-width="3"/><path d="M96 67 77 89m22-9-23 24m70-37 18 22m-20-9 23 24" stroke="#f5d7c1" stroke-width="3"/><circle cx="36" cy="36" r="8" fill="#db6d72"/><circle cx="49" cy="36" r="8" fill="#db6d72"/><path d="M49 36h-13" stroke="#f1ddbd" stroke-width="3"/></svg>` : [BLOOD_PATH_ID, CIRCULATION_ID].includes(p.id) ? `<svg viewBox="0 0 240 150" aria-hidden="true"><path d="M119 128C91 108 48 76 65 43c15-26 45-17 54 0 12-19 40-27 56-2 21 32-24 68-56 87Z" fill="#9c3347"/><path d="M72 78h28l12-25 16 45 12-20h29" stroke="#fff1d8" stroke-width="4" fill="none"/><circle cx="37" cy="53" r="11" fill="#d86b6c"/><ellipse cx="198" cy="109" rx="13" ry="8" fill="#d86b6c"/></svg>` : hasSubject(p, 'Sygepleje') ? `<svg viewBox="0 0 240 150" aria-hidden="true"><rect x="55" y="18" width="130" height="116" rx="14" fill="var(--surface)" stroke="var(--brand)" stroke-width="4"/><path d="M78 85h23l12-25 19 47 15-31 12 9h17" fill="none" stroke="var(--brand)" stroke-width="4"/><path d="M113 35h14m-7-7v14" stroke="var(--illustration-secondary)" stroke-width="4"/><circle cx="33" cy="109" r="6" fill="var(--accent)"/></svg>` : hasSubject(p, 'Farmakologi') ? `<svg viewBox="0 0 240 150" aria-hidden="true"><g transform="rotate(-35 120 75)"><rect x="62" y="42" width="116" height="66" rx="33" fill="var(--surface)" stroke="var(--brand)" stroke-width="5"/><path d="M120 42h25a33 33 0 0 1 0 66h-25z" fill="var(--brand)"/><path d="M120 44v62" stroke="var(--brand)" stroke-width="4"/></g><path d="M40 32v22m-11-11h22" stroke="var(--illustration-secondary)" stroke-width="4"/><circle cx="195" cy="113" r="7" fill="var(--accent)"/></svg>` : `<svg viewBox="0 0 240 150" aria-hidden="true"><path d="M108 8v45c0 18 14 20 17 5 2-12 24-17 36 0 15 22 3 47-23 47-33 0-55-8-55 10 0 16 65-3 65 13 0 12-57-2-57 12" fill="none" stroke="var(--brand)" stroke-width="13" stroke-linecap="round"/><path d="M80 75c-23 8-26 34-19 53M177 94c13 24 3 41-12 47" fill="none" stroke="var(--illustration-secondary)" stroke-width="10" stroke-linecap="round"/><circle cx="45" cy="45" r="5" fill="var(--accent)"/><path d="M189 39h16m-8-8v16" stroke="var(--illustration-secondary)" stroke-width="2"/></svg>`}<span class="art-label">${p.id === OXYGEN_ID ? 'VISUELT SPIL · ILTENS REJSE' : p.id === BLOOD_PATH_ID ? 'VISUELT SPIL · BLODCELLENS REJSE' : hasSubject(p, 'Sygepleje') ? 'FAGLIG VURDERING · OMSORG · SAMARBEJDE' : hasSubject(p, 'Farmakologi') ? 'VIDEN OM LÆGEMIDLER OG SIKKER MEDICINHÅNDTERING' : 'KROPPEN ER FULD AF FORBINDELSER'}</span></div><div class="card-body"><div class="eyebrow">${p.semester}. SEMESTER · ${p.id===MEDICATION_ID?'7 opgavesæt · 49 spørgsmål':p.steps.length} ${p.id===MEDICATION_ID?'':[BLOOD_PATH_ID,OXYGEN_ID].includes(p.id) ? 'SVÆRHEDSGRADER' : 'TRIN'}</div><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><div class="card-meta">◷ Ca. ${Number.isFinite(p.durationMinutes) && p.durationMinutes > 0 ? p.durationMinutes : p.steps.length * 5} min <span>◎ ${[BLOOD_PATH_ID,OXYGEN_ID].includes(p.id) ? 'Visuelt læringsspil' : 'Interaktiv læringssti'}</span></div><div class="progress-label"><span>${state.started ? 'Din progression' : 'Klar til dit første skridt?'}</span><b>${n}%</b></div><div class="progress"><span style="width:${n}%"></span></div><button class="primary wide" data-open="${esc(p.id)}">${state.complete ? 'Gennemgå igen' : state.started ? 'Fortsæt læringssti' : 'Start læringssti'} <span>→</span></button></div></article>`;
-        })
-        .join('') ||
-      `<div class="empty"><span>⌁</span><h3>Her begynder en ny læringssti</h3><p>Der er endnu ingen læringsstier i dette udvalg.</p><p>Vælg et semester med indhold:</p><div class="available-semesters">${available.map((n) => `<button class="secondary" data-semester="${n}">${n}. semester</button>`).join('')}</div></div>`
-    }</div></section>`;
-  }
+function reviewList(items) {
+  if (!items.length)
+    return '<p class="learning-empty">Du har ingen registrerede opgaver eller trin til repetition.</p>';
+  return `<ul class="learning-list review-list" aria-labelledby="review-title">${items
+    .map((item) => {
+      const parts = ['sti', item.pathId, item.stepId, item.level]
+        .filter(Boolean)
+        .map(encodeURIComponent);
+      return `<li><div><h3>${esc(item.title)}</h3><p>${esc(item.pathTitle)} · ${esc(item.reason)}</p></div>
+    <a class="secondary activity-action" href="#/${parts.join('/')}" aria-label="Repetér ${esc(item.title)}">Repetér ${arrow}</a></li>`;
+    })
+    .join('')}</ul>`;
+}
 
-  return home();
+export function renderHome({ paths, progress, semester, subject, storage, view }) {
+  const overview = learningOverview(paths, progress, storage);
+  if (view === 'my-learning') {
+    return `<div class="my-learning">
+      <h1 tabindex="-1">Min læring</h1>
+      <p>Dine aktiviteter og fremskridt gemmes i denne browser på din enhed.</p>
+      <section aria-labelledby="ongoing-title"><h2 id="ongoing-title">I gang</h2>
+        ${learningList(overview.ongoing, 'ongoing-title', 'Når du starter en aktivitet, kan du fortsætte den her.')}
+        ${overview.ongoing.length ? '' : `<a class="secondary activity-action" href="#/laeringsstier">Find en aktivitet ${arrow}</a>`}
+      </section>
+      <section aria-labelledby="review-title"><h2 id="review-title">Repetition</h2>${reviewList(overview.review)}</section>
+      <section aria-labelledby="completed-title"><h2 id="completed-title">Gennemført</h2>
+        ${learningList(overview.complete, 'completed-title', 'Dine gennemførte aktiviteter vises her.')}
+      </section>
+    </div>`;
+  }
+  if (view === 'catalog') return catalog(paths, overview, semester, subject, true);
+  return `${intro()}${resumeCard(overview.ongoing[0])}${catalog(paths, overview, semester, subject)}`;
 }

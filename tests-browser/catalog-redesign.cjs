@@ -1,0 +1,185 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+const base = process.env.APP_URL || 'http://127.0.0.1:3000/';
+const card = (page, id) => page.locator(`.path-card [data-open="${id}"]`);
+const semester = (page, n) => page.locator(`.semesters [data-semester="${n}"]`);
+const nav = (page, label) =>
+  page
+    .getByRole('navigation', { name: 'Hovednavigation' })
+    .getByRole('link', { name: label, exact: true });
+const select = async (page, n) => {
+  await semester(page, n).click();
+  assert.equal(await semester(page, n).getAttribute('aria-pressed'), 'true');
+};
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+  try {
+    const { builtins } = await import('../public/model.js');
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 1000 },
+      reducedMotion: 'reduce',
+    });
+    const errors = [];
+    const initialRequests = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('request', (request) => initialRequests.push(request.url()));
+    await page.goto(base);
+    await card(page, 'blodcellens-rejse').waitFor();
+    assert.equal(await page.locator('.continue-card, .path-card progress').count(), 0);
+    assert.ok(
+      !initialRequests.some((url) =>
+        /(?:dose|medication|blood|digestion|oxygen)-game\.js|three\.module|cover-(?:acute|dose|medication|pharmacology)/.test(
+          url,
+        ),
+      ),
+    );
+    await page.keyboard.press('Tab');
+    assert.equal(
+      await page.evaluate(() => document.activeElement.textContent),
+      'Spring til indhold',
+    );
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content');
+
+    const images = new Set();
+    for (const [n, count] of [
+      [1, 4],
+      [3, 3],
+      [5, 1],
+    ]) {
+      await select(page, n);
+      assert.equal(await page.locator('.path-card').count(), count);
+      for (const item of builtins.filter((item) => item.semester === n)) {
+        const link = card(page, item.id);
+        const href = await link.getAttribute('href');
+        assert.equal(decodeURIComponent(href), `#/sti/${item.id}/${item.steps[0].id}`);
+        const img = link.locator('xpath=ancestor::article').locator('img');
+        await img.scrollIntoViewIfNeeded();
+        const src = await img.evaluate(async (el) => {
+          await el.decode();
+          return el.currentSrc;
+        });
+        images.add(src.replace('-small.webp', '.webp'));
+        assert.ok(await img.getAttribute('alt'));
+        assert.ok((await link.getAttribute('aria-label')).includes(item.title));
+      }
+    }
+    assert.equal(images.size, 8);
+    await select(page, 2);
+    await page
+      .getByRole('heading', { name: 'Ingen aktiviteter på dette semester endnu' })
+      .waitFor();
+    await page.goBack();
+    await card(page, 'semester5-akut-kritisk-e26-v1').waitFor();
+    await page.goForward();
+    await page
+      .getByRole('heading', { name: 'Ingen aktiviteter på dette semester endnu' })
+      .waitFor();
+    await select(page, 3);
+    await page.getByRole('button', { name: 'Medicinregning', exact: true }).click();
+    assert.equal(await page.locator('.path-card').count(), 1);
+    await page.reload();
+    await card(page, 'medicinregning').waitFor();
+    assert.equal(
+      await page
+        .getByRole('button', { name: 'Medicinregning', exact: true })
+        .getAttribute('aria-pressed'),
+      'true',
+    );
+
+    await card(page, 'medicinregning').click();
+    await page.locator('[data-med=element]').first().click();
+    await page.locator('#med-work').fill('Min mellemregning bevares');
+    await nav(page, 'Forside').click();
+    await page
+      .locator('.continue-card')
+      .getByText(/0 af 49/)
+      .waitFor();
+    await page.locator('[data-resume=medicinregning]').click();
+    assert.equal(await page.locator('#med-work').inputValue(), 'Min mellemregning bevares');
+    await page.locator('#med-answer').fill('99');
+    await page.locator('#med-unit').selectOption('tablets');
+    await page.locator('#med-answer-form button[type=submit]').click();
+    await nav(page, 'Min læring').click();
+    await page.locator('.review-list').getByText('1 opgave klar til repetition').waitFor();
+    await page.getByRole('link', { name: /Repetér 1 opgave/ }).click();
+    await page.getByRole('heading', { name: 'Træn dine fejl', exact: true }).waitFor();
+    await page.goBack();
+    await page.locator('.my-learning').waitFor();
+
+    await page.goto(base + '#/sti/doedelig-dosis/sagsmapper');
+    await page.locator('.dose-folder button[data-dose]').first().click();
+    await page.locator('[data-dose=notebook]:visible').first().click();
+    await page.getByLabel('Ny egen note').fill('Min faglige note bevares');
+    await page.getByRole('button', { name: 'Gem note' }).click();
+    await nav(page, 'Forside').click();
+    await page
+      .locator('.continue-card')
+      .getByText(/Igangværende efterforskning/)
+      .waitFor();
+    await page.locator('[data-resume=doedelig-dosis]').click();
+    await page.locator('[data-dose=notebook]:visible').first().click();
+    await page
+      .locator('.dose-note-content')
+      .filter({ hasText: 'Min faglige note bevares' })
+      .waitFor();
+
+    await page.goto(base + '#/sti/blodcellens-rejse/blood-easy');
+    await page.locator('[data-blood=start]:enabled').click();
+    await page.locator('[data-passage]:enabled').first().waitFor({ timeout: 30000 });
+    const stage = await page.locator('[data-location]').textContent();
+    await page.locator('[data-blood=exit]').click();
+    await card(page, 'blodcellens-rejse').waitFor();
+    assert.equal(await semester(page, 1).getAttribute('aria-pressed'), 'true');
+    await card(page, 'blodcellens-rejse').click();
+    await page.locator('[data-passage]:enabled').first().waitFor({ timeout: 30000 });
+    assert.equal(await page.locator('[data-location]').textContent(), stage);
+
+    await page.route(/cover-acute(?:-small)?\.webp$/, (route) => route.abort());
+    await page.goto(base + '#/laeringsstier/5');
+    await page.waitForFunction(() =>
+      document.querySelector('.path-card img')?.currentSrc.endsWith('/cover-default.svg'),
+    );
+    for (const width of [320, 360, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        `overflow at ${width}px`,
+      );
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    await page.locator('.activity-body h3').evaluate((h) => {
+      h.textContent = 'Sygeplejefaglighed'.repeat(19);
+    });
+    const geometry = await page.evaluate(() => ({
+      available: innerWidth,
+      width: document.documentElement.scrollWidth,
+      overflowing: [...document.querySelectorAll('body *')]
+        .filter((el) => el.getBoundingClientRect().right > innerWidth)
+        .map((el) => el.className)
+        .slice(0, 10),
+    }));
+    assert.ok(geometry.width <= geometry.available, JSON.stringify(geometry));
+    await nav(page, 'Forside').click();
+    await page.locator('.continue-card').waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(
+      await page
+        .locator('.activity-art img')
+        .evaluate((img) => getComputedStyle(img).transitionDuration),
+      '0s',
+    );
+    assert.deepEqual(errors, []);
+    console.log(
+      'PASS: semester, subject, history, eight individual images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

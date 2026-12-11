@@ -28,7 +28,7 @@ const oxygenLabel = (s) =>
 // Progress is still stored through the app's existing IndexedDB transaction queue.
 export function mountBloodGame(
   root,
-  { record, save, exit, initialLevel = 'easy', onLevel = () => {} },
+  { record, save, exit, initialLevel = 'easy', resumeSaved = false, onLevel = () => {} },
 ) {
   record.bloodJourney ??= { stats: {}, active: null };
   const data = record.bloodJourney;
@@ -315,6 +315,17 @@ export function mountBloodGame(
       b.style.top = `${Math.max(top + height / 2, Math.min(bottom - height / 2, (p.y * canvas.clientHeight) / 100))}px`;
     });
   }
+  async function resume() {
+    onLevel(run.level);
+    mode = 'play';
+    overlayFocus(false);
+    $('[data-overlay]').hidden = true;
+    $('[data-overlay]').className = 'blood3d-overlay';
+    $('[data-overlay]').innerHTML = '';
+    $('.blood-foot').hidden = false;
+    $('[data-footer-menu]').dataset.blood = 'menu';
+    await enterStage();
+  }
   async function boot() {
     try {
       const { createBloodWorld } = await import('./journey-3d-world.js');
@@ -334,7 +345,8 @@ export function mountBloodGame(
       await world.enter(route.steps[0], route.steps[1]);
       if (disposed) return;
       world.pause(true);
-      menu();
+      if (resumeSaved && run && !['won', 'lost'].includes(run.phase)) await resume();
+      else menu();
     } catch (e) {
       failure(e.message);
     }
@@ -468,17 +480,7 @@ export function mountBloodGame(
       if (action === 'cancel-start') menu();
       if (action === 'restart') await start(run.level);
       if (action === 'next') await start(b.dataset.level);
-      if (action === 'resume') {
-        onLevel(run.level);
-        mode = 'play';
-        overlayFocus(false);
-        $('[data-overlay]').hidden = true;
-        $('[data-overlay]').className = 'blood3d-overlay';
-        $('[data-overlay]').innerHTML = '';
-        $('.blood-foot').hidden = false;
-        $('[data-footer-menu]').dataset.blood = 'menu';
-        await enterStage();
-      }
+      if (action === 'resume') await resume();
       if (action === 'menu') {
         await store();
         menu();

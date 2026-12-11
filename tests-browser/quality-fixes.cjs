@@ -59,10 +59,10 @@ const seed = (page, state) =>
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('dialog', (d) => d.accept());
     await page.goto(base);
-    await page.locator('.continue-section').waitFor();
+    await page.locator('#catalog-title').waitFor();
     await seed(page, JSON.parse(fs.readFileSync('test/fixtures/v091-state.json', 'utf8')));
     await page.reload();
-    await page.locator('.continue-section').waitFor();
+    await page.locator('#catalog-title').waitFor();
     const upgraded = await read(page),
       id = upgraded.paths[0].id;
     assert.equal(upgraded.paths.length, 8);
@@ -71,13 +71,15 @@ const seed = (page, state) =>
       upgraded.progress[id].notes[upgraded.paths[0].steps[0].id],
       'Bevar gammel refleksion',
     );
-    await page.locator('.continue-section summary').click();
-    assert.ok(await page.locator('.continue-card .notice').isVisible());
+    await page.getByRole('link', { name: 'Min læring', exact: true }).click();
+    await page.locator('.review-list').waitFor();
+    assert.match(await page.locator('.review-list').textContent(), /Opdateret indhold/);
+    await page.locator('.site-nav').getByRole('link', { name: 'Læringsstier' }).click();
     await page.locator('[data-semester="5"]').click();
     await page.locator('[data-subject="Farmakologi"]').click();
     assert.equal(await page.locator('.path-card').count(), 1);
     await page.reload();
-    await page.locator('.continue-section').waitFor();
+    await page.locator('#catalog-title').waitFor();
     assert.equal(await page.locator('[data-semester="5"]').getAttribute('aria-pressed'), 'true');
     assert.equal(
       await page.locator('[data-subject="Farmakologi"]').getAttribute('aria-pressed'),
@@ -157,11 +159,11 @@ const seed = (page, state) =>
     // A rendering error still exports actual valid IndexedDB data, not an empty wrapper.
     const broken = await browser.newPage();
     await broken.goto(base);
-    await broken.locator('.continue-section').waitFor();
+    await broken.locator('#catalog-title').waitFor();
     await broken.route('**/app.js', async (route) => {
       const response = await route.fetch();
       const source = (await response.text()).replace(
-        'await route();',
+        'await route({ initial: true });',
         'throw Error("Test af renderfejl");',
       );
       await route.fulfill({ response, body: source });

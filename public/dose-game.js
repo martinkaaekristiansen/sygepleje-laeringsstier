@@ -41,7 +41,7 @@ const paragraphs = (text) =>
     .join('');
 export function mountDose(
   root,
-  { onComplete = () => {}, onReset = () => {}, registry = caseRegistry } = {},
+  { onComplete = () => {}, onReset = () => {}, registry = caseRegistry, initialCase } = {},
 ) {
   let data,
     store,
@@ -1068,7 +1068,8 @@ export function mountDose(
   });
   window.addEventListener('popstate', popstate);
   window.addEventListener('storage', storageChanged);
-  render();
+  if (initialCase) void start(initialCase);
+  else render();
   return () => {
     disposed = true;
     Object.entries(listeners).forEach(([name, fn]) => root.removeEventListener(name, fn));

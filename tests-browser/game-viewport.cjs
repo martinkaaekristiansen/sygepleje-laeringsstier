@@ -216,7 +216,7 @@ async function visibleControl(page, selector) {
       assert.equal(await page.locator('[data-audio-toggle]').getAttribute('aria-pressed'), 'true');
       await press('[data-panel-toggle]');
       await press('[data-blood=exit]');
-      await page.locator('.continue-section').waitFor();
+      await page.locator('#catalog-title').waitFor();
       assert.equal(
         await page.evaluate(() =>
           document.documentElement.classList.contains('blood-viewport-active'),

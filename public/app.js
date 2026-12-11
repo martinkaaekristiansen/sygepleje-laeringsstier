@@ -1,7 +1,7 @@
 import { MEDICATION_ID } from './medication-catalog.js';
 import { mountLazy } from './activity-loader.js';
 import { DIGESTION_ID } from './digestion-data.js';
-import { DOSE_ID } from './dose-catalog.js';
+import { caseRegistry, DOSE_ID } from './dose-catalog.js';
 import { OXYGEN_ID } from './oxygen-data.js';
 import { backupFile, restoreFile } from './backup.js';
 import { CIRCULATION_ID } from './circulation-data.js';
@@ -10,7 +10,8 @@ import { chooseAnswer, restartStep } from './quiz.js';
 import { ALL_SUBJECTS, semesterSubjects } from './subjects.js';
 import { subjects, safeURL, youtubeEmbed } from './data.js';
 import { getPathProgress } from './progress.js';
-import { renderHome } from './home.js';
+import { renderHome, replaceMissingCover } from './home.js';
+import { pathRoute } from './learning-status.js';
 import { renderLearn } from './learner.js';
 import { esc, download } from './ui.js';
 import { openStorage } from './storage.js';
@@ -26,6 +27,7 @@ let store,
   semester = 1,
   subject = subjects[0],
   current,
+  routeDetail,
   index = 0;
 let inspectedAnswers = {},
   disposeGame = null;
@@ -90,8 +92,32 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && dirty) flushPending();
 });
 
-function header() {
-  return `<a class="skip-link" href="#main-content">Spring til indhold</a><header><a href="#/" class="brand"><span class="logo" aria-hidden="true">⌁</span>Læringsstier</a></header>`;
+function catalogRoute(number, filter = ALL_SUBJECTS) {
+  return `#/laeringsstier/${number}${filter === ALL_SUBJECTS ? '' : '/' + encodeURIComponent(filter)}`;
+}
+function returnToCatalog(path) {
+  if (!path) return '#/laeringsstier';
+  return catalogRoute(path.semester, path.semester === semester ? subject : ALL_SUBJECTS);
+}
+function header(path) {
+  const active = (item) => item === view ? ' aria-current="page"' : '';
+  return `<a class="skip-link" href="#main-content">Spring til indhold</a>
+    <header class="site-header"><div class="site-header-inner">
+      <a href="#/" class="site-brand"><span class="site-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2.6-2-5.8-2.8-9-2.1v12.7c3.2-.7 6.4.1 9 2.1 2.6-2 5.8-2.8 9-2.1V4.9C17.8 4.2 14.6 5 12 7zm0 0v12.7M6 9.3l3 .8m6 0 3-.8"/></svg></span>Læringsstier</a>
+      <nav class="site-nav" aria-label="Hovednavigation">
+        <a href="#/"${active('home')}>Forside</a>
+        <a href="${returnToCatalog(path)}"${active('catalog') || (path ? ' aria-current="location"' : '')}>Læringsstier</a>
+        <a href="#/min-laering"${active('my-learning')}>Min læring</a>
+      </nav>
+    </div></header>`;
+}
+function breadcrumb(path) {
+  if (!path || [BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id)) return '';
+  return `<nav class="breadcrumb" aria-label="Brødkrummesti">
+    <a href="${returnToCatalog(path)}">Læringsstier</a><span aria-hidden="true">›</span>
+    <a href="${catalogRoute(path.semester)}">${path.semester}. semester</a><span aria-hidden="true">›</span>
+    <span aria-current="page">${esc(path.title)}</span>
+  </nav>`;
 }
 function learningView(path, stepIndex) {
   if (path.id === MEDICATION_ID) return '<div id="medication-root"></div>';
@@ -129,27 +155,27 @@ function render(focus) {
   disposeGame?.();
   disposeGame = null;
   window.speechSynthesis?.cancel();
-  if (view === 'home' && !semesterSubjects(state.paths, semester).includes(subject))
-    subject = ALL_SUBJECTS;
+  const path = view === 'learn' ? state.paths.find((p) => p.id === current) : null;
+  const isCatalog = ['home', 'catalog', 'my-learning'].includes(view);
+  let storage;
+  try { storage = localStorage; } catch {}
   const content =
-    view === 'home'
-      ? renderHome({ paths: state.paths, progress: state.progress, semester, subject })
-      : view === 'learn'
-        ? learningView(
-            state.paths.find((p) => p.id === current),
-            index,
-          )
-        : '<h1 tabindex="-1">Læringsstien blev ikke fundet</h1><p>Linket peger på indhold, der ikke findes på denne enhed.</p><a class="primary" href="#/">Find en læringssti</a>';
+    isCatalog
+      ? renderHome({ paths: state.paths, progress: state.progress, semester, subject, storage, view })
+      : path
+        ? breadcrumb(path) + learningView(path, index)
+        : '<h1 tabindex="-1">Læringsstien blev ikke fundet</h1><p>Linket peger på indhold, der ikke findes på denne enhed.</p><a class="primary" href="#/laeringsstier">Find en læringssti</a>';
   $('#app').innerHTML =
-    header() +
-    `<div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content" tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer><span class="brand small">⌁ Læringsstier</span><span>Ingen konto · Gemmes på din enhed</span><span>Version 0.15.0</span></footer>`;
+    header(path) +
+    `<div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content"${isCatalog ? ' class="catalog-page"' : ''} tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer class="site-footer"><a href="#/">Læringsstier</a><span>Ingen konto · Dine fremskridt gemmes på din enhed</span></footer>`;
   if (view === 'learn' && current === BLOOD_PATH_ID) {
     const path = state.paths.find((p) => p.id === current);
     disposeGame = mountLazy($('#blood-root'), () => import('./blood-game.js'), 'mountBloodGame', {
       record: recordFor(path),
       initialLevel: path.steps[index].id.replace('blood-', ''),
+      resumeSaved: routeDetail === 'fortsaet',
       save: (options) => persist(options),
-      exit: () => go('#/'),
+      exit: () => go(returnToCatalog(path)),
       onLevel: (level) => {
         index = path.steps.findIndex((s) => s.id === levelStepId(level));
         history.replaceState(null, '', pathRoute(path, path.steps[index]));
@@ -174,6 +200,7 @@ function render(focus) {
     disposeGame = mountLazy($('#digestion-root'), () => import('./digestion-game.js'), 'mountDigestion', {
       record: recordFor(path),
       initialCharacter: path.steps[index].id.replace('digestion-', ''),
+      resumeSaved: routeDetail === 'fortsaet',
       save: (options) => persist(options),
       onCharacter: (id) => {
         index = path.steps.findIndex((s) => s.id === 'digestion-' + id);
@@ -185,7 +212,7 @@ function render(focus) {
   if (view === 'learn' && current === OXYGEN_ID) {
     const path = state.paths.find(p => p.id === current);
     disposeGame = mountLazy($('#oxygen-root'), () => import('./oxygen-game.js'), 'mountOxygen', {
-      record: recordFor(path), initialLevel: path.steps[index].id.replace('oxygen-', ''), save: () => persist(),
+      record: recordFor(path), initialLevel: path.steps[index].id.replace('oxygen-', ''), resumeSaved: routeDetail === 'fortsaet', save: () => persist(),
       onLevel: level => { index = path.steps.findIndex(s => s.id === 'oxygen-' + level); recordFor(path).last = path.steps[index].id; history.replaceState(null, '', pathRoute(path, path.steps[index])); },
     }, sharedGameStyles);
   }
@@ -194,7 +221,7 @@ function render(focus) {
     const root = $('#dose-root');
     import('./dose-game.js').then(({ mountDose }) => {
       if (!root.isConnected) return;
-      disposeGame = mountDose(root, { onReset: () => {
+      disposeGame = mountDose(root, { initialCase: routeDetail, onReset: () => {
         const path = state.paths.find(p => p.id === DOSE_ID);
         recordFor(path).done = [];
         persist();
@@ -212,6 +239,7 @@ function render(focus) {
   if (view === 'learn' && current === MEDICATION_ID) {
     const path=state.paths.find(p=>p.id===MEDICATION_ID);
     disposeGame=mountLazy($('#medication-root'),()=>import('./medication-game.js'),'mountMedication',{
+      openReview: routeDetail === 'repetition',
       onProgress:summary=>{
         const record=recordFor(path);
         record.done=summary.complete?path.steps.map(s=>s.id):[];
@@ -233,19 +261,31 @@ function rememberFilters() {
     localStorage.setItem('learning-filters', JSON.stringify({ semester, subject }));
   } catch {}
 }
+function chooseFilters(number, filter, focus) {
+  const old = { semester, subject };
+  const wasHome = view === 'home';
+  semester = number;
+  subject = semesterSubjects(state.paths, semester).includes(filter) ? filter : ALL_SUBJECTS;
+  if (old.semester !== semester || old.subject !== subject) {
+    history.replaceState({ ...history.state, filters: old }, '');
+    history.pushState({ filters: { semester, subject } }, '', catalogRoute(semester, subject));
+    view = 'catalog';
+    rememberFilters();
+  }
+  render(focus);
+  if (wasHome && view === 'catalog') scrollTo(0, 0);
+}
 function go(hash) {
   if (location.hash === hash) void route().catch(recovery);
   else location.hash = hash;
 }
-function pathRoute(path, step) {
-  return `#/sti/${encodeURIComponent(path.id)}/${encodeURIComponent(step.id)}`;
-}
 function recordFor(path) {
   return (state.progress[path.id] ??= { done: [], notes: {}, answers: {} });
 }
-async function route() {
+async function route({ initial = false } = {}) {
   await flushPending();
   inspectedAnswers = {};
+  routeDetail = undefined;
   let parts;
   try {
     parts = location.hash.slice(1).split('/').map(decodeURIComponent);
@@ -259,6 +299,9 @@ async function route() {
   const path = state.paths.find((p) => p.id === parts[2]);
   if (parts[1] === 'sti' && path) {
     current = path.id;
+    routeDetail = parts[4];
+    if (path.id === DOSE_ID && !caseRegistry.some((entry) => entry.id === routeDetail))
+      routeDetail = undefined;
     index = path.steps.findIndex((s) => s.id === parts[3]);
     if (index < 0) index = getPathProgress(path, state.progress[path.id]).lastIndex;
     view = 'learn';
@@ -272,17 +315,29 @@ async function route() {
     record.updatedAt = Date.now();
     persist();
   } else if (parts[1] === 'sti') view = 'missing';
-  else view = 'home';
-  render(view === 'learn' ? '#lesson-heading' : 'main h1');
-  if (location.hash === '#explore') $('#explore')?.scrollIntoView();
-  else scrollTo(0, 0);
+  else {
+    view = parts[1] === 'laeringsstier' || location.hash === '#explore' ? 'catalog' :
+      parts[1] === 'min-laering' ? 'my-learning' : 'home';
+    const stored = history.state?.filters;
+    const requested = view === 'catalog' && /^[1-7]$/.test(parts[2]) ? Number(parts[2]) : undefined;
+    if (requested) {
+      semester = requested;
+      subject = parts[3] || ALL_SUBJECTS;
+    } else if (Number.isInteger(stored?.semester) && stored.semester >= 1 && stored.semester <= 7) {
+      ({ semester, subject } = stored);
+    }
+    if (!semesterSubjects(state.paths, semester).includes(subject)) subject = ALL_SUBJECTS;
+    rememberFilters();
+  }
+  render(initial ? undefined : view === 'catalog' ? '#catalog-title' : view === 'learn' ? '#lesson-heading' : 'main h1');
+  scrollTo(0, 0);
 }
 window.addEventListener('hashchange', () => {
-  if (state && !['#main-content', '#explore'].includes(location.hash)) void route().catch(recovery);
+  if (state && location.hash !== '#main-content') void route().catch(recovery);
 });
 
 async function click(event) {
-  const anchor = event.target.closest('a[href="#main-content"],a[href="#explore"]');
+  const anchor = event.target.closest('a[href="#main-content"]');
   if (anchor) {
     event.preventDefault();
     const target = $(anchor.getAttribute('href'));
@@ -291,6 +346,12 @@ async function click(event) {
       target.focus();
       target.scrollIntoView();
     }
+    return;
+  }
+  if (view === 'learn' && event.target.closest('main a[href="#/"]') && event.button === 0 &&
+      !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    go(returnToCatalog(state.paths.find((p) => p.id === current)));
     return;
   }
   if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training')) return;
@@ -317,24 +378,16 @@ async function handle(d, a) {
     return;
   }
   if (d.semester) {
-    semester = Number(d.semester);
-    rememberFilters();
-    render(`[data-semester="${semester}"]`);
+    const number = Number(d.semester);
+    chooseFilters(number, subject, `.semesters [data-semester="${number}"]`);
     return;
   }
   if (d.subject) {
-    subject = d.subject;
-    rememberFilters();
-    render(`[data-subject="${CSS.escape(subject)}"]`);
-    return;
-  }
-  if (d.open || d.resume) {
-    const p = state.paths.find((p) => p.id === (d.open || d.resume));
-    go(pathRoute(p, p.steps[getPathProgress(p, state.progress[p.id]).lastIndex]));
+    chooseFilters(semester, d.subject, `[data-subject="${CSS.escape(d.subject)}"]`);
     return;
   }
   if (a === 'home') {
-    go('#/');
+    go(returnToCatalog(state.paths.find((p) => p.id === current)));
     return;
   }
   if (d.answer) {
@@ -428,6 +481,7 @@ async function handle(d, a) {
   }
 }
 $('#app').addEventListener('click', click);
+$('#app').addEventListener('error', replaceMissingCover, true);
 $('#app').addEventListener('input', (e) => {
   if (e.target.id === 'reflection' && view === 'learn') {
     const p = state.paths.find((p) => p.id === current);
@@ -515,7 +569,7 @@ try {
       subject = typeof filters.subject === 'string' ? filters.subject : subjects[0];
     }
   } catch {}
-  await route();
+  await route({ initial: true });
 } catch (error) {
   await recovery(error);
 }

@@ -19,7 +19,10 @@ import { esc, download } from './ui.js';
 const e = esc;
 const button = (label, action, value = '', extra = '') =>
   `<button type="button" data-med="${action}" data-value="${e(value)}" ${extra}>${label}</button>`;
-export function mountMedication(root, { bank = defaultBank, onProgress = () => {}, storage } = {}) {
+export function mountMedication(
+  root,
+  { bank = defaultBank, onProgress = () => {}, storage, openReview = false } = {},
+) {
   const errors = bankErrors(bank);
   if (errors.length) {
     root.textContent = 'Opgavebanken kunne ikke åbnes: ' + errors.join('; ');
@@ -38,9 +41,9 @@ export function mountMedication(root, { bank = defaultBank, onProgress = () => {
   }
   const store = openMedicationStore(bank, storage);
   let state = store.state,
-    view = state.last.view || 'overview',
-    questionId = state.last.question,
-    elementId = state.last.element,
+    view = openReview ? (state.review ? 'question' : 'review') : state.last.view || 'overview',
+    questionId = openReview ? state.review?.questionId : state.last.question,
+    elementId = openReview ? 'review' : state.last.element,
     filter = 'active',
     message = '',
     disposed = false;
