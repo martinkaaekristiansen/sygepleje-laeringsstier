@@ -10,7 +10,7 @@ export const activities = [
     0,
     'fund',
     'Inger efter faldet',
-    'Inger, 78 år, bor alene. Hun faldt fra stående højde i køkkenet og er nu indlagt med hoftenær fraktur. Hvad kan have gjort hoften sårbar?',
+    'Inger, 78 år, bor alene. Hun faldt fra stående højde i køkkenet og er nu indlagt med brud tæt på hoften. Hvad kan have gjort hoften sårbar?',
     [
       ['Inger fortæller', '»Jeg har aldrig haft ondt i knoglerne. Nu tør jeg næsten ikke stå op.«'],
       [
@@ -18,14 +18,14 @@ export const activities = [
         'Inger er opereret. Mobilisering og belastning følger den ordinerede plan. Hun ønsker at kunne komme sikkert på toilettet igen.',
       ],
     ],
-    'Lavenergitraumet gør knogleskørhed relevant at undersøge. De akutte smerter kan forklares af frakturen.',
+    'Inger brækkede hoften ved et mindre fald. Undersøg, om knogleskørhed havde svækket hoften. Bruddet kan forklare, at hun har ondt nu.',
   ),
   explore(
     'anatomi',
     1,
     'anatomi',
-    'En knogle i fem niveauer',
-    'Følg kræfterne fra hoften til trabeklerne, og åbn de markerede strukturer.',
+    'Fra hele knoglen til cellerne',
+    'Se, hvordan hoften bærer vægt. Tryk på den ydre skal og det indre net af små bjælker, der kaldes trabekler.',
     [],
     'Den kompakte skal og det sammenhængende trabekelnet fordeler belastning. Knoglemarven ligger mellem trabeklerne.',
     { scene: 'knogle', zoom: true },
@@ -61,11 +61,11 @@ export const activities = [
   ),
   lab(
     'balance',
-    'Laboratorium · knogleremodellering',
-    'Vælg aktivitet for resorption og dannelse. Forudsig nettoeffekten, før du ser vævet ændre sig.',
+    'Forsøg med knoglens fornyelse',
+    'Ændr aktiviteten i de celler, der bryder knogle ned eller bygger den op. Hvad tror du, der sker? Se derefter på vævet.',
     [
-      ['Resorption', ['Lavere', 'Højere']],
-      ['Dannelse', ['Lavere', 'Højere']],
+      ['Nedbrydning (resorption)', ['Lavere', 'Højere']],
+      ['Opbygning (dannelse)', ['Lavere', 'Højere']],
     ],
     [
       {
@@ -108,7 +108,7 @@ export const activities = [
     'Når trabeklerne mister forbindelsen',
     'Skift mellem de illustrative vævstilstande og sammenlign med rask knogle.',
     [],
-    'Tyndere og afbrudte trabekler samt øget kortikal porøsitet svækker bæreevnen.',
+    'Tyndere og afbrudte trabekler samt øget små huller i den ydre knogleskal svækker bæreevnen.',
     {
       scene: 'knogle',
       compare: true,
@@ -155,7 +155,7 @@ export const activities = [
     'Knoglemasse eller mineralisering?',
     'Kobl forandringen til tilstanden.',
     [
-      ['Osteoporose', 'Reduceret masse og svækket mikroarkitektur'],
+      ['Osteoporose', 'Reduceret masse og svækket indre struktur'],
       ['Osteomalaci', 'Mangelfuld mineralisering af nydannet matrix'],
     ],
     'Ved osteoporose går knoglemasse og arkitektur tabt. Ved osteomalaci er mineraliseringen af osteoid nedsat.',
@@ -172,7 +172,7 @@ export const activities = [
     [
       ['smerte', 'Fraktur giver smerte og nedsat mobilitet'],
       ['masse', 'Knoglemasse falder'],
-      ['traume', 'Lavenergitraume bryder den svækkede knogle'],
+      ['traume', 'mindre fald eller stød bryder den svækkede knogle'],
       ['skade', 'Mineraliseringen ophører helt'],
       ['celle', 'Resorption overstiger dannelse'],
       ['net', 'Trabekler mister forbindelser'],
@@ -194,15 +194,15 @@ export const activities = [
     'lokalisation',
     3,
     'fund',
-    'Frakturer med lavt traume',
-    'Vælg tre typiske lokalisationer for fragilitetsfrakturer.',
+    'Brud efter mindre fald eller stød',
+    'Vælg tre steder, hvor svage knogler ofte brækker ved et mindre fald.',
     [
       ['hofte', 'Hoftenær femur', true],
       ['hvirvel', 'Hvirvellegeme', true],
       ['radius', 'Distale radius', true],
       ['kæbe', 'Kæbeled'],
     ],
-    'Hoftenære frakturer, hvirvelsammenfald og distal radiusfraktur er klassiske mønstre. Hvirvelfraktur kan give rygsmerter, højdetab eller kyfose og kan også overses.',
+    'Hoftenære frakturer, hvirvelsammenfald og brud tæt på håndleddet er klassiske mønstre. Hvirvelfraktur kan give rygsmerter, højdetab eller kyfose og kan også overses.',
     [
       'Tænk på ryg, fald på hofte og fald med fremstrakt hånd.',
       'Peg på femur, hvirvellegeme og håndledsnær radius.',
@@ -243,7 +243,7 @@ export const activities = [
     'Lindring, tarmfunktion og nye frakturer',
     'Undersøg fire forskellige mål med behandling og pleje.',
     [],
-    'Vurder smerte og funktion sammen. Bisfosfonater og relevante tilskud adresserer forebyggelse. Et opioid kræver observation af blandt andet vågenhed, respiration og obstipation.',
+    'Vurder smerte og funktion sammen. Bisfosfonater og relevante tilskud adresserer forebyggelse. Et opioid kræver observation af blandt andet vågenhed, respiration og forstoppelse.',
     { mechanism: 'knoglemedicin', sources: ['osteoporose', 'opioid'] },
   ),
   task(
@@ -281,10 +281,10 @@ export const activities = [
     [
       ['mobilitet', 'Nedsat mobilitet og risiko for fald ved toiletbesøg', true],
       ['smerte', 'Bevægelsesudløst smerte', true],
-      ['tarm', 'Risiko for opioidinduceret obstipation', true],
+      ['tarm', 'Risiko for forstoppelse på grund af opioid', true],
       ['alder', 'At Inger er 78 år'],
     ],
-    'Mobilitet bør indgå sammen med smerte eller tarmfunktion. Svimmelhed, smerte og fraktur forringer sikker forflytning; opioid og mindre aktivitet øger obstipationsrisikoen.',
+    'Mobilitet bør indgå sammen med smerte eller tarmfunktion. Svimmelhed, smerte og fraktur forringer sikker forflytning; opioid og mindre aktivitet øger forstoppelsesrisikoen.',
     [
       'Find et problem ved mobilisering og et konkret symptom eller en risiko.',
       'Alder er et kontekstfund; formulér det, der kræver pleje.',
@@ -306,7 +306,7 @@ export const activities = [
     [
       [
         'gang',
-        'Aftal støttet toiletforflytning i dag efter vurdering af svimmelhed og smerte',
+        'Aftal støttet forflytning til toilettet i dag efter vurdering af svimmelhed og smerte',
         true,
       ],
       ['gradvis', 'Aftal først sengekant og stående med støtte inden toiletbesøg', true],
@@ -339,7 +339,7 @@ export const activities = [
       ['hjem', 'Planlæg faldforebyggelse, ernæring og kommunal opfølgning med Inger', true],
       ['score', 'Afslut vurderingen, når smerte i hvile er acceptabel'],
     ],
-    'Brug funktion, bivirkninger og patientens oplevelse til at justere indsatsen. Ved hjemkomst kan kommune, almen praksis og hospital koordinere rehabilitering og frakturforebyggelse.',
+    'Brug funktion, bivirkninger og patientens oplevelse til at justere indsatsen. Ved hjemkomst kan kommune, almen praksis og hospital koordinere rehabilitering og forebyggelse af nye brud.',
     [
       'Tænk på nutid og udskrivelse.',
       'En lav smertescore i hvile fortæller kun en del af historien.',
@@ -392,7 +392,7 @@ export const activities = [
       'Osteoklast og osteoblast',
       'Trabekler og frakturrisiko',
       'Nociception efter fraktur',
-      'Tryg mobilisering og obstipation',
+      'Tryg mobilisering og forstoppelse',
       'Funktion, sikkerhed og oplevelse',
     ],
   ),

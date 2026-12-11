@@ -27,20 +27,20 @@ export const activities = [
     'led',
     1,
     'anatomi',
-    'Fingerled og synovialmembran',
+    'Fingerled og ledhinde',
     'Undersøg, hvor ledhinden, kapslen og brusken ligger. Gå ind i synovialvævet.',
     [],
-    'Synovialmembranen beklæder kapslens inderside uden for ledbrusken. Den bidrager til synovialvæsken og immunologisk regulering.',
+    'ledhinden beklæder kapslens inderside uden for ledbrusken. Den bidrager til ledvæsken og immunologisk regulering.',
     { scene: 'finger', zoom: true, sources: ['rabio'] },
   ),
   lab(
     'immun',
-    'Laboratorium · synovial aktivitet',
-    'Indstil immunaktiviteten i synovialmembranen og forudsig vævsreaktionen.',
+    'Forsøg med ledhinden',
+    'Ændr immunforsvarets aktivitet i ledhinden. Hvad tror du, der sker med leddet?',
     [
       [
-        'Synovial immunaktivitet',
-        ['Reguleret', 'Forbigående aktivering', 'Vedvarende autoimmun aktivitet'],
+        'Immunforsvarets aktivitet i ledhinden',
+        ['Reguleret', 'Forbigående aktivering', 'Immunforsvaret holder reaktionen i gang'],
       ],
     ],
     [
@@ -48,7 +48,7 @@ export const activities = [
         id: '0',
         outcome: 'tynd',
         state: 0,
-        text: 'Den tynde synovialmembran og ledvæsken understøtter bevægelse i leddet.',
+        text: 'Den tynde ledhinde og ledvæsken understøtter bevægelse i leddet.',
       },
       {
         id: '1',
@@ -65,13 +65,13 @@ export const activities = [
     ],
     [
       ['aktiv', 'Synovial reaktion med mulighed for at aftage'],
-      ['skade', 'Vedvarende synovitis med risiko for strukturel skade'],
+      ['skade', 'Vedvarende betændelse i ledhinden med risiko for skade på vævet'],
       ['tynd', 'Tynd reguleret ledhinde'],
     ],
     'Autoimmune processer og cytokiner som TNF-alfa og IL-6 kan vedligeholde inflammatorisk aktivitet.',
     [
       'Overvej forskellen på en kort reaktion og vedvarende aktivitet.',
-      'Vedvarende synovitis kan ændre ledhinden og påvirke tilstødende væv.',
+      'Vedvarende betændelse i ledhinden kan ændre ledhinden og påvirke tilstødende væv.',
     ],
   ),
   explore(
@@ -89,7 +89,7 @@ export const activities = [
         'Tynd ledhinde',
         'Synovitis',
         'Pannus og marginal erosion',
-        'Mulig strukturel skade',
+        'Mulig skade på vævet',
       ],
       sources: ['rabio'],
     },
@@ -99,13 +99,13 @@ export const activities = [
     2,
     'mekanisme',
     'Find oprindelsen til pannus',
-    'Hvilken markeret struktur er udgangspunkt for det fortykkede, invasive væv?',
+    'Find det væv, der bliver tykkere og kan brede sig langs kanten af leddet.',
     [
       ['brusk', 'Ledbrusk'],
       ['erosion', 'Knoglekant'],
       ['synovium', 'Synovialmembran', true],
     ],
-    'Pannus udvikles fra den inflammerede synovialmembran. Vedvarende inflammatorisk aktivitet kan skade brusk og knogle.',
+    'Pannus udvikles fra den inflammerede ledhinde. Vedvarende inflammatorisk aktivitet kan skade brusk og knogle.',
     [
       'Se langs leddets indre kapsel.',
       'Vævet stammer fra den ledhinde, der bliver fortykket ved synovitis.',
@@ -119,7 +119,7 @@ export const activities = [
     'Byg kæden med både lokal vævsskade og gener i hverdagen.',
     [
       ['function', 'Smerte, stivhed og skade kan begrænse håndfunktion'],
-      ['auto', 'Vedvarende autoimmun aktivitet'],
+      ['auto', 'Immunforsvaret holder reaktionen i gang'],
       ['slid', 'Almindelig brug slider brusken væk'],
       ['erosion', 'Pannus og erosiv ledskade kan udvikles'],
       ['syn', 'Synovitis med øget celleaktivitet'],
@@ -133,7 +133,7 @@ export const activities = [
       ['erosion', 'function'],
       ['sym', 'function'],
     ],
-    'Synovitis kan give ømhed, varme, hævelse og stivhed. Inflammatorisk aktivitet kan også bidrage til træthed, og både symptomer og strukturel skade kan påvirke funktionen.',
+    'Synovitis kan give ømhed, varme, hævelse og stivhed. Inflammatorisk aktivitet kan også bidrage til træthed, og både symptomer og skade på vævet kan påvirke funktionen.',
     ['Start ved immunsystemet.', 'Symptomer og mulig vævsskade kan udvikle sig parallelt.'],
   ),
   explore(
@@ -163,7 +163,7 @@ export const activities = [
     'journal',
     'Hvad ved du fra journalen?',
     'Undersøg det, der understøtter henvisning og plan for egenomsorg.',
-    'Vedvarende synovitis i flere små led kræver lægelig vurdering. Normale inflammationsmarkører eller negativ serologi udelukker ikke leddegigt.',
+    'Vedvarende betændelse i ledhinden i flere små led kræver lægelig vurdering. Normale inflammationsmarkører eller negativ serologi udelukker ikke leddegigt.',
     {
       points: [
         [
@@ -269,10 +269,10 @@ export const activities = [
     'beslutning',
     'Forklar Louises forløb',
     explanationPrompt,
-    'En tynd synovialmembran bidrager til et bevægeligt led. Ved autoimmun synovitis kan hævelse, stivhed og træthed begrænse hverdagen. Vedvarende inflammation kan give pannus og erosion. Aftal støtte til påklædning eller madlavning med Louise, følg hendes egenomsorg og koordinér specialistvurdering.',
+    'En tynd ledhinde bidrager til et bevægeligt led. Ved autoimmun synovitis kan hævelse, stivhed og træthed begrænse hverdagen. Vedvarende inflammation kan give pannus og erosion. Aftal støtte til påklædning eller madlavning med Louise, følg hendes egenomsorg og koordinér specialistvurdering.',
     [
-      'Synovialmembran og cytokiner',
-      'Synovitis og mulig strukturel skade',
+      'ledhinde og cytokiner',
+      'Synovitis og mulig skade på vævet',
       'Egenomsorg og patientens mål',
       'Sygdomsmodificerende behandling',
       'Funktion og videre opfølgning',

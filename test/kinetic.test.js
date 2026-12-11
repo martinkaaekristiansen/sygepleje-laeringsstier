@@ -205,7 +205,8 @@ test('versionsbeskyttelse, korruption, faneændringer og nulstilling isoleres fr
   ]);
   assert.equal(one.refresh().modules.slidgigt.complete, true);
   assert.equal(two.refresh().modules.osteoporose.note, 'bevar Inger');
-  assert.equal(kineticStatus(storage, kineticPath).detail, knee[0].id);
+  assert.equal(kineticStatus(storage, kineticPath).detail, undefined);
+  assert.equal(two.refresh().modules.slidgigt.position, knee[0].id);
   await one.reset('slidgigt');
   assert.equal(two.refresh().modules.slidgigt, undefined);
   assert.equal(two.value.modules.osteoporose.note, 'bevar Inger');

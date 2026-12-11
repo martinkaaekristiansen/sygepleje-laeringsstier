@@ -1,114 +1,123 @@
 export const GLOSSARY = {
-  'Annulus fibrosus': 'Fibrøse lameller om diskussens kerne.',
-  Autoimmunitet: 'Immunreaktion mod kroppens egne strukturer.',
-  'Cauda equina': 'Lumbale og sakrale nerverødder under rygmarvens afslutning.',
-  Chondrocyt: 'Bruskcelle, der vedligeholder bruskmatrix.',
-  Cytokin: 'Signalstof, der blandt andet kan regulere inflammation.',
-  Dermatom: 'Hudområde overvejende forsynet af et spinalt segment. Naboområder overlapper.',
-  DXA: 'Røntgenmetode til estimation af arealbaseret knoglemineraltæthed.',
-  Knogleremodellering: 'Løbende resorption og dannelse af knogle.',
-  Myotom: 'En muskelgruppe eller bevægelse med væsentligt bidrag fra et spinalt segment.',
-  Nerverod: 'Fibre, der løber til eller fra et rygmarvssegment.',
-  Nociception: 'Neural registrering og behandling af potentielt vævsskadende stimuli.',
-  'Nucleus pulposus': 'Vandrig central kerne i en intervertebral diskus.',
-  Osteoblast: 'Knoglecelle, der danner osteoid og bidrager til mineralisering.',
-  Osteocyt: 'Celle indlejret i matrix, der registrerer og videreformidler mekaniske signaler.',
-  Osteofyt: 'Knogleudvækst ved randen af et led.',
-  Osteoklast: 'Specialiseret celle, der resorberer knogle.',
-  Pannus: 'Fortykket, invasivt synovialvæv ved vedvarende ledinflammation.',
-  Proteoglykan: 'Matrixmolekyle, der blandt andet binder vand i brusk.',
-  Sensibilisering: 'Øget respons i perifere nociceptorer eller centrale nociceptive neuroner.',
-  'Subkondral knogle': 'Knogle umiddelbart under ledbrusken.',
-  Synovitis: 'Inflammation i en synovialmembran.',
-  Trabekel: 'Tynd bærende knoglestruktur, der indgår i det tredimensionelle net.',
+  'Annulus fibrosus': 'Den stærke ring af fibre rundt om diskussens bløde kerne.',
+  Autoimmunitet: 'Immunforsvaret reagerer mod kroppens eget væv.',
+  'Cauda equina': 'Bundtet af nerverødder under det sted, hvor rygmarven slutter.',
+  Chondrocyt: 'En celle, der vedligeholder vævet i ledbrusken.',
+  Cytokin:
+    'Et signalstof, celler bruger til at påvirke hinanden. Nogle cytokiner holder en betændelsesreaktion i gang.',
+  Dermatom:
+    'Et område af huden, som især får sine signaler gennem én nerverod. Områderne overlapper.',
+  DXA: 'En røntgenundersøgelse, der måler knoglens tæthed i et todimensionelt billede.',
+  Knogleremodellering: 'Knoglen fornyr sig ved at bryde gammelt væv ned og bygge nyt væv op.',
+  Knogleresorption: 'Celler bryder gammelt knoglevæv ned. Det gør plads til nyt væv.',
+  Myotom: 'En muskelgruppe eller bevægelse, som især får signaler gennem en bestemt nerverod.',
+  Nerverod: 'Et bundt nervefibre, der løber til eller fra et afsnit af rygmarven.',
+  Nociception: 'Nervesystemet registrerer og bearbejder signaler om mulig skade på væv.',
+  'Nucleus pulposus': 'Den bløde, vandrige kerne inde i diskus mellem to ryghvirvler.',
+  Osteoblast: 'En celle, der bygger nyt knoglevæv op.',
+  Osteocyt:
+    'En celle inde i knoglen, der registrerer belastning og sender signaler til andre celler.',
+  Osteofyt: 'En lille knogleudvækst ved kanten af et led.',
+  Osteoklast: 'En celle, der bryder gammelt knoglevæv ned.',
+  Pannus: 'Fortykket ledhinde, der kan brede sig langs kanten af leddet ved vedvarende betændelse.',
+  Proteoglykan:
+    'Et molekyle, der blandt andet binder vand i ledbrusk og hjælper vævet med at modstå tryk.',
+  Sensibilisering:
+    'Nervesystemet reagerer kraftigere på samme påvirkning. Det kan ske i en nerveende eller i centralnervesystemet.',
+  'Subkondral knogle': 'Knoglen lige under ledbrusken.',
+  Synovitis: 'Betændelse i hinden på indersiden af leddet.',
+  Trabekel: 'En lille knoglebjælke, der hænger sammen med andre bjælker i et tredimensionalt net.',
 };
 
 export const MECHANISMS = {
   smerte: [
     [
-      'Transduktion',
-      'Mekanisk, termisk eller kemisk påvirkning aktiverer nociceptorer. Inflammatoriske mediatorer kan sænke tærsklen perifert.',
+      'Nerveenden reagerer',
+      'Tryk, varme eller stoffer fra skadet væv kan få en fri nerveende til at reagere. Det kaldes transduktion. Stoffer fra en betændelsesreaktion kan gøre nerveenden mere følsom.',
     ],
     [
-      'Transmission',
-      'Aδ-fibre leder typisk hurtigere signaler end umyeliniserede C-fibre. Signaler går til rygmarvens baghorn og videre blandt andet via anterolaterale baner mod hjernen.',
+      'Signalet løber videre',
+      'Signaler løber mod rygmarvens baghorn og videre op mod hjernen. Aδ-fibre leder typisk hurtigere end C-fibre. Bevægelsen af et nervesignal kaldes transmission.',
     ],
     [
-      'Modulation',
-      'Signaler kan forstærkes eller dæmpes i baghornet og via descenderende baner. Ved central sensibilisering kan CNS reagere stærkere på input.',
+      'Signalet ændres',
+      'I rygmarven kan signalet blive dæmpet eller forstærket. Det kaldes modulation. Hjernen kan også sende signaler nedad og påvirke det, der sendes videre.',
     ],
     [
-      'Perception',
-      'Smerte opleves gennem integration af nerveaktivitet, følelser, erfaring og kontekst. Tryghed, søvn, tilpasset aktivitet og medicin kan påvirke oplevelsen.',
+      'Smerten opleves',
+      'Hjernen bearbejder signalet sammen med blandt andet følelser, erfaring og tryghed. Det påvirker, hvordan smerte føles. Søvn, aktivitet og medicin kan også spille ind.',
     ],
   ],
   knoglemedicin: [
     [
       'Paracetamol',
-      'Kan lindre smerte og dæmpe feber. Mekanismen er kompleks og ikke fuldt afklaret. Vurder effekt mod smerte i funktion.',
+      'Paracetamol kan lindre smerter og sænke feber. Stoffet kan virke på flere måder, som endnu ikke er fuldt klarlagt. Undersøg, om patienten bevæger sig lettere efter den ordinerede medicin.',
     ],
     [
-      'Opioidreceptor',
-      'Receptoraktivering dæmper neural signalering og påvirker blandt andet vågenhed og respiration. Følg effekt og bivirkninger ved ordineret behandling.',
+      'Opioider og nerver',
+      'Opioider binder til receptorer og dæmper signaler i nervesystemet. Se efter, om patienten har mindre ondt. Følg også vågenhed og vejrtrækning.',
     ],
     [
       'Tarm og laksantia',
-      'Opioider kan nedsætte motilitet. Osmotiske midler holder vand i tarmlumen; stimulerende midler fremmer peristaltik. Følg lokal ordination og symptomer.',
+      'Opioider kan gøre tarmen langsom. Nogle afføringsmidler holder vand i tarmen, andre sætter gang i tarmens bevægelser. Følg symptomer og ordination.',
     ],
     [
-      'Knogleresorption',
-      'Bisfosfonater hæmmer osteoklastrelateret resorption. Tilstrækkeligt calcium og D-vitamin kan indgå efter individuel vurdering.',
+      'Beskyttelse af knoglen',
+      'Bisfosfonater bremser de celler, der bryder knogle ned. De hedder osteoklaster. Calcium og D-vitamin kan indgå efter en konkret vurdering.',
     ],
   ],
   nsaid: [
-    ['Arachidonsyre', 'Ved vævsreaktion frigives arachidonsyre fra membranlipider.'],
     [
-      'Cyclooxygenase',
-      'COX-enzymer bidrager til dannelsen af prostaglandiner. NSAID hæmmer COX og kan dæmpe inflammatorisk sensibilisering.',
+      'Fra fedt i cellemembranen',
+      'Ved en reaktion i vævet kan fedtstoffet arachidonsyre blive frigivet fra cellemembranen.',
     ],
     [
-      'Effekt og risiko',
-      'Prostaglandiner bidrager også til maveslimhindens beskyttelse og nyregennemblødning. Systemiske NSAID kan give blødning, nyrepåvirkning og kardiovaskulær risiko.',
+      'Enzymet COX',
+      'Enzymet cyclooxygenase (COX) hjælper med at danne signalstoffer kaldet prostaglandiner. NSAID bremser enzymet. Det kan mindske smerte og betændelse.',
     ],
     [
-      'Optagelse og valg',
-      'Lokal og peroral indgift giver forskellig systemisk eksponering. Afklar medicinliste, komorbiditet og interaktioner. Acetylsalicylsyre hæmmer COX irreversibelt i trombocytter og kan øge blødningsrisiko.',
+      'Virkning og risiko',
+      'Prostaglandiner beskytter også maven og hjælper med at holde blodforsyningen til nyrerne. NSAID kan øge risikoen for blødning, nyreproblemer og hjerte-kar-problemer.',
+    ],
+    [
+      'Medicin på huden eller gennem munden',
+      'Medicin på huden og tabletter optages forskelligt. Afklar anden medicin, andre sygdomme og risiko for bivirkninger. Acetylsalicylsyre bremser COX i blodplader varigt og kan øge blødningsrisikoen.',
     ],
   ],
   ramedicin: [
     [
-      'NSAID',
-      'Kan dæmpe smerte og inflammation. Sygdomsmodificerende behandling har et særskilt mål om kontrol af sygdomsaktivitet.',
+      'NSAID mod symptomer',
+      'NSAID kan dæmpe smerte og betændelse. Medicin, der dæmper leddegigtens aktivitet, har et andet mål.',
     ],
     [
-      'Glukokortikoid',
-      'Kan dæmpe inflammation hurtigt. Varighed og bivirkninger vurderes; længere brug kan blandt andet påvirke knogler og øge infektionsrisiko.',
+      'Hurtigere dæmpning',
+      'Glukokortikoider kan dæmpe betændelse hurtigt. Længere brug kan blandt andet svække knogler og øge risikoen for infektion. Følg plan og bivirkninger.',
     ],
     [
       'Methotrexat',
-      'Et sygdomsmodificerende lægemiddel. Ved leddegigt gives det normalt ugentligt. Sikker opfølgning omfatter ordination, blodprøver og klinisk observation.',
+      'Methotrexat dæmper sygdommens aktivitet. Ved leddegigt gives det normalt en gang om ugen. Kontrollér ordination, blodprøver og ændringer hos patienten.',
     ],
     [
-      'Biologisk DMARD',
-      'Kan hæmme et mål i immunreaktionen, for eksempel TNF. Specialistbehandling og opfølgning afhænger af effekt og risiko.',
+      'Målrettet behandling',
+      'Et biologisk middel kan dæmpe et bestemt signal i immunforsvaret. Et eksempel er TNF. Specialafdelingen følger virkning og risiko.',
     ],
   ],
   rygmedicin: [
     [
-      'Smertekomponenter',
-      'Radikulære og lokale nociceptive symptomer kan optræde samtidig og reagere forskelligt.',
+      'Smerte fra ryg og ben',
+      'Smerte fra lændens væv og jag langs en nerve kan findes hos samme patient. De kan reagere forskelligt.',
     ],
     [
       'Paracetamol og NSAID',
-      'Paracetamol har begrænset dokumentation som eneste middel ved lændesmerte. Ved overvejelse af NSAID vurderes effekt og gastrointestinale, renale og kardiovaskulære risici.',
+      'Der er begrænset dokumentation for paracetamol alene mod lændesmerte. Ved NSAID skal behandleren vurdere mave, nyrer, kredsløb og anden medicin.',
     ],
     [
       'Opioid og gabapentinoid',
-      'Sedation og andre skadevirkninger indgår i vurdering. Gabapentinoider anbefales ikke som rutine ved iskias. Opioider bruges ikke rutinemæssigt, særligt ved vedvarende forløb.',
+      'Hold øje med sløvhed og andre bivirkninger. Gabapentinoider anbefales ikke som rutine ved iskias. Opioider bruges heller ikke rutinemæssigt, særligt ved længerevarende gener.',
     ],
     [
-      'Pleje og funktion',
-      'Aftal aktivitet og gode hvilestillinger efter præference. Genbesøg søvn, gang og neurologisk udvikling. Nye faresignaler kræver klinisk vurdering uanset smertelindring.',
+      'Søvn, gang og nye tegn',
+      'Aftal ro og bevægelse efter behov. Følg søvn, gang, følesans og kraft. Nye faresignaler kræver lægelig vurdering, selv om medicin lindrer smerten.',
     ],
   ],
 };

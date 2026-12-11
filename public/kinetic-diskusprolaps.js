@@ -21,7 +21,7 @@ export const activities = [
         'Han har sovet dårligt de sidste nætter. Spørg til ændringer i kraft, følesans, vandladning og afføring samt det, der lindrer.',
       ],
     ],
-    'Udstrålende smerte og paræstesier kan opstå ved nerverodspåvirkning. Udvikling i funktion og neurologiske fund har betydning for næste handling.',
+    'Udstrålende smerte og prikken eller snurren kan opstå ved nerverodspåvirkning. Udvikling i funktion og neurologiske fund har betydning for næste handling.',
   ),
   explore(
     'ryg',
@@ -49,7 +49,7 @@ export const activities = [
   ),
   lab(
     'rod',
-    'Laboratorium · mekanik og inflammation',
+    'Forsøg med tryk og irritation ved nerven',
     'Vælg mekanisk kontakt og lokal inflammation. Forudsig, hvordan roden kan påvirkes.',
     [
       ['Mekanisk rodkontakt', ['Fraværende', 'Tilstede']],
@@ -228,7 +228,7 @@ export const activities = [
     'journal',
     'Åbn Thomas’ journal',
     'Undersøg, hvad du kan basere din første vurdering på.',
-    'Start med patientens funktion samt side og udvikling af neurologiske fund. Nye blære-, tarm- eller ridebuksesymptomer ændrer prioriteten akut.',
+    'Start med patientens funktion samt side og udvikling af neurologiske fund. Nye blære-, tarm- eller nye føleforstyrrelser omkring skridt og sæde ændrer prioriteten akut.',
     {
       points: [
         [
@@ -306,7 +306,7 @@ export const activities = [
     'Cauda equina og sakrale funktioner',
     'Undersøg den særskilte model af en mulig central flerrodspåvirkning.',
     [],
-    'Sakrale rødder bidrager til ridebuksesensibilitet, blære- og tarmkontrol. Et nyt relevant faresignal kan være tilstrækkeligt til at rejse mistanke. Ved mistanke skal lægelig vurdering ske akut.',
+    'Sakrale rødder bidrager til følesans omkring skridt og sæde, blære- og tarmkontrol. Et nyt relevant faresignal kan være tilstrækkeligt til at rejse mistanke. Ved mistanke skal lægelig vurdering ske akut.',
     { scene: 'cauda', compare: true, overlay: ['inflammation'], sources: ['cauda', 'diskus'] },
   ),
   choose(
@@ -320,10 +320,10 @@ export const activities = [
       ['akut', 'Eskalér straks til akut lægelig vurdering og meld ændringerne tydeligt', true],
       ['journal', 'Færdiggør dokumentation og afvent rutinemæssig kontakt'],
     ],
-    'Mistanke om cauda equina-syndrom kræver akut lægelig vurdering. Eskalér med det samme efter lokal akutvej; meld for eksempel debut, ændret vandladning og ridebuksesensibilitet. Undersøgelser og dokumentation må ikke forsinke kontakten.',
+    'Mistanke om cauda equina-syndrom kræver akut lægelig vurdering. Eskalér med det samme efter lokal akutvej; meld for eksempel debut, ændret vandladning og følesans omkring skridt og sæde. Undersøgelser og dokumentation må ikke forsinke kontakten.',
     [
       'Fokusér på den nye blæreændring.',
-      'Ridebuksesymptomer og nyretention kræver akut eskalering.',
+      'nye føleforstyrrelser omkring skridt og sæde og ny manglende evne til at lade vandet kræver akut eskalering.',
     ],
     { critical: true, sources: ['cauda'] },
   ),
