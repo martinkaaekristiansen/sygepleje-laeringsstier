@@ -1,3 +1,4 @@
+import { KINETIC_ID, kineticStatus } from './kinetic-catalog.js';
 import { getAssessmentProgress, getPathProgress, getReviewItems } from './progress.js';
 import { BLOOD_LEVELS, BLOOD_PATH_ID } from './blood-routes.js';
 import { CIRCULATION_ID } from './circulation-data.js';
@@ -137,6 +138,7 @@ export function activityStatus(path, record = {}, storage) {
   const generic = getPathProgress(path, record);
   const step = path.steps[generic.lastIndex];
   const isGame = [BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id);
+  if (path.id === KINETIC_ID) return kineticStatus(storage, path);
   if (path.id === MEDICATION_ID) return { ...medicationStatus(storage), step };
   if (path.id === DOSE_ID) return { ...doseStatus(storage), step };
   if (isGame) return gameStatus(path, record, generic);
@@ -185,10 +187,10 @@ export function learningOverview(paths, progress, storage) {
       review.push({
         pathId: path.id,
         pathTitle: path.title,
-        stepId: entry.step.id,
+        stepId: path.id === KINETIC_ID ? 'oversigt' : entry.step.id,
         level: 'repetition',
         title: `${entry.repetitions} ${entry.repetitions === 1 ? 'opgave' : 'opgaver'} klar til repetition`,
-        reason: 'Træn dine fejl i Medicinregning',
+        reason: path.id === KINETIC_ID ? 'Genbesøg svære eller markerede aktiviteter' : 'Træn dine fejl i Medicinregning',
       });
     }
     if (entry.practice) {

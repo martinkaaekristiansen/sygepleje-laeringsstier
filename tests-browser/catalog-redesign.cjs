@@ -46,6 +46,7 @@ const select = async (page, n) => {
     const images = new Set();
     for (const [n, count] of [
       [1, 4],
+      [2, 1],
       [3, 3],
       [5, 1],
     ]) {
@@ -66,17 +67,13 @@ const select = async (page, n) => {
         assert.ok((await link.getAttribute('aria-label')).includes(item.title));
       }
     }
-    assert.equal(images.size, 8);
+    assert.equal(images.size, 9);
     await select(page, 2);
-    await page
-      .getByRole('heading', { name: 'Ingen aktiviteter på dette semester endnu' })
-      .waitFor();
+    await card(page, 'naar-kroppen-svigter').waitFor();
     await page.goBack();
     await card(page, 'semester5-akut-kritisk-e26-v1').waitFor();
     await page.goForward();
-    await page
-      .getByRole('heading', { name: 'Ingen aktiviteter på dette semester endnu' })
-      .waitFor();
+    await card(page, 'naar-kroppen-svigter').waitFor();
     await select(page, 3);
     await page.getByRole('button', { name: 'Medicinregning', exact: true }).click();
     assert.equal(await page.locator('.path-card').count(), 1);
@@ -174,7 +171,7 @@ const select = async (page, n) => {
     );
     assert.deepEqual(errors, []);
     console.log(
-      'PASS: semester, subject, history, eight individual images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
+      'PASS: semester, subject, history, nine individual images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
     );
   } finally {
     await browser.close();
