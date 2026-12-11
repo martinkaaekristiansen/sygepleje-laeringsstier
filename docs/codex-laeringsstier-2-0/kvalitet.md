@@ -31,3 +31,15 @@ Tre skiftevis udførte kolde indlæsninger per version og skærmstørrelse i Chr
 | Mobil | 37 → 45 | 346 → 575 kB | 317 → 330 kB | 28 → 32 kB | 0 → 212 kB | 0,83 → 0,91 s | 0,83 → 1,02 s | 0 → 0 |
 
 Billedbudgettet er højst 80 kB pr. almindelig kortfil og 150 kB pr. introduktionsfil. Den største kortfil er 58 kB og den største introduktionsfil 69 kB. Billederne står for næsten hele stigningen, og Chrome henter kun de relevante filvarianter. Første kort flyttes fra 1279 til ca. 648 px fra sidens top på desktop, og fra 1602 til ca. 611 px på 390 px mobil. LCP holder sig under 2,5 s og CLS under 0,1 i det målte miljø. Der er ikke målt feltdata fra studerende eller Lighthouse-score.
+
+
+## Testresultater og browsere
+
+- 359 Node-tests bestod. Syntakskontrol, produktionsbuild og `git diff --check` bestod.
+- PR-kontrollen kørte den fulde Chromium-regression. Katalogtesten er én af 33 browserfiler med 42 planlagte scriptkørsler på tværs af core og de separate regressionsjob. [GitHub Actions](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/48743975116)
+- Eksisterende browsertests besvarede og bedømte alle 49 medicinregningsopgaver på desktop og mobil. De gennemspillede også fire caseforløb i Dødelig dosis, inklusive afledende spor, og afprøvede fem lokalt gemte forløb fra tidligere versioner.
+- Katalog, filtre, browserhistorik, Medicinregning og Min læring bestod i Chromium 155, Firefox ESR 153.5 og WebKit 26.0. Chromium og Firefox kørte både desktop og smal viewport. WebKit kørte desktop og emuleret iPhone 13. Chromium dækkede desuden 568 × 320 i landskab og direkte genoptagelse i alle tre 3D-spil med software-WebGL.
+- En opgraderingstest oprettede data i `f461135` og skiftede dernæst til redesignet på samme origin. LocalStorage og IndexedDB-progression svarede til de oprindelige data. Udfyldte filtre, quizsvar, mellemregning, repetition, sagsnote og gemt spilpunkt kunne genåbnes.
+- Tekstkontrast i den fælles brugerflade er målt til bl.a. 10,18:1 for mørk petrol på lys baggrund, 6,04:1 for dæmpet tekst på lys baggrund, 6,89:1 for hvid på petrol og 8,87:1 for mørk petrol på gul.
+
+[De enkelte performancemålinger](maalinger.json)

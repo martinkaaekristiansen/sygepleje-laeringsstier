@@ -1,0 +1,236 @@
+{
+  "desktop": {
+    "before": [
+      {
+        "requests": 38,
+        "bytes": 345862,
+        "js": 317175,
+        "css": 27669,
+        "images": 0,
+        "FCP": 1032,
+        "LCP": 1032,
+        "CLS": 0,
+        "hero": 465,
+        "firstCard": 1279
+      },
+      {
+        "requests": 37,
+        "bytes": 345551,
+        "js": 317175,
+        "css": 27669,
+        "images": 0,
+        "FCP": 844,
+        "LCP": 844,
+        "CLS": 0,
+        "hero": 465,
+        "firstCard": 1279
+      },
+      {
+        "requests": 37,
+        "bytes": 345551,
+        "js": 317175,
+        "css": 27669,
+        "images": 0,
+        "FCP": 876,
+        "LCP": 876,
+        "CLS": 0,
+        "hero": 465,
+        "firstCard": 1279
+      }
+    ],
+    "after": [
+      {
+        "requests": 46,
+        "bytes": 606842,
+        "js": 329975,
+        "css": 31675,
+        "images": 244014,
+        "FCP": 1156,
+        "LCP": 1340,
+        "CLS": 0,
+        "hero": 317,
+        "firstCard": 648
+      },
+      {
+        "requests": 45,
+        "bytes": 606531,
+        "js": 329975,
+        "css": 31675,
+        "images": 244014,
+        "FCP": 928,
+        "LCP": 1020,
+        "CLS": 0,
+        "hero": 317,
+        "firstCard": 648
+      },
+      {
+        "requests": 45,
+        "bytes": 606531,
+        "js": 329975,
+        "css": 31675,
+        "images": 244014,
+        "FCP": 852,
+        "LCP": 1008,
+        "CLS": 0,
+        "hero": 317,
+        "firstCard": 648
+      }
+    ]
+  },
+  "tablet": {
+    "before": [
+      {
+        "requests": 37,
+        "bytes": 345551,
+        "js": 317175,
+        "css": 27669,
+        "images": 0,
+        "FCP": 892,
+        "LCP": 892,
+        "CLS": 0,
+        "hero": 434,
+        "firstCard": 1242
+      },
+      {
+        "requests": 37,
+        "bytes": 345551,
+        "js": 317175,
+        "css": 27669,
+        "images": 0,
+        "FCP": 1076,
+        "LCP": 1076,
+        "CLS": 0,
+        "hero": 434,
+        "firstCard": 1242
+      },
+      {
+        "requests": 37,
+        "bytes": 345551,
+        "js": 317175,
+        "css": 27669,
+        "images": 0,
+        "FCP": 904,
+        "LCP": 904,
+        "CLS": 0,
+        "hero": 434,
+        "firstCard": 1242
+      }
+    ],
+    "after": [
+      {
+        "requests": 45,
+        "bytes": 606531,
+        "js": 329975,
+        "css": 31675,
+        "images": 244014,
+        "FCP": 868,
+        "LCP": 992,
+        "CLS": 0,
+        "hero": 288,
+        "firstCard": 601
+      },
+      {
+        "requests": 45,
+        "bytes": 606531,
+        "js": 329975,
+        "css": 31675,
+        "images": 244014,
+        "FCP": 996,
+        "LCP": 1084,
+        "CLS": 0,
+        "hero": 288,
+        "firstCard": 601
+      },
+      {
+        "requests": 45,
+        "bytes": 606531,
+        "js": 329975,
+        "css": 31675,
+        "images": 244014,
+        "FCP": 948,
+        "LCP": 1116,
+        "CLS": 0,
+        "hero": 288,
+        "firstCard": 601
+      }
+    ]
+  },
+  "mobile": {
+    "before": [
+      {
+        "requests": 37,
+        "bytes": 345551,
+        "js": 317175,
+        "css": 27669,
+        "images": 0,
+        "FCP": 796,
+        "LCP": 796,
+        "CLS": 0,
+        "hero": 698,
+        "firstCard": 1602
+      },
+      {
+        "requests": 37,
+        "bytes": 345551,
+        "js": 317175,
+        "css": 27669,
+        "images": 0,
+        "FCP": 888,
+        "LCP": 888,
+        "CLS": 0,
+        "hero": 698,
+        "firstCard": 1602
+      },
+      {
+        "requests": 37,
+        "bytes": 345551,
+        "js": 317175,
+        "css": 27669,
+        "images": 0,
+        "FCP": 828,
+        "LCP": 828,
+        "CLS": 0,
+        "hero": 698,
+        "firstCard": 1602
+      }
+    ],
+    "after": [
+      {
+        "requests": 45,
+        "bytes": 574571,
+        "js": 329975,
+        "css": 31675,
+        "images": 212054,
+        "FCP": 832,
+        "LCP": 1008,
+        "CLS": 0,
+        "hero": 270,
+        "firstCard": 611
+      },
+      {
+        "requests": 45,
+        "bytes": 574735,
+        "js": 330139,
+        "css": 31675,
+        "images": 212054,
+        "FCP": 908,
+        "LCP": 1024,
+        "CLS": 0,
+        "hero": 270,
+        "firstCard": 611
+      },
+      {
+        "requests": 45,
+        "bytes": 574899,
+        "js": 330163,
+        "css": 31815,
+        "images": 212054,
+        "FCP": 952,
+        "LCP": 1088,
+        "CLS": 0,
+        "hero": 270,
+        "firstCard": 611
+      }
+    ]
+  }
+}

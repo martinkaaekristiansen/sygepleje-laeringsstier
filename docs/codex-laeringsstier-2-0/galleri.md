@@ -6,9 +6,9 @@ Skærmbillederne er taget i Chromium i et tomt lokalt browserlager, medmindre r�
 
 | Visning | Før | Efter |
 | --- | --- | --- |
-| Desktop · 1440 × 1000 | [Før](screenshots/before-desktop.webp) | [Efter](screenshots/after-desktop.webp) |
-| Tablet · 768 × 1024 | [Før](screenshots/before-tablet.webp) | [Efter](screenshots/after-tablet.webp) |
-| Mobil · 390 × 844 | [Før](screenshots/before-mobil.webp) | [Efter](screenshots/after-mobil.webp) |
+| Desktop · 1440 × 1000 | [![Før på desktop](screenshots/before-desktop.webp)](screenshots/before-desktop.webp) | [![Efter på desktop](screenshots/after-desktop.webp)](screenshots/after-desktop.webp) |
+| Tablet · 768 × 1024 | [![Før på tablet](screenshots/before-tablet.webp)](screenshots/before-tablet.webp) | [![Efter på tablet](screenshots/after-tablet.webp)](screenshots/after-tablet.webp) |
+| Mobil · 390 × 844 | [![Før på mobil](screenshots/before-mobil.webp)](screenshots/before-mobil.webp) | [![Efter på mobil](screenshots/after-mobil.webp)](screenshots/after-mobil.webp) |
 
 ## Visuelle forsøg
 
@@ -40,3 +40,6 @@ Skærmbillederne er taget i Chromium i et tomt lokalt browserlager, medmindre r�
 - [Dødelig dosis](screenshots/after-dose.webp)
 - [Medicinregning](screenshots/after-medication.webp)
 - [Traditionel læringssti](screenshots/after-traditional.webp)
+
+- [Gemt forløb i Fordøjelsens vilde rejse](screenshots/after-digestion-3d.webp)
+- [Gemt forløb i Iltens rejse](screenshots/after-oxygen-3d.webp)
