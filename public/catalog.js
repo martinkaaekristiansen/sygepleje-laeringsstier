@@ -1,3 +1,10 @@
+export const PREVIOUS_EDITION_SUFFIX = ' (min tidligere udgave)';
+
+// Saved editions remain available in backups.
+export function visibleLearningPaths(paths) {
+  return paths.filter((path) => !path.title.trimEnd().endsWith(PREVIOUS_EDITION_SUFFIX));
+}
+
 // Add new built-in learning paths once, preserving local edits and deletions.
 export function addBuiltinPaths(paths, installedIds, builtins) {
   const next = [...paths];

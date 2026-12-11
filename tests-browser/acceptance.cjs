@@ -50,13 +50,48 @@ const home=async page=>{await page.locator('header a[href="#/"]').first().click(
   // Upgrade an existing IndexedDB profile, including data left by the removed publishing version.
   const upgrade=await browser.newPage();await upgrade.goto(base);await upgrade.locator('#catalog-title').waitFor();
   const old={...structuredClone(initial.paths[0]),id:'fordoejelse',builtinId:'fordoejelse',semester:1,title:'Tidligere sti'};
-  const seeded={...complete,paths:[old,...complete.paths],drafts:{fordoejelse:{path:old}},publication:{version:1,known:{},pending:{},history:{}}};
+  const { normalizePath } = await import('../public/model.js');
+  const archive = normalizePath({
+    ...pharma,
+    title: 'Gammel farmakologi (min tidligere udgave)',
+    semester: 2,
+    subjects: ['Arkivfag'],
+  }, true);
+  const archivedStep = archive.steps[0];
+  const archivedQuestion = archivedStep.questions[0];
+  const seeded = {
+   ...complete,
+   paths: [old, ...complete.paths, archive],
+   progress: {
+    ...complete.progress,
+    [archive.id]: {
+     started: true, updatedAt: Date.now() + 1000, done: [], last: archivedStep.id,
+     notes: { [archivedStep.id]: 'Gemt refleksion i den tidligere udgave' },
+     answers: { [archivedStep.id]: { [archivedQuestion.id]: archivedQuestion.optionIds[wrong] } },
+    },
+   },
+   drafts: { fordoejelse: { path: old } },
+   publication: { version: 1, known: {}, pending: {}, history: {} },
+  };
   await upgrade.evaluate(async state=>{
    const db=await new Promise(r=>{const req=indexedDB.open('laeringsstier-v2');req.onsuccess=()=>r(req.result);});
    await new Promise((resolve,reject)=>{const tx=db.transaction('records','readwrite'),store=tx.objectStore('records');for(const [k,v]of Object.entries(state))if(!['schemaVersion','revision'].includes(k))store.put(v,k);store.put({schemaVersion:2,revision:state.revision},'meta');tx.oncomplete=resolve;tx.onerror=reject;});db.close();
   },seeded);
   await upgrade.reload();await upgrade.locator('#catalog-title').waitFor();const migrated=await readState(upgrade);
-  assert.deepEqual(migrated.paths,complete.paths);assert.deepEqual(migrated.progress,complete.progress);assert.equal(migrated.drafts.fordoejelse,undefined);
+  assert.deepEqual(migrated.paths, [...complete.paths, archive]);
+  assert.deepEqual(migrated.progress, seeded.progress);
+  assert.equal(migrated.drafts.fordoejelse, undefined);
+  assert.equal(await upgrade.locator('.continue-card').count(), 0);
+  await upgrade.getByRole('button', { name: '2. semester, Intet indhold' }).click();
+  await upgrade.getByRole('heading', { name: 'Ingen aktiviteter på dette semester endnu' }).waitFor();
+  assert.equal(await upgrade.getByRole('button', { name: 'Arkivfag' }).count(), 0);
+  await upgrade.goto(base + '#/min-laering');
+  await upgrade.getByRole('heading', { name: 'Min læring' }).waitFor();
+  assert.equal(await upgrade.getByText(archive.title, { exact: true }).count(), 0);
+  assert.equal(await upgrade.locator('.review-list').count(), 0);
+  await upgrade.goto(base + '#/sti/' + encodeURIComponent(archive.id));
+  await upgrade.getByRole('heading', { name: 'Læringsstien blev ikke fundet' }).waitFor();
+  assert.deepEqual((await readState(upgrade)).progress[archive.id], seeded.progress[archive.id]);
   await upgrade.goto(base+'#/sti/fordoejelse');await upgrade.getByRole('heading',{name:'Læringsstien blev ikke fundet'}).waitFor();await upgrade.close();
   // Old localStorage data also migrates without restoring the retired path.
   const legacy=await browser.newPage();await legacy.addInitScript(({old,paths})=>{if(!localStorage.getItem('paths-v1')){localStorage.setItem('paths-v1',JSON.stringify([old,...paths]));localStorage.setItem('progress-v1',JSON.stringify({[paths[0].id]:{done:[0],last:1,notes:{1:'Bevar denne note'}}}));}},{old,paths:initial.paths});
