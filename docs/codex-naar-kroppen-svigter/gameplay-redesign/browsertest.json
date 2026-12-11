@@ -1,0 +1,3184 @@
+{
+  "summary": {
+    "before": {
+      "pages": 72,
+      "words": 4895,
+      "lix": 47,
+      "navigation": [
+        16
+      ]
+    },
+    "after": {
+      "pages": 33,
+      "words": 2887,
+      "lix": 29,
+      "navigation": [
+        2,
+        3
+      ]
+    },
+    "clicks": [
+      {
+        "id": "osteoporose",
+        "before": 59,
+        "beforeOtherInput": 11,
+        "after": 40
+      },
+      {
+        "id": "slidgigt",
+        "before": 54,
+        "beforeOtherInput": 13,
+        "after": 37
+      },
+      {
+        "id": "leddegigt",
+        "before": 38,
+        "beforeOtherInput": 2,
+        "after": 36
+      },
+      {
+        "id": "diskusprolaps",
+        "before": 54,
+        "beforeOtherInput": 13,
+        "after": 44
+      },
+      {
+        "id": "udfordring",
+        "before": 39,
+        "beforeOtherInput": 12,
+        "after": 98
+      }
+    ]
+  },
+  "before": [
+    {
+      "id": "osteoporose-inger",
+      "mod": "osteoporose",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 44,
+      "long": 10,
+      "sentences": 3,
+      "portrait": true,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-anatomi",
+      "mod": "osteoporose",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 74,
+      "long": 22,
+      "sentences": 5,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-celler",
+      "mod": "osteoporose",
+      "type": "matching",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 77,
+      "long": 33,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-matrix",
+      "mod": "osteoporose",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 36,
+      "long": 11,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-balance",
+      "mod": "osteoporose",
+      "type": "lab",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 54,
+      "long": 19,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-forandring",
+      "mod": "osteoporose",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 81,
+      "long": 27,
+      "sentences": 6,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-baere",
+      "mod": "osteoporose",
+      "type": "hotspot",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 57,
+      "long": 16,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-risiko",
+      "mod": "osteoporose",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 50,
+      "long": 18,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-mineral",
+      "mod": "osteoporose",
+      "type": "matching",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 51,
+      "long": 21,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-fraktur",
+      "mod": "osteoporose",
+      "type": "chain",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 86,
+      "long": 28,
+      "sentences": 5,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-lokalisation",
+      "mod": "osteoporose",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 35,
+      "long": 13,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-dxa",
+      "mod": "osteoporose",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 28,
+      "long": 9,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-smerte",
+      "mod": "osteoporose",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 51,
+      "long": 26,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-behandling",
+      "mod": "osteoporose",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 60,
+      "long": 21,
+      "sentences": 8,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-journal",
+      "mod": "osteoporose",
+      "type": "journal",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 35,
+      "long": 12,
+      "sentences": 1,
+      "portrait": true,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-plan",
+      "mod": "osteoporose",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 60,
+      "long": 15,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-indsats",
+      "mod": "osteoporose",
+      "type": "select",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 64,
+      "long": 18,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-opfoelgning",
+      "mod": "osteoporose",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 85,
+      "long": 31,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-forklar-valg",
+      "mod": "osteoporose",
+      "type": "matching",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 140,
+      "long": 46,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "osteoporose-forklar",
+      "mod": "osteoporose",
+      "type": "reflection",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 58,
+      "long": 25,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-erik",
+      "mod": "slidgigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 46,
+      "long": 11,
+      "sentences": 3,
+      "portrait": true,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-knae",
+      "mod": "slidgigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 98,
+      "long": 28,
+      "sentences": 11,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-vaev",
+      "mod": "slidgigt",
+      "type": "matching",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 87,
+      "long": 38,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-matrix",
+      "mod": "slidgigt",
+      "type": "lab",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 66,
+      "long": 32,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-forandring",
+      "mod": "slidgigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 105,
+      "long": 30,
+      "sentences": 11,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-matrixdele",
+      "mod": "slidgigt",
+      "type": "matching",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 106,
+      "long": 35,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-smertekilde",
+      "mod": "slidgigt",
+      "type": "hotspot",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 54,
+      "long": 15,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-bevaegelse",
+      "mod": "slidgigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 103,
+      "long": 26,
+      "sentences": 12,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-aarsag",
+      "mod": "slidgigt",
+      "type": "chain",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 88,
+      "long": 30,
+      "sentences": 5,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-kliniske-fund",
+      "mod": "slidgigt",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 60,
+      "long": 21,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-smerte",
+      "mod": "slidgigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 53,
+      "long": 26,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-cox",
+      "mod": "slidgigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 55,
+      "long": 21,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-journal",
+      "mod": "slidgigt",
+      "type": "journal",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 33,
+      "long": 11,
+      "sentences": 1,
+      "portrait": true,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-vurder",
+      "mod": "slidgigt",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 67,
+      "long": 16,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-plan",
+      "mod": "slidgigt",
+      "type": "select",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 67,
+      "long": 14,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-juster",
+      "mod": "slidgigt",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 89,
+      "long": 15,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-pico",
+      "mod": "slidgigt",
+      "type": "reflection",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 55,
+      "long": 23,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-forklar-valg",
+      "mod": "slidgigt",
+      "type": "matching",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 124,
+      "long": 49,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "slidgigt-forklar",
+      "mod": "slidgigt",
+      "type": "reflection",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 58,
+      "long": 25,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-louise",
+      "mod": "leddegigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 37,
+      "long": 11,
+      "sentences": 1,
+      "portrait": true,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-led",
+      "mod": "leddegigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 67,
+      "long": 26,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-immun",
+      "mod": "leddegigt",
+      "type": "lab",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 60,
+      "long": 30,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-pannus",
+      "mod": "leddegigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 87,
+      "long": 30,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-hinde",
+      "mod": "leddegigt",
+      "type": "hotspot",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 51,
+      "long": 16,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-aarsag",
+      "mod": "leddegigt",
+      "type": "chain",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 84,
+      "long": 25,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-smerte",
+      "mod": "leddegigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 48,
+      "long": 24,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-behandling",
+      "mod": "leddegigt",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 54,
+      "long": 22,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-journal",
+      "mod": "leddegigt",
+      "type": "journal",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 31,
+      "long": 11,
+      "sentences": 2,
+      "portrait": true,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-plan",
+      "mod": "leddegigt",
+      "type": "select",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 75,
+      "long": 15,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-juster",
+      "mod": "leddegigt",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 83,
+      "long": 19,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-forklar-valg",
+      "mod": "leddegigt",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 78,
+      "long": 24,
+      "sentences": 3,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "leddegigt-forklar",
+      "mod": "leddegigt",
+      "type": "reflection",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 58,
+      "long": 26,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-thomas",
+      "mod": "diskusprolaps",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 40,
+      "long": 9,
+      "sentences": 1,
+      "portrait": true,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-ryg",
+      "mod": "diskusprolaps",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 94,
+      "long": 31,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-diskus",
+      "mod": "diskusprolaps",
+      "type": "matching",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 100,
+      "long": 39,
+      "sentences": 1,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-rod",
+      "mod": "diskusprolaps",
+      "type": "lab",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 64,
+      "long": 33,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-former",
+      "mod": "diskusprolaps",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 98,
+      "long": 29,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-l5",
+      "mod": "diskusprolaps",
+      "type": "hotspot",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 70,
+      "long": 18,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-kort",
+      "mod": "diskusprolaps",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 63,
+      "long": 21,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-neurologi",
+      "mod": "diskusprolaps",
+      "type": "matching",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 78,
+      "long": 38,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-aarsag",
+      "mod": "diskusprolaps",
+      "type": "chain",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 92,
+      "long": 23,
+      "sentences": 5,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-smerte",
+      "mod": "diskusprolaps",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 56,
+      "long": 27,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-kliniske-fund",
+      "mod": "diskusprolaps",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 70,
+      "long": 19,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-behandling",
+      "mod": "diskusprolaps",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 55,
+      "long": 24,
+      "sentences": 7,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-journal",
+      "mod": "diskusprolaps",
+      "type": "journal",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 34,
+      "long": 11,
+      "sentences": 1,
+      "portrait": true,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-plan",
+      "mod": "diskusprolaps",
+      "type": "select",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 70,
+      "long": 17,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-opfoelgning",
+      "mod": "diskusprolaps",
+      "type": "multi",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 83,
+      "long": 21,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-cauda",
+      "mod": "diskusprolaps",
+      "type": "explore",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 76,
+      "long": 23,
+      "sentences": 6,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-akut",
+      "mod": "diskusprolaps",
+      "type": "select",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 71,
+      "long": 17,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-kommunikation",
+      "mod": "diskusprolaps",
+      "type": "matching",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 113,
+      "long": 40,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-pico",
+      "mod": "diskusprolaps",
+      "type": "reflection",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 57,
+      "long": 27,
+      "sentences": 3,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "diskusprolaps-forklar",
+      "mod": "diskusprolaps",
+      "type": "reflection",
+      "nav": 16,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 58,
+      "long": 25,
+      "sentences": 4,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 8
+    },
+    {
+      "id": "udfordring-edith",
+      "mod": "udfordring",
+      "type": "matching",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 94,
+      "long": 36,
+      "sentences": 3,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-arne",
+      "mod": "udfordring",
+      "type": "multi",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 73,
+      "long": 18,
+      "sentences": 3,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-alma",
+      "mod": "udfordring",
+      "type": "select",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 72,
+      "long": 21,
+      "sentences": 3,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-lone",
+      "mod": "udfordring",
+      "type": "matching",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 96,
+      "long": 37,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-rasmus",
+      "mod": "udfordring",
+      "type": "select",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 69,
+      "long": 19,
+      "sentences": 3,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-sven",
+      "mod": "udfordring",
+      "type": "multi",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 75,
+      "long": 27,
+      "sentences": 3,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-mina",
+      "mod": "udfordring",
+      "type": "select",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 74,
+      "long": 13,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-jens",
+      "mod": "udfordring",
+      "type": "multi",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 69,
+      "long": 19,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-venla",
+      "mod": "udfordring",
+      "type": "select",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 76,
+      "long": 15,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-ib",
+      "mod": "udfordring",
+      "type": "matching",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 81,
+      "long": 38,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-maryam",
+      "mod": "udfordring",
+      "type": "multi",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 55,
+      "long": 21,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    },
+    {
+      "id": "udfordring-amal-anja",
+      "mod": "udfordring",
+      "type": "matching",
+      "nav": 8,
+      "nextWithoutWork": true,
+      "finishControls": 2,
+      "textWords": 139,
+      "long": 49,
+      "sentences": 2,
+      "portrait": false,
+      "tools": 2,
+      "phaseLinks": 0
+    }
+  ],
+  "after": {
+    "pages": [
+      {
+        "module": "osteoporose",
+        "id": "samtale",
+        "mobile": false,
+        "title": "Tal med Inger",
+        "text": {
+          "words": 66,
+          "long": 11,
+          "sentences": 6
+        },
+        "ordinary": {
+          "words": 26,
+          "long": 5,
+          "sentences": 4
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "atlas",
+        "mobile": false,
+        "title": "Find det, der bærer Ingers vægt",
+        "text": {
+          "words": 69,
+          "long": 13,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 1,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "laboratorium",
+        "mobile": false,
+        "title": "Prøv at ændre, hvordan knoglen fornyr sig",
+        "text": {
+          "words": 77,
+          "long": 20,
+          "sentences": 3
+        },
+        "ordinary": {
+          "words": 21,
+          "long": 3,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "smerten",
+        "mobile": false,
+        "title": "Følg smerten fra hoften",
+        "text": {
+          "words": 55,
+          "long": 21,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 5,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "forklaring",
+        "mobile": false,
+        "title": "Forklar, hvorfor Ingers hofte brækkede",
+        "text": {
+          "words": 87,
+          "long": 23,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 17,
+          "long": 4,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "plan",
+        "mobile": false,
+        "title": "Aftal det første toiletbesøg",
+        "text": {
+          "words": 121,
+          "long": 27,
+          "sentences": 11
+        },
+        "ordinary": {
+          "words": 20,
+          "long": 2,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "opfoelgning",
+        "mobile": false,
+        "title": "Se, om hjælpen virker",
+        "text": {
+          "words": 88,
+          "long": 14,
+          "sentences": 10
+        },
+        "ordinary": {
+          "words": 19,
+          "long": 2,
+          "sentences": 3
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "slut",
+        "mobile": false,
+        "title": "Din mission med Inger er afsluttet",
+        "text": {
+          "words": 124,
+          "long": 26,
+          "sentences": 12
+        },
+        "ordinary": {
+          "words": 0,
+          "long": 0,
+          "sentences": 0
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "samtale",
+        "mobile": true,
+        "title": "Tal med Inger",
+        "text": {
+          "words": 66,
+          "long": 11,
+          "sentences": 6
+        },
+        "ordinary": {
+          "words": 26,
+          "long": 5,
+          "sentences": 4
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "atlas",
+        "mobile": true,
+        "title": "Find det, der bærer Ingers vægt",
+        "text": {
+          "words": 69,
+          "long": 13,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 1,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "laboratorium",
+        "mobile": true,
+        "title": "Prøv at ændre, hvordan knoglen fornyr sig",
+        "text": {
+          "words": 77,
+          "long": 20,
+          "sentences": 3
+        },
+        "ordinary": {
+          "words": 21,
+          "long": 3,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "smerten",
+        "mobile": true,
+        "title": "Følg smerten fra hoften",
+        "text": {
+          "words": 55,
+          "long": 21,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 5,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "forklaring",
+        "mobile": true,
+        "title": "Forklar, hvorfor Ingers hofte brækkede",
+        "text": {
+          "words": 87,
+          "long": 23,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 17,
+          "long": 4,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "plan",
+        "mobile": true,
+        "title": "Aftal det første toiletbesøg",
+        "text": {
+          "words": 121,
+          "long": 27,
+          "sentences": 11
+        },
+        "ordinary": {
+          "words": 20,
+          "long": 2,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "opfoelgning",
+        "mobile": true,
+        "title": "Se, om hjælpen virker",
+        "text": {
+          "words": 88,
+          "long": 14,
+          "sentences": 10
+        },
+        "ordinary": {
+          "words": 19,
+          "long": 2,
+          "sentences": 3
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "osteoporose",
+        "id": "slut",
+        "mobile": true,
+        "title": "Din mission med Inger er afsluttet",
+        "text": {
+          "words": 124,
+          "long": 26,
+          "sentences": 12
+        },
+        "ordinary": {
+          "words": 0,
+          "long": 0,
+          "sentences": 0
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "slidgigt",
+        "id": "samtale",
+        "mobile": false,
+        "title": "Tal med Erik",
+        "text": {
+          "words": 70,
+          "long": 7,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 25,
+          "long": 4,
+          "sentences": 2
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "slidgigt",
+        "id": "atlas",
+        "mobile": false,
+        "title": "Find væv, som kan gøre ondt",
+        "text": {
+          "words": 94,
+          "long": 19,
+          "sentences": 11
+        },
+        "ordinary": {
+          "words": 17,
+          "long": 8,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "slidgigt",
+        "id": "laboratorium",
+        "mobile": false,
+        "title": "Prøv knæet i bevægelse",
+        "text": {
+          "words": 81,
+          "long": 21,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 20,
+          "long": 6,
+          "sentences": 3
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "slidgigt",
+        "id": "smerten",
+        "mobile": false,
+        "title": "Følg et signal fra Eriks knæ",
+        "text": {
+          "words": 66,
+          "long": 21,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 23,
+          "long": 6,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "slidgigt",
+        "id": "forklaring",
+        "mobile": false,
+        "title": "Forklar Eriks smerte på trapper",
+        "text": {
+          "words": 83,
+          "long": 25,
+          "sentences": 3
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 3,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "slidgigt",
+        "id": "plan",
+        "mobile": false,
+        "title": "Lav en plan for vejen tilbage i haven",
+        "text": {
+          "words": 118,
+          "long": 24,
+          "sentences": 8
+        },
+        "ordinary": {
+          "words": 17,
+          "long": 2,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "slidgigt",
+        "id": "opfoelgning",
+        "mobile": false,
+        "title": "Tilpas planen efter den første tur",
+        "text": {
+          "words": 79,
+          "long": 12,
+          "sentences": 9
+        },
+        "ordinary": {
+          "words": 16,
+          "long": 1,
+          "sentences": 3
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "slidgigt",
+        "id": "slut",
+        "mobile": false,
+        "title": "Din mission med Erik er afsluttet",
+        "text": {
+          "words": 111,
+          "long": 22,
+          "sentences": 9
+        },
+        "ordinary": {
+          "words": 0,
+          "long": 0,
+          "sentences": 0
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "leddegigt",
+        "id": "samtale",
+        "mobile": false,
+        "title": "Tal med Louise",
+        "text": {
+          "words": 68,
+          "long": 11,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 22,
+          "long": 3,
+          "sentences": 3
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "leddegigt",
+        "id": "atlas",
+        "mobile": false,
+        "title": "Find stedet, hvor leddet reagerer",
+        "text": {
+          "words": 73,
+          "long": 21,
+          "sentences": 7
+        },
+        "ordinary": {
+          "words": 15,
+          "long": 7,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "leddegigt",
+        "id": "laboratorium",
+        "mobile": false,
+        "title": "Se, hvad immunforsvaret gør ved ledhinden",
+        "text": {
+          "words": 72,
+          "long": 23,
+          "sentences": 3
+        },
+        "ordinary": {
+          "words": 18,
+          "long": 9,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "leddegigt",
+        "id": "smerten",
+        "mobile": false,
+        "title": "Følg smerte fra Louises finger",
+        "text": {
+          "words": 60,
+          "long": 19,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 18,
+          "long": 3,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "leddegigt",
+        "id": "forklaring",
+        "mobile": false,
+        "title": "Forklar, hvorfor fingrene er svære at bruge om morgenen",
+        "text": {
+          "words": 85,
+          "long": 23,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 17,
+          "long": 5,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "leddegigt",
+        "id": "plan",
+        "mobile": false,
+        "title": "Aftal, hvilken hjælp Louise har brug for",
+        "text": {
+          "words": 113,
+          "long": 20,
+          "sentences": 9
+        },
+        "ordinary": {
+          "words": 18,
+          "long": 1,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "leddegigt",
+        "id": "opfoelgning",
+        "mobile": false,
+        "title": "Følg op på hverdagen med Louise",
+        "text": {
+          "words": 78,
+          "long": 16,
+          "sentences": 9
+        },
+        "ordinary": {
+          "words": 16,
+          "long": 3,
+          "sentences": 3
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "leddegigt",
+        "id": "slut",
+        "mobile": false,
+        "title": "Din mission med Louise er afsluttet",
+        "text": {
+          "words": 110,
+          "long": 33,
+          "sentences": 10
+        },
+        "ordinary": {
+          "words": 0,
+          "long": 0,
+          "sentences": 0
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "samtale",
+        "mobile": false,
+        "title": "Tal med Thomas",
+        "text": {
+          "words": 67,
+          "long": 11,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 22,
+          "long": 4,
+          "sentences": 3
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "atlas",
+        "mobile": false,
+        "title": "Følg nerven fra ryggen til foden",
+        "text": {
+          "words": 87,
+          "long": 13,
+          "sentences": 7
+        },
+        "ordinary": {
+          "words": 21,
+          "long": 5,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "laboratorium",
+        "mobile": false,
+        "title": "Flyt diskusforandringen, og se hvilken rod der ligger tæt på",
+        "text": {
+          "words": 91,
+          "long": 23,
+          "sentences": 3
+        },
+        "ordinary": {
+          "words": 20,
+          "long": 3,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "smerten",
+        "mobile": false,
+        "title": "Følg, hvordan en irriteret rod kan give et jag i foden",
+        "text": {
+          "words": 75,
+          "long": 22,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 4,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "forklaring",
+        "mobile": false,
+        "title": "Forklar sammenhængen mellem Thomas’ ryg og fod",
+        "text": {
+          "words": 95,
+          "long": 16,
+          "sentences": 3
+        },
+        "ordinary": {
+          "words": 19,
+          "long": 2,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "plan",
+        "mobile": false,
+        "title": "Find en tryg måde at være i bevægelse",
+        "text": {
+          "words": 124,
+          "long": 19,
+          "sentences": 9
+        },
+        "ordinary": {
+          "words": 20,
+          "long": 1,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "opfoelgning",
+        "mobile": false,
+        "title": "Følg funktionen, når Thomas prøver planen",
+        "text": {
+          "words": 88,
+          "long": 20,
+          "sentences": 8
+        },
+        "ordinary": {
+          "words": 21,
+          "long": 5,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "akut",
+        "mobile": false,
+        "title": "Ny besked fra Thomas",
+        "text": {
+          "words": 79,
+          "long": 12,
+          "sentences": 7
+        },
+        "ordinary": {
+          "words": 24,
+          "long": 5,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "slut",
+        "mobile": false,
+        "title": "Din mission med Thomas er afsluttet",
+        "text": {
+          "words": 133,
+          "long": 28,
+          "sentences": 10
+        },
+        "ordinary": {
+          "words": 0,
+          "long": 0,
+          "sentences": 0
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "samtale",
+        "mobile": true,
+        "title": "Tal med Thomas",
+        "text": {
+          "words": 67,
+          "long": 11,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 22,
+          "long": 4,
+          "sentences": 3
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "atlas",
+        "mobile": true,
+        "title": "Følg nerven fra ryggen til foden",
+        "text": {
+          "words": 87,
+          "long": 13,
+          "sentences": 7
+        },
+        "ordinary": {
+          "words": 21,
+          "long": 5,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "laboratorium",
+        "mobile": true,
+        "title": "Flyt diskusforandringen, og se hvilken rod der ligger tæt på",
+        "text": {
+          "words": 91,
+          "long": 23,
+          "sentences": 3
+        },
+        "ordinary": {
+          "words": 20,
+          "long": 3,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "smerten",
+        "mobile": true,
+        "title": "Følg, hvordan en irriteret rod kan give et jag i foden",
+        "text": {
+          "words": 75,
+          "long": 22,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 4,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "forklaring",
+        "mobile": true,
+        "title": "Forklar sammenhængen mellem Thomas’ ryg og fod",
+        "text": {
+          "words": 95,
+          "long": 16,
+          "sentences": 3
+        },
+        "ordinary": {
+          "words": 19,
+          "long": 2,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "plan",
+        "mobile": true,
+        "title": "Find en tryg måde at være i bevægelse",
+        "text": {
+          "words": 124,
+          "long": 19,
+          "sentences": 9
+        },
+        "ordinary": {
+          "words": 20,
+          "long": 1,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "opfoelgning",
+        "mobile": true,
+        "title": "Følg funktionen, når Thomas prøver planen",
+        "text": {
+          "words": 88,
+          "long": 20,
+          "sentences": 8
+        },
+        "ordinary": {
+          "words": 21,
+          "long": 5,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "akut",
+        "mobile": true,
+        "title": "Ny besked fra Thomas",
+        "text": {
+          "words": 79,
+          "long": 12,
+          "sentences": 7
+        },
+        "ordinary": {
+          "words": 24,
+          "long": 5,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "diskusprolaps",
+        "id": "slut",
+        "mobile": true,
+        "title": "Din mission med Thomas er afsluttet",
+        "text": {
+          "words": 133,
+          "long": 28,
+          "sentences": 10
+        },
+        "ordinary": {
+          "words": 0,
+          "long": 0,
+          "sentences": 0
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-edith-undersoeg",
+        "mobile": true,
+        "title": "Edith, 74 år · fald fra stående",
+        "text": {
+          "words": 42,
+          "long": 7,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 19,
+          "long": 1,
+          "sentences": 2
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "case",
+        "mobile": true,
+        "title": "Edith, 74 år · fald fra stående",
+        "text": {
+          "words": 59,
+          "long": 14,
+          "sentences": 1
+        },
+        "ordinary": {
+          "words": 8,
+          "long": 4,
+          "sentences": 1
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-edith-vurder",
+        "mobile": true,
+        "title": "Edith, 74 år · fald fra stående",
+        "text": {
+          "words": 59,
+          "long": 14,
+          "sentences": 1
+        },
+        "ordinary": {
+          "words": 8,
+          "long": 4,
+          "sentences": 1
+        },
+        "navigation": 2,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-arne-undersoeg",
+        "mobile": true,
+        "title": "Arne, 71 år · stive ben",
+        "text": {
+          "words": 45,
+          "long": 8,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 18,
+          "long": 2,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-arne-vurder",
+        "mobile": true,
+        "title": "Arne, 71 år · stive ben",
+        "text": {
+          "words": 105,
+          "long": 15,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 1,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-alma-undersoeg",
+        "mobile": true,
+        "title": "Alma, 51 år · det kendte MR-fund",
+        "text": {
+          "words": 46,
+          "long": 7,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 17,
+          "long": 4,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-alma-vurder",
+        "mobile": true,
+        "title": "Alma, 51 år · det kendte MR-fund",
+        "text": {
+          "words": 131,
+          "long": 29,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 9,
+          "long": 3,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-lone-undersoeg",
+        "mobile": true,
+        "title": "Lone, 46 år · ømme små led",
+        "text": {
+          "words": 40,
+          "long": 6,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 15,
+          "long": 2,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-lone-vurder",
+        "mobile": true,
+        "title": "Lone, 46 år · ømme små led",
+        "text": {
+          "words": 100,
+          "long": 30,
+          "sentences": 3
+        },
+        "ordinary": {
+          "words": 10,
+          "long": 3,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-rasmus-undersoeg",
+        "mobile": true,
+        "title": "Rasmus, 44 år · ny ændring i vandladningen",
+        "text": {
+          "words": 79,
+          "long": 13,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 22,
+          "long": 3,
+          "sentences": 3
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-sven-undersoeg",
+        "mobile": true,
+        "title": "Sven, 76 år · maven går i stå",
+        "text": {
+          "words": 39,
+          "long": 7,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 2,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-sven-vurder",
+        "mobile": true,
+        "title": "Sven, 76 år · maven går i stå",
+        "text": {
+          "words": 113,
+          "long": 34,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 9,
+          "long": 2,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-mina-undersoeg",
+        "mobile": true,
+        "title": "Mina, 53 år · støtte til egenomsorg",
+        "text": {
+          "words": 54,
+          "long": 7,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 20,
+          "long": 2,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-mina-vurder",
+        "mobile": true,
+        "title": "Mina, 53 år · støtte til egenomsorg",
+        "text": {
+          "words": 127,
+          "long": 25,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 13,
+          "long": 2,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-jens-undersoeg",
+        "mobile": true,
+        "title": "Jens, 39 år · prikken i foden",
+        "text": {
+          "words": 45,
+          "long": 10,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 17,
+          "long": 3,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-jens-vurder",
+        "mobile": true,
+        "title": "Jens, 39 år · prikken i foden",
+        "text": {
+          "words": 103,
+          "long": 23,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 3,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-venla-undersoeg",
+        "mobile": true,
+        "title": "Venla, 66 år · præferencer ændrer planen",
+        "text": {
+          "words": 44,
+          "long": 7,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 16,
+          "long": 1,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-venla-vurder",
+        "mobile": true,
+        "title": "Venla, 66 år · præferencer ændrer planen",
+        "text": {
+          "words": 82,
+          "long": 15,
+          "sentences": 4
+        },
+        "ordinary": {
+          "words": 8,
+          "long": 0,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-ib-undersoeg",
+        "mobile": true,
+        "title": "Ib, 73 år · tre typer behandling",
+        "text": {
+          "words": 45,
+          "long": 12,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 15,
+          "long": 6,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-ib-vurder",
+        "mobile": true,
+        "title": "Ib, 73 år · tre typer behandling",
+        "text": {
+          "words": 58,
+          "long": 14,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 16,
+          "long": 1,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-maryam-undersoeg",
+        "mobile": true,
+        "title": "Maryam, 63 år · knæsmerte ved stol",
+        "text": {
+          "words": 43,
+          "long": 8,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 14,
+          "long": 2,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-maryam-vurder",
+        "mobile": true,
+        "title": "Maryam, 63 år · knæsmerte ved stol",
+        "text": {
+          "words": 95,
+          "long": 26,
+          "sentences": 5
+        },
+        "ordinary": {
+          "words": 13,
+          "long": 6,
+          "sentences": 1
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-amal-anja-undersoeg",
+        "mobile": true,
+        "title": "Amal og Anja · samme symptom, forskellige mekanismer",
+        "text": {
+          "words": 40,
+          "long": 9,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 16,
+          "long": 3,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      },
+      {
+        "module": "udfordring",
+        "id": "udfordring-amal-anja-vurder",
+        "mobile": true,
+        "title": "Amal og Anja · samme symptom, forskellige mekanismer",
+        "text": {
+          "words": 86,
+          "long": 24,
+          "sentences": 2
+        },
+        "ordinary": {
+          "words": 18,
+          "long": 3,
+          "sentences": 2
+        },
+        "navigation": 3,
+        "primary": 1,
+        "overflows": false
+      }
+    ],
+    "journeys": [
+      {
+        "module": "osteoporose",
+        "mobile": false,
+        "clicks": 40
+      },
+      {
+        "module": "osteoporose",
+        "mobile": true,
+        "clicks": 40
+      },
+      {
+        "module": "slidgigt",
+        "mobile": false,
+        "clicks": 37
+      },
+      {
+        "module": "leddegigt",
+        "mobile": false,
+        "clicks": 36
+      },
+      {
+        "module": "diskusprolaps",
+        "mobile": false,
+        "clicks": 44
+      },
+      {
+        "module": "diskusprolaps",
+        "mobile": true,
+        "clicks": 44
+      },
+      {
+        "module": "udfordring",
+        "mobile": true,
+        "clicks": 98
+      }
+    ]
+  },
+  "clicks": [
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-inger",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-anatomi",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-celler",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-matrix",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-balance",
+      "clicks": 3,
+      "inputs": 2
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-forandring",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-baere",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-risiko",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-mineral",
+      "clicks": 2,
+      "inputs": 2
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-fraktur",
+      "clicks": 8,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-lokalisation",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-dxa",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-smerte",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-behandling",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-journal",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-plan",
+      "clicks": 4,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-indsats",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-opfoelgning",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-forklar-valg",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "osteoporose",
+      "id": "osteoporose-forklar",
+      "clicks": 1,
+      "inputs": 1
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-erik",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-knae",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-vaev",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-matrix",
+      "clicks": 3,
+      "inputs": 2
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-forandring",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-matrixdele",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-smertekilde",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-bevaegelse",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-aarsag",
+      "clicks": 7,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-kliniske-fund",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-smerte",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-cox",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-journal",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-vurder",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-plan",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-juster",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-pico",
+      "clicks": 2,
+      "inputs": 1
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-forklar-valg",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "slidgigt",
+      "id": "slidgigt-forklar",
+      "clicks": 1,
+      "inputs": 1
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-louise",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-led",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-immun",
+      "clicks": 3,
+      "inputs": 1
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-pannus",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-hinde",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-aarsag",
+      "clicks": 7,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-smerte",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-behandling",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-journal",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-plan",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-juster",
+      "clicks": 4,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-forklar-valg",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "leddegigt",
+      "id": "leddegigt-forklar",
+      "clicks": 1,
+      "inputs": 1
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-thomas",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-ryg",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-diskus",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-rod",
+      "clicks": 3,
+      "inputs": 2
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-former",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-l5",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-kort",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-neurologi",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-aarsag",
+      "clicks": 7,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-smerte",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-kliniske-fund",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-behandling",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-journal",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-plan",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-opfoelgning",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-cauda",
+      "clicks": 2,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-akut",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-kommunikation",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-pico",
+      "clicks": 2,
+      "inputs": 1
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "diskusprolaps-forklar",
+      "clicks": 1,
+      "inputs": 1
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-edith",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-arne",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-alma",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-lone",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-rasmus",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-sven",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-mina",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-jens",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-venla",
+      "clicks": 3,
+      "inputs": 0
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-ib",
+      "clicks": 2,
+      "inputs": 3
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-maryam",
+      "clicks": 5,
+      "inputs": 0
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-amal-anja",
+      "clicks": 1,
+      "inputs": 3
+    }
+  ]
+}
