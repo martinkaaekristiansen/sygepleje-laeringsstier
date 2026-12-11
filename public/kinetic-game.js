@@ -509,15 +509,15 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     const from = ordered.indexOf(value);
     if (action === 'add' && from < 0) ordered.push(value);
     if (action === 'remove' && from >= 0) ordered.splice(from, 1);
-    if (['up', 'down', 'drop'].includes(action)) {
-      const next =
-        action === 'drop'
-          ? target
-            ? ordered.indexOf(target)
-            : ordered.length - 1
-          : from + (action === 'up' ? -1 : 1);
-      if (next >= 0 && next <= ordered.length) {
-        if (from >= 0) ordered.splice(from, 1);
+    if (action === 'drop' && target !== value) {
+      if (from >= 0) ordered.splice(from, 1);
+      const index = target ? ordered.indexOf(target) : ordered.length;
+      if (index >= 0) ordered.splice(index, 0, value);
+    }
+    if (action === 'up' || action === 'down') {
+      const next = from + (action === 'up' ? -1 : 1);
+      if (from >= 0 && next >= 0 && next < ordered.length) {
+        ordered.splice(from, 1);
         ordered.splice(next, 0, value);
       }
     }

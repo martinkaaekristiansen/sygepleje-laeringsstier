@@ -195,6 +195,29 @@ async function solve(page, a) {
       key,
     );
     if (!quick) {
+      await go(page, 'osteoporose', 'osteoporose-fraktur');
+      const target = page.locator('[data-drop="chain"] h3');
+      await action(page, 'add', 'celle').dragTo(target);
+      await action(page, 'add', 'masse').dragTo(target);
+      const chain = page.locator('[data-chain-id]');
+      assert.deepEqual(await chain.evaluateAll((nodes) => nodes.map((n) => n.dataset.chainId)), [
+        'celle',
+        'masse',
+      ]);
+      await chain.last().dragTo(chain.first().locator('span').first());
+      assert.deepEqual(await chain.evaluateAll((nodes) => nodes.map((n) => n.dataset.chainId)), [
+        'masse',
+        'celle',
+      ]);
+      await action(page, 'up', 'celle').click();
+      assert.deepEqual(await chain.evaluateAll((nodes) => nodes.map((n) => n.dataset.chainId)), [
+        'celle',
+        'masse',
+      ]);
+      await action(page, 'remove', 'masse').click();
+      await action(page, 'remove', 'celle').click();
+    }
+    if (!quick) {
       for (const a of all) {
         await go(page, a.module, a.id);
         await solve(page, a);
