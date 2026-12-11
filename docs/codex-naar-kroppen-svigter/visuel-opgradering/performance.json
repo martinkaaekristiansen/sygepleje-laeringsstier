@@ -1,0 +1,569 @@
+{
+  "chromium": "141.0.7390.37",
+  "data": [
+    {
+      "device": "desktop",
+      "version": "before",
+      "run": 0,
+      "home": {
+        "interactiveMs": 540,
+        "imageReadyMs": 711,
+        "requests": 45,
+        "transferBytes": 610887,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 132,
+        "imageReadyMs": 204,
+        "requests": 7,
+        "transferBytes": 103667,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "atlas": {
+        "interactiveMs": 92,
+        "imageReadyMs": 118,
+        "requests": 2,
+        "transferBytes": 29737,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "lab": {
+        "interactiveMs": 74,
+        "imageReadyMs": 104,
+        "requests": 1,
+        "transferBytes": 14314,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "clickMs": [
+        59,
+        16,
+        49,
+        10,
+        22,
+        49,
+        16,
+        52
+      ]
+    },
+    {
+      "device": "desktop",
+      "version": "after",
+      "run": 0,
+      "home": {
+        "interactiveMs": 393,
+        "imageReadyMs": 502,
+        "requests": 45,
+        "transferBytes": 610887,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 182,
+        "imageReadyMs": 372,
+        "requests": 14,
+        "transferBytes": 316736,
+        "gamePictureRequests": 6,
+        "gamePictureBytes": 208372
+      },
+      "atlas": {
+        "interactiveMs": 112,
+        "imageReadyMs": 150,
+        "requests": 3,
+        "transferBytes": 65759,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "lab": {
+        "interactiveMs": 95,
+        "imageReadyMs": 159,
+        "requests": 2,
+        "transferBytes": 50336,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "clickMs": [
+        31,
+        87,
+        21,
+        98,
+        27,
+        22,
+        63,
+        25
+      ]
+    },
+    {
+      "device": "desktop",
+      "version": "after",
+      "run": 1,
+      "home": {
+        "interactiveMs": 404,
+        "imageReadyMs": 484,
+        "requests": 45,
+        "transferBytes": 610887,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 125,
+        "imageReadyMs": 213,
+        "requests": 14,
+        "transferBytes": 316736,
+        "gamePictureRequests": 6,
+        "gamePictureBytes": 208372
+      },
+      "atlas": {
+        "interactiveMs": 84,
+        "imageReadyMs": 150,
+        "requests": 3,
+        "transferBytes": 65759,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "lab": {
+        "interactiveMs": 39,
+        "imageReadyMs": 104,
+        "requests": 2,
+        "transferBytes": 50336,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "clickMs": [
+        15,
+        52,
+        20,
+        47,
+        27,
+        45,
+        15,
+        61
+      ]
+    },
+    {
+      "device": "desktop",
+      "version": "before",
+      "run": 1,
+      "home": {
+        "interactiveMs": 432,
+        "imageReadyMs": 531,
+        "requests": 45,
+        "transferBytes": 610887,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 151,
+        "imageReadyMs": 183,
+        "requests": 7,
+        "transferBytes": 103667,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "atlas": {
+        "interactiveMs": 93,
+        "imageReadyMs": 112,
+        "requests": 2,
+        "transferBytes": 29737,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "lab": {
+        "interactiveMs": 65,
+        "imageReadyMs": 91,
+        "requests": 1,
+        "transferBytes": 14314,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "clickMs": [
+        42,
+        19,
+        50,
+        14,
+        22,
+        49,
+        15,
+        49
+      ]
+    },
+    {
+      "device": "desktop",
+      "version": "before",
+      "run": 2,
+      "home": {
+        "interactiveMs": 438,
+        "imageReadyMs": 544,
+        "requests": 45,
+        "transferBytes": 610887,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 188,
+        "imageReadyMs": 207,
+        "requests": 7,
+        "transferBytes": 103667,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "atlas": {
+        "interactiveMs": 102,
+        "imageReadyMs": 124,
+        "requests": 2,
+        "transferBytes": 29737,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "lab": {
+        "interactiveMs": 92,
+        "imageReadyMs": 103,
+        "requests": 1,
+        "transferBytes": 14314,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "clickMs": [
+        37,
+        17,
+        29,
+        34,
+        27,
+        29,
+        28,
+        29
+      ]
+    },
+    {
+      "device": "desktop",
+      "version": "after",
+      "run": 2,
+      "home": {
+        "interactiveMs": 297,
+        "imageReadyMs": 380,
+        "requests": 45,
+        "transferBytes": 610887,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 160,
+        "imageReadyMs": 184,
+        "requests": 14,
+        "transferBytes": 316736,
+        "gamePictureRequests": 6,
+        "gamePictureBytes": 208372
+      },
+      "atlas": {
+        "interactiveMs": 122,
+        "imageReadyMs": 159,
+        "requests": 3,
+        "transferBytes": 65759,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "lab": {
+        "interactiveMs": 34,
+        "imageReadyMs": 50,
+        "requests": 2,
+        "transferBytes": 50336,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "clickMs": [
+        24,
+        27,
+        49,
+        24,
+        29,
+        34,
+        29,
+        11
+      ]
+    },
+    {
+      "device": "mobil",
+      "version": "before",
+      "run": 0,
+      "home": {
+        "interactiveMs": 3205,
+        "imageReadyMs": 3410,
+        "requests": 45,
+        "transferBytes": 578927,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 1021,
+        "imageReadyMs": 1108,
+        "requests": 7,
+        "transferBytes": 103667,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "atlas": {
+        "interactiveMs": 935,
+        "imageReadyMs": 1016,
+        "requests": 2,
+        "transferBytes": 29737,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "lab": {
+        "interactiveMs": 360,
+        "imageReadyMs": 407,
+        "requests": 1,
+        "transferBytes": 14314,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "clickMs": [
+        23,
+        59,
+        58,
+        60,
+        34,
+        18,
+        20,
+        25
+      ]
+    },
+    {
+      "device": "mobil",
+      "version": "after",
+      "run": 0,
+      "home": {
+        "interactiveMs": 3093,
+        "imageReadyMs": 3299,
+        "requests": 45,
+        "transferBytes": 578927,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 1503,
+        "imageReadyMs": 2033,
+        "requests": 13,
+        "transferBytes": 215222,
+        "gamePictureRequests": 5,
+        "gamePictureBytes": 106858
+      },
+      "atlas": {
+        "interactiveMs": 882,
+        "imageReadyMs": 994,
+        "requests": 4,
+        "transferBytes": 115549,
+        "gamePictureRequests": 2,
+        "gamePictureBytes": 83268
+      },
+      "lab": {
+        "interactiveMs": 354,
+        "imageReadyMs": 642,
+        "requests": 2,
+        "transferBytes": 50336,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "clickMs": [
+        66,
+        26,
+        54,
+        31,
+        33,
+        72,
+        30,
+        41
+      ]
+    },
+    {
+      "device": "mobil",
+      "version": "after",
+      "run": 1,
+      "home": {
+        "interactiveMs": 3012,
+        "imageReadyMs": 3285,
+        "requests": 45,
+        "transferBytes": 578927,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 1573,
+        "imageReadyMs": 2084,
+        "requests": 14,
+        "transferBytes": 265012,
+        "gamePictureRequests": 6,
+        "gamePictureBytes": 156648
+      },
+      "atlas": {
+        "interactiveMs": 902,
+        "imageReadyMs": 987,
+        "requests": 3,
+        "transferBytes": 65759,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "lab": {
+        "interactiveMs": 493,
+        "imageReadyMs": 622,
+        "requests": 2,
+        "transferBytes": 50336,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "clickMs": [
+        41,
+        21,
+        42,
+        25,
+        56,
+        60,
+        44,
+        24
+      ]
+    },
+    {
+      "device": "mobil",
+      "version": "before",
+      "run": 1,
+      "home": {
+        "interactiveMs": 3075,
+        "imageReadyMs": 3274,
+        "requests": 45,
+        "transferBytes": 578927,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 994,
+        "imageReadyMs": 1073,
+        "requests": 7,
+        "transferBytes": 103667,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "atlas": {
+        "interactiveMs": 913,
+        "imageReadyMs": 994,
+        "requests": 2,
+        "transferBytes": 29737,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "lab": {
+        "interactiveMs": 432,
+        "imageReadyMs": 504,
+        "requests": 1,
+        "transferBytes": 14314,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "clickMs": [
+        55,
+        66,
+        33,
+        35,
+        28,
+        47,
+        37,
+        20
+      ]
+    },
+    {
+      "device": "mobil",
+      "version": "before",
+      "run": 2,
+      "home": {
+        "interactiveMs": 3012,
+        "imageReadyMs": 3201,
+        "requests": 45,
+        "transferBytes": 578927,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 979,
+        "imageReadyMs": 1005,
+        "requests": 7,
+        "transferBytes": 103667,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "atlas": {
+        "interactiveMs": 873,
+        "imageReadyMs": 906,
+        "requests": 2,
+        "transferBytes": 29737,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "lab": {
+        "interactiveMs": 341,
+        "imageReadyMs": 375,
+        "requests": 1,
+        "transferBytes": 14314,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "clickMs": [
+        55,
+        64,
+        35,
+        31,
+        61,
+        65,
+        36,
+        24
+      ]
+    },
+    {
+      "device": "mobil",
+      "version": "after",
+      "run": 2,
+      "home": {
+        "interactiveMs": 3009,
+        "imageReadyMs": 3191,
+        "requests": 45,
+        "transferBytes": 578927,
+        "gamePictureRequests": 0,
+        "gamePictureBytes": 0
+      },
+      "overview": {
+        "interactiveMs": 1382,
+        "imageReadyMs": 1984,
+        "requests": 13,
+        "transferBytes": 215222,
+        "gamePictureRequests": 5,
+        "gamePictureBytes": 106858
+      },
+      "atlas": {
+        "interactiveMs": 891,
+        "imageReadyMs": 929,
+        "requests": 4,
+        "transferBytes": 115549,
+        "gamePictureRequests": 2,
+        "gamePictureBytes": 83268
+      },
+      "lab": {
+        "interactiveMs": 397,
+        "imageReadyMs": 611,
+        "requests": 2,
+        "transferBytes": 50336,
+        "gamePictureRequests": 1,
+        "gamePictureBytes": 33478
+      },
+      "clickMs": [
+        25,
+        24,
+        55,
+        71,
+        23,
+        54,
+        64,
+        65
+      ]
+    }
+  ]
+}

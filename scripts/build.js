@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { checkSyntax } from './ci/check-syntax.js';
 import { moduleGraph, closure } from './ci/module-graph.js';
@@ -53,6 +53,21 @@ await writeFile(
   html.replace(/(src|href)="\.\/([^"#]+)"/g, `$1="./${assets}/$2"`),
 );
 await writeFile('dist/.nojekyll', '');
+
+// Serve the walkthrough independently of the student's fingerprinted runtime.
+const gallery = 'docs/codex-naar-kroppen-svigter/visuel-opgradering';
+const galleryReady = await stat(`${gallery}/galleri.html`).then(
+  (entry) => entry.isFile(),
+  (error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return false;
+  },
+);
+if (galleryReady) {
+  await mkdir('dist/visuel-opgradering', { recursive: true });
+  await cp(`${gallery}/galleri.html`, 'dist/visuel-opgradering/index.html');
+  await cp(`${gallery}/billeder`, 'dist/visuel-opgradering/billeder', { recursive: true });
+}
 await mkdir('artifacts', { recursive: true });
 await writeFile(
   'artifacts/build-manifest.json',

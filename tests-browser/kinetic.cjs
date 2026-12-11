@@ -34,6 +34,21 @@ const snap = async (page, name) => {
     });
   }
 };
+async function imageReadiness(page) {
+  await page.locator('.kin-game').evaluate(async (root) => {
+    const raster = [...root.querySelectorAll('img')].map((img) => {
+      img.loading = 'eager';
+      return img.decode();
+    });
+    const layers = [...root.querySelectorAll('svg image')].map((layer) => {
+      const probe = new Image();
+      probe.src = layer.getAttribute('href');
+      return probe.decode();
+    });
+    await Promise.all([...raster, ...layers]);
+  });
+}
+
 async function solve(page, a) {
   const titles = page.locator('#kin-task-title');
   await titles.getByText(a.title, { exact: true }).waitFor();
@@ -106,6 +121,10 @@ async function solve(page, a) {
     await page.locator('.kin-card').first().waitFor();
     await snap(page, 'oversigt');
     assert.equal(await page.locator('.kin-card').count(), 5);
+    await imageReadiness(page);
+    assert.equal(await page.locator('.kin-hero picture img').count(), 1);
+    assert.equal(await page.locator('.kin-card-art img[srcset]').count(), 5);
+    assert.ok(!requests.some((url) => /kinetic-atlas-/.test(url)));
     assert.ok(
       !requests.some((u) =>
         /kinetic-(osteoporose|slidgigt|leddegigt|diskusprolaps|udfordring)\.js/.test(u),
@@ -123,6 +142,13 @@ async function solve(page, a) {
     await point.focus();
     await page.keyboard.press('Enter');
     await page.getByText(/En flerkernet celle/).waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const marker = page.locator('.kin-pin[data-value="lakune"]');
+    await marker.scrollIntoViewIfNeeded();
+    const box = await marker.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.getByText(/afgrænset resorptionsområde/).waitFor();
+    await page.setViewportSize({ width: 1440, height: 1000 });
     await snap(page, 'anatomi');
     await page.goBack();
     await page.getByRole('heading', { name: 'Inger efter faldet' }).waitFor();
@@ -137,6 +163,23 @@ async function solve(page, a) {
     await action(page, 'state', '2').click();
     await action(page, 'compare').click();
     await page.getByText('Rask reference').waitFor();
+    await imageReadiness(page);
+    const panes = page.locator('.kin-plates .kin-diagram');
+    assert.equal(await panes.count(), 2);
+    const normal = await panes.first().getAttribute('data-kin-asset');
+    const changed = await panes.last().getAttribute('data-kin-asset');
+    assert.notEqual(normal, changed);
+    assert.equal(
+      await panes.first().getAttribute('viewBox'),
+      await panes.last().getAttribute('viewBox'),
+    );
+    await action(page, 'magnify').click();
+    assert.equal(
+      await panes.first().getAttribute('viewBox'),
+      await panes.last().getAttribute('viewBox'),
+    );
+    await action(page, 'labels').click();
+    assert.ok(await page.locator('.kin-callout-line').count());
     await snap(page, 'sammenligning');
     await go(page, 'diskusprolaps', 'diskusprolaps-akut');
     await page.getByRole('heading', { name: 'Nye vandladnings- og føleforstyrrelser' }).waitFor();
@@ -221,6 +264,8 @@ async function solve(page, a) {
       for (const a of all) {
         await go(page, a.module, a.id);
         await solve(page, a);
+        if (a.scene || a.type === 'lab' || a.mechanism || a.type === 'journal')
+          await imageReadiness(page);
         if (a.id === 'slidgigt-juster')
           await page.getByText('Nye observationer', { exact: true }).waitFor();
         if (a.id === 'osteoporose-fraktur') await snap(page, 'aarsagskaede');
@@ -238,6 +283,37 @@ async function solve(page, a) {
         await solve(page, a);
       }
     }
+    await go(page, 'diskusprolaps', 'diskusprolaps-former');
+    await page.locator('#kin-task-title').waitFor();
+    await action(page, 'axial', '2').click();
+    await page.getByRole('heading', { name: 'Lænderyg i skrå visning' }).waitFor();
+    await imageReadiness(page);
+    await action(page, 'axial', '3').click();
+    await page.getByRole('heading', { name: 'Lænderyg i frontalsnit' }).waitFor();
+    await imageReadiness(page);
+    await go(page, 'osteoporose', 'osteoporose-smerte');
+    await page.locator('.kin-signal').waitFor();
+    await action(page, 'mechanism', '1').click();
+    const pulse = page.locator('.kin-flow-pulse');
+    await pulse.waitFor({ state: 'attached' });
+    assert.equal(await pulse.evaluate((node) => getComputedStyle(node).animationName), 'none');
+    if (!quick) {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.locator('.kin-process-track').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => {
+        const node = document.querySelector('.kin-flow-pulse');
+        return node && getComputedStyle(node).animationName === 'kin-signal-travel';
+      });
+      await page.setViewportSize({ width: 1440, height: 240 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(() => {
+        const node = document.querySelector('.kin-flow-pulse');
+        return node && getComputedStyle(node).animationName === 'none';
+      });
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+    }
+    await imageReadiness(page);
     await go(page, 'osteoporose', 'osteoporose-forklar');
     await page.locator('#kin-explanation').fill('Kladde gemt ved straks-genindlæsning.');
     await page.reload();

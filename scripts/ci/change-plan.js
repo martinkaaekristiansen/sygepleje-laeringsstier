@@ -17,6 +17,8 @@ import { tasksFor } from './browser-tasks.js';
 
 const CORE =
   /^(?:public\/(?:app|model|storage|backup|data|content-version|builtin-baselines)\.js|package(?:-lock)?\.json|vendor-manifest\.json|server\.js|\.github\/|scripts\/)/;
+const PUBLISHED_GALLERY =
+  /^docs\/codex-naar-kroppen-svigter\/visuel-opgradering\/(?:galleri\.html|billeder\/[^/]+\.webp)$/;
 const CONTENT =
   /^public\/(?:pharmacology|semester5|blood-routes|digestion-data|digestion-learning|digestion-question-pools|digestion-assessment|oxygen-data)\.js$/;
 const TEXT_KEYS = new Set([
@@ -116,6 +118,11 @@ export function createPlan({
       full = true;
       deploy = true;
       reasons.push('core-or-build:' + file);
+      continue;
+    }
+    if (PUBLISHED_GALLERY.test(file)) {
+      deploy = true;
+      reasons.push('published-static-gallery:' + file);
       continue;
     }
     if (

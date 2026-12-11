@@ -10,7 +10,7 @@ import {
 } from './kinetic-engine.js';
 import { SOURCES } from './kinetic-content.js';
 import { GLOSSARY } from './kinetic-mechanisms.js';
-import { illustration } from './kinetic-anatomy.js';
+import { cardArt, overviewArt } from './kinetic-art.js';
 import { button, detailFeedback, incorrectFeedback, taskMarkup } from './kinetic-views.js';
 import { esc } from './ui.js';
 
@@ -29,30 +29,21 @@ const moduleFor = (id) => MODULES.find((item) => item.id === id);
 const required = (list) => list.filter((item) => !item.optional);
 const patientByModule = (module) => module.patient.split(',')[0];
 
-function previews() {
-  return `<div class="kin-home-illustration" aria-hidden="true">${MODULES.slice(0, 4)
-    .map((module, i) =>
-      illustration(module.image, { scope: 'hero' + i, condition: i === 3 ? 0 : 2 }),
-    )
-    .join('')}</div>`;
-}
 function overview(snapshot) {
-  return `<div class="kin-hero"><div>
+  return `<div class="kin-hero"><div class="kin-hero-copy">
     <p class="kin-kicker">Sygdomslære · Bevægeapparatets sygdomme</p>
     <h1 id="lesson-heading" tabindex="-1">Når kroppen svigter</h1>
     <p class="kin-subtitle">Fra mikroskopiske forandringer til kliniske beslutninger</p>
     <p>Mød fire patienter. Undersøg, hvad der sker i deres kroppe, og brug dine fund til at begrunde sygeplejen.</p>
     ${snapshot.last ? link(route(snapshot.last, snapshot.modules[snapshot.last]?.position), 'Fortsæt hos ' + (snapshot.last === 'udfordring' ? 'de nye patienter' : patientByModule(moduleFor(snapshot.last))), 'primary') : ''}
-    </div>${previews()}</div>
+    </div>${overviewArt()}</div>
     <section aria-labelledby="kin-modules"><h2 id="kin-modules">Vælg et patientforløb</h2>
       <div class="kin-cardgrid">${MODULES.map((module, i) => {
         const data = snapshot.modules[module.id];
         const done = Object.values(data?.records || {}).filter(
           (record) => record.done && !record.optional,
         ).length;
-        const cover =
-          i === 4 ? previews() : illustration(module.image, { scope: 'cover' + i, condition: 2 });
-        return `<article class="kin-card ${i === 4 ? 'kin-challenge' : ''}"><div class="kin-card-art" aria-hidden="true">${cover}</div>
+        return `<article class="kin-card ${i === 4 ? 'kin-challenge' : ''}"><div class="kin-card-art">${cardArt(module.image)}</div>
           <div class="kin-card-body"><p class="kin-kicker">${esc(module.patient)} · ${module.minutes} min.</p><h3>${esc(module.name)}</h3>
           <p>${esc(module.hook)}</p>${i === 4 ? '<p class="kin-small">Brug gerne de fire forløb som forberedelse.</p>' : ''}
           ${done || data?.position ? `<p class="kin-module-progress">${data.complete ? 'Gennemført' : `${done} aktiviteter gennemført`}</p>` : ''}
@@ -148,6 +139,16 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   });
   const doc = root.ownerDocument;
   const controller = new AbortController();
+  const motionObserver =
+    typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries)
+              entry.target.classList.toggle('kin-motion-visible', entry.isIntersecting);
+          },
+          { threshold: 0.1 },
+        )
+      : null;
   const options = { signal: controller.signal };
   const find = (selector) => root.querySelector(selector);
   const data = () => store.value.modules[mod?.id || current?.module];
@@ -311,6 +312,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   }
   function render(focus, original) {
     if (!active) return;
+    motionObserver?.disconnect();
     const y = window.scrollY;
     const openEntries = [...root.querySelectorAll('[data-journal][open]')].map(
       (node) => node.dataset.journal,
@@ -328,6 +330,9 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
               ? reviewMarkup()
               : learningMarkup(store.value, all)) +
       `<dialog id="kin-dialog" class="kin-dialog" aria-labelledby="kin-dialog-title"></dialog>`;
+    if (motionObserver)
+      for (const piece of root.querySelectorAll('.kin-process-track, .kin-diagram'))
+        motionObserver.observe(piece);
     updateStorageNotice();
     for (const entry of root.querySelectorAll('[data-journal]'))
       entry.open = openEntries.includes(entry.dataset.journal);
@@ -534,8 +539,21 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function click(event) {
-    const b = event.target.closest('[data-kin]');
+    let b = event.target.closest('[data-kin]');
     if (!b || b.disabled) return;
+    if (b.classList.contains('kin-pin')) {
+      let distance = Infinity;
+      for (const pin of b.parentElement.querySelectorAll('.kin-pin')) {
+        const box = pin.getBoundingClientRect();
+        const dx = event.clientX - (box.left + box.width / 2);
+        const dy = event.clientY - (box.top + box.height / 2);
+        const squared = dx * dx + dy * dy;
+        if (squared < distance) {
+          b = pin;
+          distance = squared;
+        }
+      }
+    }
     const { kin: action, value } = b.dataset;
     const previousFocus = { action, value };
     if (action === 'close') {
@@ -603,11 +621,17 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     }
     if (action === 'axial') {
       ui.axial = value === '1';
+      ui.oblique = value === '2';
+      ui.coronal = value === '3';
       ui.point = undefined;
     }
     if (action === 'state') ui.condition = Number(value);
+    if (action === 'detail') {
+      ui.micro = value === '1';
+      ui.point = undefined;
+    }
     if (action === 'motion') ui.motion = value === '1';
-    if (action === 'labels' || action === 'compare') ui[action] = !ui[action];
+    if (['labels', 'compare', 'magnify'].includes(action)) ui[action] = !ui[action];
     if (action === 'mechanism') ui.mechanism = Number(value);
     if (['add', 'up', 'down', 'remove'].includes(action)) updateChain(action, value);
     if (action === 'help') {
@@ -699,6 +723,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   return () => {
     flush();
     active = false;
+    motionObserver?.disconnect();
     controller.abort();
   };
 }

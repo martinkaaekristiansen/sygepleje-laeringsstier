@@ -1,5 +1,6 @@
 import { esc } from './ui.js';
-import { illustration, patientIllustration, sceneFor, sceneInfo } from './kinetic-anatomy.js';
+import { atlasFrame, atlasPoints, illustration, sceneFor, sceneInfo } from './kinetic-anatomy.js';
+import { mechanismPlate, patientIllustration } from './kinetic-art.js';
 import { MECHANISMS } from './kinetic-mechanisms.js';
 
 const filteredOptions = (options, selected) => options.filter((option) => option.id === selected);
@@ -11,18 +12,27 @@ const figure = (svg, legend) =>
 
 function anatomy(a, ui, module) {
   const scale = sceneInfo(a.scene).scales;
-  const slice = sceneFor(a.scene, {
-    axial: ui.axial ?? (a.type === 'hotspot' && a.axial),
-    level: ui.level,
-  });
+  const tissueOption = a.timeline && { knae: 'bruskcelle', finger: 'synoviumcelle' }[a.scene];
+  const slice =
+    ui.micro && tissueOption
+      ? tissueOption
+      : sceneFor(a.scene, {
+          axial: ui.axial ?? (a.type === 'hotspot' && a.axial),
+          oblique: ui.oblique,
+          coronal: ui.coronal,
+          level: ui.level,
+        });
   const scene = sceneInfo(slice);
+  const condition = ui.condition ?? a.state ?? (a.compare && !a.timeline && !a.motion ? 2 : 0);
+  const allPoints = atlasPoints(slice, { condition, motion: ui.motion });
   const pts =
     a.type === 'hotspot'
-      ? scene.points.filter(({ id }) => a.options.some((option) => option.id === id))
-      : scene.points;
+      ? allPoints.filter(({ id }) => a.options.some((option) => option.id === id))
+      : allPoints;
   const ids = pts.map(({ id }) => id);
-  const point = scene.points.find(({ id }) => id === (a.type === 'hotspot' ? ui.answer : ui.point));
-  const condition = ui.condition ?? a.state ?? (a.compare && !a.timeline && !a.motion ? 2 : 0);
+  const point = pts.find(({ id }) => id === (a.type === 'hotspot' ? ui.answer : ui.point));
+  const zoom = ui.level === 3 || Boolean(ui.magnify);
+  const frame = atlasFrame(zoom);
   const current = illustration(slice, {
     condition,
     selected: point?.id,
@@ -30,13 +40,15 @@ function anatomy(a, ui, module) {
     labels: ui.labels,
     overlays: a.overlay || [],
     motion: ui.motion,
-    zoom: ui.level === 3,
+    zoom,
   });
   const overlay = pts
-    .map(
-      ({ id, x, y, label }, i) =>
-        `<span class="kin-pin" data-kin="${a.type === 'hotspot' ? 'set' : 'point'}" data-value="${id}" style="--x:${x / 4.6}%;--y:${y / 3.4}%" aria-hidden="true" title="${esc(label)}">${i + 1}</span>`,
-    )
+    .map(({ id, x, y }, i) => {
+      const left = ((x - frame.x) * 100) / frame.width;
+      const top = ((y - frame.y) * 100) / frame.height;
+      if (left < 0 || left > 100 || top < 0 || top > 100) return '';
+      return `<span class="kin-pin" data-kin="${a.type === 'hotspot' ? 'set' : 'point'}" data-value="${id}" style="--x:${left}%;--y:${top}%" tabindex="-1" aria-hidden="true">${i + 1}</span>`;
+    })
     .join('');
   return `<section class="kin-panel kin-anatomy">
     <div class="kin-section-head"><div><h3>${esc(scene.title)}</h3><p>${esc(scene.subtitle)}</p></div>
@@ -49,7 +61,8 @@ function anatomy(a, ui, module) {
       <p class="kin-annotation">${esc(scale[ui.level ?? 0][1])}</p>`
         : ''
     }
-    ${a.axial && a.type !== 'hotspot' && ui.level !== 4 ? `<div class="kin-tools" role="group" aria-label="Snitretning">${button('axial', 'Fra siden', '0', pressed(!ui.axial))}${button('axial', 'Tværsnit', '1', pressed(ui.axial))}</div>` : ''}
+    ${a.axial && a.type !== 'hotspot' && ui.level !== 4 ? `<div class="kin-tools" role="group" aria-label="Snitretning">${button('axial', 'Fra siden', '0', pressed(!ui.axial && !ui.oblique && !ui.coronal))}${button('axial', 'Tværsnit', '1', pressed(ui.axial))}${button('axial', 'Skrå visning', '2', pressed(ui.oblique))}${button('axial', 'Frontalsnit', '3', pressed(ui.coronal))}</div>` : ''}
+    ${tissueOption ? `<div class="kin-tools" role="group" aria-label="Visuelt niveau">${button('detail', 'Hele leddet', '0', pressed(!ui.micro))}${button('detail', 'Vævet tæt på', '1', pressed(ui.micro))}</div>` : ''}
     ${
       a.timeline
         ? `<div class="kin-tools kin-timeline" role="group" aria-label="Illustrative vævstilstande">${a.timeline
@@ -58,15 +71,20 @@ function anatomy(a, ui, module) {
         : ''
     }
     ${a.motion ? `<div class="kin-tools">${button('motion', 'Strakt', '0', pressed(!ui.motion))}${button('motion', 'Knæbøjning', '1', pressed(ui.motion))}</div>` : ''}
+    ${a.timeline ? `<div class="kin-tools">${button('magnify', 'Nærbillede', '', pressed(ui.magnify))}</div>` : ''}
     ${a.compare ? `<div class="kin-tools">${button('compare', 'Sammenlign med raskt væv', '', pressed(ui.compare))}</div>` : ''}
+    <div class="kin-plate-layout${ui.compare ? ' paired' : ''}">
     <div class="kin-plates${ui.compare ? ' compared' : ''}">
-      ${a.compare && ui.compare ? figure(illustration(slice, { scope: 'baseline' }), 'Rask reference') : ''}
-      ${figure(`<div class="kin-plate">${current}${ui.level === 3 ? '' : overlay}</div>`, a.timeline?.[condition] || (condition > 0 ? 'Ændret væv' : 'Undersøg de markerede strukturer'))}
+      ${a.compare && ui.compare ? figure(illustration(slice, { zoom, markers: ui.labels ? ids : [], labels: ui.labels }), 'Rask reference') : ''}
+      ${figure(`<div class="kin-plate">${current}${overlay}</div>`, a.timeline?.[condition] || (a.motion ? (ui.motion ? 'Knæbøjning' : 'Strakt knæ') : condition > 0 ? 'Ændret væv' : 'Undersøg de markerede strukturer'))}
     </div>
+    <div class="kin-plate-notes">
     <div class="kin-tools kin-legend" role="group" aria-label="Markerede strukturer">
       ${pts.map(({ id, label }, i) => button(a.type === 'hotspot' ? 'set' : 'point', `${i + 1}. ${label}`, id, pressed(point?.id === id))).join('')}
     </div>
     ${point && a.type !== 'hotspot' ? `<p class="kin-annotation" role="status"><strong>${esc(point.label)}</strong> ${esc(point.detail)}</p>` : ''}
+    </div>
+    </div>
     ${a.compare || a.timeline ? '<small>Forenklet model med mulige vævstilstande. Væv kan udvikle sig på forskellige måder.</small>' : ''}
   </section>`;
 }
@@ -74,14 +92,11 @@ function anatomy(a, ui, module) {
 function mechanism(a, ui) {
   const steps = MECHANISMS[a.mechanism];
   const index = ui.mechanism ?? 0;
-  const pain = a.mechanism === 'smerte';
   return `<section class="kin-panel kin-signal">
-    <svg viewBox="0 0 480 105" role="img" aria-label="${pain ? 'Signal fra væv via rygmarv til hjernen' : 'Fire trin i den farmakologiske gennemgang'}">
-      <path d="M56 52H424" stroke="#719a9f" stroke-width="3" stroke-dasharray="7 7"/>
-      ${steps.map((_, i) => `<g class="${i === index ? 'selected' : ''}"><circle cx="${56 + i * 122}" cy="52" r="22"/><text x="${56 + i * 122}" y="57" text-anchor="middle">${i + 1}</text></g>`).join('')}
-      ${pain ? '<path d="M46 23l5-12 5 9 10-10m109 10q8-11 17 0m107 0v-12m-5 5h10m103 3q-2-9 5-10q7-4 12 4q13-2 12 6" fill="none" stroke="#a9d8d1" stroke-width="2"/>' : ''}
-    </svg>
-    <div class="kin-tools" role="group" aria-label="Vælg procestrin">${steps.map(([label], i) => button('mechanism', label, i, pressed(index === i))).join('')}</div>
+    <div class="kin-process-controls" role="group" aria-label="Vælg procestrin">${steps
+      .map(([label], i) => button('mechanism', `${i + 1}. ${label}`, i, pressed(index === i)))
+      .join('')}</div>
+    ${mechanismPlate(a.mechanism, index)}
     <p class="kin-annotation" role="status"><strong>${esc(steps[index][0])}</strong> ${esc(steps[index][1])}</p>
   </section>`;
 }
@@ -90,6 +105,8 @@ function lab(a, ui, module) {
   const setting = ui.controls || a.controls.map(() => 0);
   const result = ui.result && a.scenarios.find(({ id }) => id === ui.result.scenario);
   const scene = sceneFor(module.image, { axial: module.image === 'ryg' });
+  const condition =
+    module.image === 'knogle' && result?.outcome === 'gevinst' ? 4 : (result?.state ?? 0);
   return `<div class="kin-lab-grid"><div>
     <div class="kin-lab-inputs">${a.controls
       .map(
@@ -108,7 +125,7 @@ function lab(a, ui, module) {
     ${button('submit', 'Afprøv min forudsigelse', '', ui.prediction ? '' : 'disabled')}
     </div><div>
     ${figure(
-      illustration(scene, { condition: result?.state ?? 0, overlays: result?.overlays || [] }),
+      illustration(scene, { condition, overlays: result?.overlays || [] }),
       result ? 'Udsnit efter afprøvning' : 'Reference · resultatet vises efter forudsigelsen',
     )}
     ${result ? `<p class="kin-annotation">${esc(result.text)}</p>` : ''}</div>
@@ -180,7 +197,15 @@ export function taskMarkup(a, ui, module, data) {
       ${caseCards(a.points)}</div>${button('submit', 'Afslut samtalen')}`;
   if (a.scene) body += anatomy(a, ui, module);
   if (a.mechanism) body += mechanism(a, ui);
-  if (a.points?.length) body += caseCards(a.points);
+  if (a.points?.length) {
+    const entries = caseCards(a.points);
+    body +=
+      a.type === 'journal' && module.image !== 'samlet'
+        ? `<div class="kin-patient-panel">${patientIllustration(module.image, module.patient)}${entries}</div>`
+        : entries;
+  }
+  if (a.id === 'osteoporose-lokalisation' && ui.feedback?.correct)
+    body += anatomy({ ...a, scene: 'frakturer', type: 'explore' }, ui, module);
   if (a.type === 'select' || a.type === 'multi')
     body += `<fieldset class="kin-choices"><legend>${a.type === 'multi' ? 'Vælg de relevante svar' : 'Vælg et svar'}</legend>
     ${a.options.map(({ id, label }) => button(a.type === 'select' ? 'set' : 'toggle', label, id, pressed(a.type === 'select' ? ui.answer === id : ui.answer?.includes(id)))).join('')}</fieldset>`;

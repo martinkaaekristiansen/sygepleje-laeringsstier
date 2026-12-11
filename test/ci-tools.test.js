@@ -76,7 +76,7 @@ test('module graph follows re-exports, literal dynamic imports, workers, CSS and
     1,
   );
 });
-test('docs alone never publish, but documentation actually loaded at runtime does', (t) => {
+test('only runtime documentation and published gallery files deploy', (t) => {
   const f = fixture(t);
   f.put('docs/help.html', '<p>Used</p>');
   f.put('public/app.js', "fetch('../docs/help.html');");
@@ -87,6 +87,11 @@ test('docs alone never publish, but documentation actually loaded at runtime doe
   assert.equal(make(['docs/old/report.md']).validate, false);
   assert.equal(make(['docs/help.html']).deploy, true);
   assert.equal(make(['docs/help.html']).full, true);
+  const gallery = 'docs/codex-naar-kroppen-svigter/visuel-opgradering/';
+  assert.equal(make([gallery + 'galleri.html']).deploy, true);
+  assert.equal(make([gallery + 'billeder/desktop-after-hero.webp']).deploy, true);
+  assert.equal(make([gallery + 'galleri.html']).full, false);
+  assert.equal(make([gallery + 'README.md']).deploy, false);
 });
 test('selectors retain union of CSS, transitive logic, core and unknown changes', (t) => {
   const f = fixture(t);
