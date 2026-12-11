@@ -28,7 +28,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
       () => document.querySelector('canvas').dataset.oxygenStage === 'mitral',
     );
     await p.locator('a.back').click();
-    await p.locator('.continue-section').waitFor();
+    await p.locator('#catalog-title').waitFor();
     await p.locator('[data-semester="1"]').click();
     assert.equal(await p.locator('.path-card').count(), 4);
     for (const id of ['fordoejelsens-vilde-rejse', 'blodcellens-rejse', 'find-vej-kredsloeb'])

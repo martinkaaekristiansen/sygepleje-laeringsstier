@@ -1,0 +1,661 @@
+/* Shared navigation and catalog components. Game styles retain their own scope. */
+#app {
+  --catalog-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --catalog-text-soft: #42626c;
+  --catalog-line: #d3e2e7;
+  --catalog-radius: 0.9rem;
+  --catalog-space: clamp(1rem, 3vw, 2rem);
+  --catalog-width: 74rem;
+  --catalog-transition: 180ms ease;
+}
+#app > .site-header {
+  max-width: none;
+  height: auto;
+  padding: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--catalog-line);
+  font-family: var(--catalog-font);
+}
+.site-header-inner {
+  width: min(var(--catalog-width), calc(100% - 2 * var(--catalog-space)));
+  min-height: 4.25rem;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.site-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.55rem;
+  background: var(--ink);
+  color: var(--on-brand);
+}
+.site-mark svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  gap: 0 clamp(0.2rem, 2vw, 1.2rem);
+}
+.site-nav a {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.925rem;
+  font-weight: 650;
+}
+.site-nav a:hover,
+.breadcrumb a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+.site-nav a[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.55rem 0;
+  height: 3px;
+  background: var(--brand);
+  border-radius: 2px 2px 0 0;
+}
+#app > .site-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+  width: min(var(--catalog-width), calc(100% - 2 * var(--catalog-space)));
+  margin-inline: auto;
+  padding: 1rem 0 1.5rem;
+  border-color: var(--catalog-line);
+  font: 0.85rem/1.5 var(--catalog-font);
+  color: var(--catalog-text-soft);
+}
+.site-footer a {
+  padding-block: 0.35rem;
+  font-weight: 700;
+}
+.site-footer a:hover {
+  text-decoration: underline;
+}
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.45rem;
+  padding-block: 0.35rem;
+  font: 0.85rem/1.4 var(--catalog-font);
+  color: var(--catalog-text-soft);
+  overflow-wrap: anywhere;
+}
+.breadcrumb a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 650;
+}
+#app > main.catalog-page {
+  width: min(var(--catalog-width), calc(100% - 2 * var(--catalog-space)));
+  max-width: none;
+  margin-inline: auto;
+  padding: clamp(1rem, 2vw, 1.5rem) 0 clamp(2.5rem, 6vw, 5rem);
+  font: 1rem/1.55 var(--catalog-font);
+  --primary-button: var(--brand);
+  --primary-button-hover: var(--brand-hover);
+}
+.catalog-page :is(h1, h2, h3) {
+  font-family: var(--catalog-font);
+  font-weight: 740;
+  line-height: 1.13;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.catalog-page h2 {
+  font-size: clamp(1.55rem, 2.6vw, 2rem);
+}
+.catalog-label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.intro-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: 18rem;
+  border-radius: 1.05rem;
+  color: var(--on-brand);
+  background: #043d4a;
+  --focus: var(--accent);
+}
+.intro-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 42%;
+}
+.intro-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 64% 49%;
+}
+.intro-banner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #043d4a 37%, rgb(4 61 74 / 94%) 44%, transparent 67%);
+}
+.intro-copy {
+  max-width: 37rem;
+  padding: clamp(1.2rem, 1.7vw, 1.5rem) clamp(1.25rem, 4vw, 3.25rem);
+}
+.intro-copy .catalog-label {
+  color: var(--ucn-turquoise-light);
+}
+.intro-copy h1 {
+  margin: 0.45rem 0 0.65rem;
+  font-size: clamp(2.1rem, 4.55vw, 3.8rem);
+  line-height: 0.99;
+  letter-spacing: -0.052em;
+}
+.intro-copy p:not(.catalog-label) {
+  margin: 0 0 1rem;
+  max-width: 38ch;
+  color: #e2f0f3;
+}
+.catalog-page .activity-action,
+.catalog-page .intro-action {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  gap: 0.75rem;
+  font-size: 0.925rem;
+  font-weight: 700;
+  justify-content: space-between;
+  border-radius: 0.5rem;
+  transition:
+    background-color var(--catalog-transition),
+    color var(--catalog-transition);
+}
+.catalog-page .intro-action {
+  background: var(--accent);
+  color: var(--ink);
+}
+.catalog-page .intro-action:hover {
+  background: #fff1a3;
+}
+.action-arrow {
+  flex: none;
+  font-size: 1.15em;
+  line-height: 1;
+}
+.catalog {
+  padding-top: clamp(1.4rem, 3vw, 2.35rem);
+}
+.catalog > h2,
+.catalog > h1 {
+  margin: 0 0 0.75rem;
+}
+.catalog > h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+}
+.catalog-page > .catalog:first-child {
+  padding-top: 0;
+}
+.catalog > .catalog-label {
+  color: var(--catalog-text-soft);
+  margin-bottom: 0.45rem;
+}
+.catalog :is(h1, h2):focus,
+.my-learning h1:focus,
+.intro-copy h1:focus {
+  outline: none;
+}
+.semesters {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.semester-choice {
+  display: grid;
+  align-content: center;
+  gap: 0.12rem;
+  min-height: 3.5rem;
+  min-width: 0;
+  padding: 0.38rem 0.55rem;
+  border: 1px solid var(--catalog-line);
+  border-radius: 0.55rem;
+  text-align: left;
+  background: transparent;
+  color: var(--catalog-text-soft);
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--catalog-transition),
+    border-color var(--catalog-transition);
+}
+.semester-choice strong {
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.semester-choice small {
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+.semester-count-compact {
+  display: none;
+}
+.semester-choice.has-content {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border);
+}
+.semester-choice:hover,
+.filter-chip:hover {
+  border-color: var(--brand);
+}
+.semester-choice[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.catalog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-block: 0.65rem 0.85rem;
+}
+.catalog-bar .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem 0.45rem;
+  margin: 0;
+}
+.filter-chip {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  background: var(--surface);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  transition:
+    background-color var(--catalog-transition),
+    border-color var(--catalog-transition);
+}
+.filter-chip[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: #dcefe9;
+  color: var(--ink);
+  font-weight: 720;
+}
+.catalog-count {
+  margin: 0 0 0 auto;
+  color: var(--catalog-text-soft);
+  font-size: 0.85rem;
+}
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.85rem, 2vw, 1.35rem);
+}
+.catalog-page .path-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--catalog-line);
+  border-radius: var(--catalog-radius);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgb(0 66 80 / 4%);
+  transition: box-shadow var(--catalog-transition);
+}
+.path-card:focus-within {
+  border-color: var(--brand);
+}
+.activity-art {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--brand-soft);
+}
+.activity-cover {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.activity-art img {
+  transition: transform var(--catalog-transition);
+}
+.activity-type {
+  position: absolute;
+  inset: 0.72rem auto auto 0.72rem;
+  max-width: calc(100% - 1.44rem);
+  padding: 0.27rem 0.54rem;
+  border-radius: 0.27rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 720;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.activity-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.5rem;
+  padding: clamp(0.9rem, 2vw, 1.25rem);
+}
+.activity-body h3 {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.55vw, 1.38rem);
+}
+.activity-hook,
+.activity-meta {
+  color: var(--catalog-text-soft);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.activity-hook {
+  font-size: 0.94rem;
+}
+.activity-meta {
+  font-size: 0.84rem;
+  font-weight: 680;
+  padding-bottom: 0.25rem;
+}
+.activity-body .activity-action {
+  margin-top: auto;
+  width: 100%;
+}
+.activity-progress {
+  display: grid;
+  gap: 0.3rem;
+  width: 100%;
+  color: var(--brand-hover);
+  font-size: 0.82rem;
+  font-weight: 690;
+}
+.activity-progress progress {
+  display: block;
+  width: 100%;
+  height: 0.45rem;
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  background: #dbe9ed;
+  color: var(--brand);
+  accent-color: var(--brand);
+}
+.activity-progress progress::-webkit-progress-bar {
+  background: #dbe9ed;
+  border-radius: 1rem;
+}
+.activity-progress progress::-webkit-progress-value {
+  background: var(--brand);
+  border-radius: 1rem;
+}
+.activity-progress progress::-moz-progress-bar {
+  background: var(--brand);
+  border-radius: 1rem;
+}
+.activity-progress.is-complete span:first-child {
+  color: var(--ink);
+}
+.activity-progress.is-complete {
+  padding: 0.28rem 0.5rem;
+  border-radius: 0.35rem;
+  background: #dcefe9;
+}
+.catalog-empty {
+  grid-column: 1 / -1;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--catalog-line);
+  border-radius: var(--catalog-radius);
+}
+.catalog-empty h3,
+.catalog-empty p {
+  margin: 0 0 0.65rem;
+}
+.catalog-empty .available-semesters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-start;
+}
+.catalog-empty .secondary {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.7rem;
+}
+.catalog-page .continue-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--catalog-radius);
+  background: var(--surface);
+}
+.continue-card img {
+  width: clamp(4.5rem, 12vw, 8rem);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.45rem;
+}
+.resume-copy .catalog-label {
+  color: var(--brand);
+}
+.resume-copy h2 {
+  font-size: clamp(1.02rem, 2vw, 1.24rem);
+  margin: 0.2rem 0;
+}
+.resume-status,
+.resume-context {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--catalog-text-soft);
+  overflow-wrap: anywhere;
+}
+.my-learning {
+  max-width: 61rem;
+}
+.my-learning h1 {
+  margin: 0.2rem 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+}
+.my-learning > p {
+  color: var(--catalog-text-soft);
+}
+.my-learning section {
+  margin-top: 1.5rem;
+}
+.my-learning h2 {
+  margin: 0 0 0.65rem;
+}
+.learning-empty {
+  margin: 0 0 0.6rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  color: var(--catalog-text-soft);
+  border-left: 3px solid var(--border);
+  border-radius: 0.25rem;
+}
+.learning-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learning-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  min-width: 0;
+  padding: 0.7rem;
+  background: var(--surface);
+  border: 1px solid var(--catalog-line);
+  border-radius: 0.65rem;
+}
+.learning-list li > div {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.learning-list h3 {
+  font-size: 1rem;
+  margin: 0 0 0.22rem;
+}
+.learning-list p {
+  font-size: 0.865rem;
+  color: var(--catalog-text-soft);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.learning-list img {
+  width: 6rem;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.35rem;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .path-card:hover {
+    box-shadow: 0 4px 14px rgb(0 66 80 / 11%);
+  }
+  .path-card:hover .activity-art img {
+    transform: scale(1.025);
+  }
+}
+@media (max-width: 999px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .intro-copy {
+    max-width: 29rem;
+  }
+}
+@media (min-width: 600px) and (max-width: 750px) {
+  .semesters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599px) {
+  .site-header-inner {
+    gap: 0;
+    padding-top: 0.15rem;
+  }
+  .site-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .site-nav a {
+    padding-inline: 0.3rem;
+  }
+  .site-nav a[aria-current]::after {
+    left: 0.3rem;
+    right: 0.3rem;
+  }
+  .catalog-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro-banner {
+    min-height: 0;
+  }
+  .intro-copy {
+    padding: 1rem;
+  }
+  .intro-copy h1 {
+    font-size: clamp(2rem, 9.5vw, 3.1rem);
+  }
+  .intro-copy p:not(.catalog-label) {
+    font-size: 0.93rem;
+    max-width: 27ch;
+    margin-bottom: 0.8rem;
+  }
+  .intro-art {
+    left: 37%;
+  }
+  .intro-art img {
+    object-position: 61% 50%;
+  }
+  .intro-banner::after {
+    background: linear-gradient(
+      90deg,
+      #043d4a 30%,
+      rgb(4 61 74 / 92%) 49%,
+      rgb(4 61 74 / 24%) 100%
+    );
+  }
+  .semester-choice {
+    min-height: 3rem;
+    padding: 0.3rem 0;
+    text-align: center;
+  }
+  .semester-choice strong {
+    font-size: 0.95rem;
+  }
+  .semester-choice strong span,
+  .semester-count-full {
+    display: none;
+  }
+  .semester-count-compact {
+    display: block;
+  }
+  .semesters {
+    gap: 0.25rem;
+  }
+  .catalog-count {
+    margin-left: 0;
+    width: 100%;
+  }
+  .catalog-page .continue-card > .activity-action {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .catalog-page .continue-card {
+    grid-template-columns: minmax(0, 24%) minmax(0, 1fr);
+  }
+  .continue-card img {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog-page *,
+  .catalog-page *::before,
+  .catalog-page *::after {
+    transition-duration: 0s;
+  }
+}

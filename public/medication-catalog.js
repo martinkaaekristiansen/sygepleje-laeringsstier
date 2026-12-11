@@ -1,5 +1,7 @@
 // Keep the bank, grading and interface lazy: the home page only needs this entry.
 export const MEDICATION_ID = 'medicinregning';
+export const MEDICATION_KEY = 'medicinregning:v1';
+export const MEDICATION_QUESTION_COUNT = 49;
 export const medicationPath = {
   id: MEDICATION_ID,
   title: 'Medicinregning',

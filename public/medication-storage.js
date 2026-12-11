@@ -1,5 +1,6 @@
 import { freshMedication, restoreMedication } from './medication-engine.js';
-export const MEDICATION_KEY = 'medicinregning:v1';
+import { MEDICATION_KEY } from './medication-catalog.js';
+export { MEDICATION_KEY };
 export function openMedicationStore(bank, storage) {
   let state,
     original = null,

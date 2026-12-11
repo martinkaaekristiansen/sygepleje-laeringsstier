@@ -15,7 +15,7 @@ export const GROUPS = {
     domains: ['platform'],
     tags: ['smoke'],
     core: true,
-    files: ['acceptance', 'quality-fixes', 'oxygen-build', 'smoke-games'],
+    files: ['acceptance', 'quality-fixes', 'oxygen-build', 'smoke-games', 'catalog-redesign'],
   },
   'blood-controls': {
     domains: ['blood', 'platform'],

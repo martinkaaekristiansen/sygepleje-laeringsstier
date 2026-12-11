@@ -257,7 +257,7 @@ async function complete(page, data) {
       page.on('dialog', (d) => d.accept());
       const started = Date.now();
       await page.goto(base);
-      await page.locator('.continue-section').waitFor();
+      await page.locator('#catalog-title').waitFor();
       assert.equal(await page.locator('img[src*="dose-"]').count(), 0);
       assert.equal(await page.locator('link[href*="dose.css"]').count(), 0);
       await page.locator('[data-semester="3"]').click();

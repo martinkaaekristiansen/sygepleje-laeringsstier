@@ -23,7 +23,7 @@ import { shuffled } from './digestion-engine.js';
 import { esc } from './ui.js';
 export function mountOxygen(
   root,
-  { record, initialLevel = 'easy', save = async () => true, onLevel = () => {} },
+  { record, initialLevel = 'easy', resumeSaved = false, save = async () => true, onLevel = () => {} },
 ) {
   const data = (record.oxygenJourney ??= newOxygenProgress());
   let run = data.active,
@@ -31,6 +31,7 @@ export function mountOxygen(
     world = null,
     disposed = false,
     playing = false,
+    resumeAudioPending = resumeSaved,
     userPaused = false,
     drawer = false,
     loading = false,
@@ -374,7 +375,7 @@ export function mountOxygen(
     sync();
     measure();
   }
-  async function start(resume = false) {
+  async function start(resume = false, unlockSound = true) {
     if (!world || loading) return;
     if (!resume && data.active && data.active.phase !== 'won') {
       panel.innerHTML =
@@ -397,12 +398,16 @@ export function mountOxygen(
     feedback = '';
     onLevel(run.level);
     world.setRun(run);
-    if (data.settings.sound) void audio.unlock();
+    if (unlockSound && data.settings.sound) void audio.unlock();
     await changePhase();
   }
   const click = async (e) => {
     const b = e.target.closest('button');
     if (!b || disposed) return;
+    if (resumeAudioPending && playing && data.settings.sound) {
+      resumeAudioPending = false;
+      void audio.unlock();
+    }
     if (b.dataset.oxygenLevel) {
       selected = b.dataset.oxygenLevel;
       onLevel(selected);
@@ -596,7 +601,8 @@ export function mountOxygen(
       loading = false;
       $('.oxygen-loading').hidden = true;
       settingsUI();
-      menu();
+      if (resumeSaved && data.active && data.active.phase !== 'won') await start(true, false);
+      else menu();
     })
     .catch(showError);
   return () => {

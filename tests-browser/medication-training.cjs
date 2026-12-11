@@ -79,7 +79,7 @@ async function shot(p, name) {
       });
       p.on('dialog', (d) => d.accept());
       await p.goto(base);
-      await p.locator('.continue-section').waitFor();
+      await p.locator('#catalog-title').waitFor();
       assert(
         !requested.some((url) => /medication-bank\.js/.test(url)),
         'bank remains lazy on home',

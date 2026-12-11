@@ -90,7 +90,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
     );
     await seed(p, { stage: 'la' });
     await p.locator('a.back').click();
-    await p.locator('.continue-section').waitFor();
+    await p.locator('#catalog-title').waitFor();
     assert.equal(
       await p.getByText('Dine lokale data kræver opmærksomhed', { exact: true }).count(),
       0,

@@ -27,7 +27,7 @@ import { createDigestionWorld } from './digestion-world.js';
 import { lockGameViewport } from './blood-viewport.js';
 import { esc } from './ui.js';
 import { BASIC_TEXT, UPTAKE_SECONDS } from './digestion-uptake.js';
-export function mountDigestion(root, { record, initialCharacter = 'stanley', save, onCharacter }) {
+export function mountDigestion(root, { record, initialCharacter = 'stanley', resumeSaved = false, save, onCharacter }) {
   const data = migrateDigestion((record.digestion ??= { results: {} }));
   let run = data.active,
     world,
@@ -421,6 +421,99 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', sav
       .join(
         '',
       )}<p>Find den anatomiske vej og oplev nedbrydning og absorption. To liv – aktuelle udfordringer kan altid genstartes.</p><button data-digest="start">Start rejsen →</button>${data.active && data.active.phase !== 'won' ? '<button data-digest="resume">Fortsæt gemt rejse</button>' : ''}${Object.keys(CHARACTERS).length === 3 && Object.keys(data.results).length === 3 ? '<p>🏆 FORDØJELSESMESTER – Du har overlevet både syre, enzymer og tyktarmens bakterier.</p>' : ''}`;
+  }
+  function resume() {
+    run = data.active;
+    clock = activeClock(run);
+    clock.resume();
+    playing = true;
+    soundscape.pause(false);
+    $('.blood3d-bottom').hidden = false;
+    panel.classList.remove('digest-menu');
+    selected = run.character;
+    restoringAnimation = true;
+    if (
+      !data.learningCurrent ||
+      data.learningCurrent.character !== run.character ||
+      data.learningCurrent.stage !== ROUTE[run.index].id ||
+      data.learningCurrent.key.includes(':exam:')
+    )
+      learn(
+        run.absorbed && ROUTE[run.index].id === 'jejunum'
+          ? residuePoint()
+          : learningPoint(run.character, ROUTE[run.index].id),
+      );
+    onCharacter(selected);
+    if (run.phase === 'entry' && run.animation?.mode === 'face-intro') {
+      sequence(
+        'Maden er på vej',
+        'Vælg den rigtige indgang til fordøjelsen.',
+        'face-intro',
+        3,
+        entryChoice,
+      );
+      return;
+    }
+    if (run.phase === 'entry') {
+      entryChoice();
+      return;
+    }
+    if (run.phase === 'won') finish();
+    else if (run.phase === 'intro')
+      sequence(
+        'Den første bid',
+        'Tænderne findeler. Spyttet blander. Tungen fører bolus bagud.',
+        'intro',
+        10,
+        () => {
+          run.phase = 'arrival';
+          arrival();
+        },
+      );
+    else if (run.phase === 'finale') arrival();
+    else if (run.phase === 'swallow')
+      sequence('Synkning – beskyt luftvejen', ROUTE[2].text, 'swallow', 3, () => {
+        run.phase = 'route';
+        chooseDigestion(run, true);
+        arrival();
+      });
+    else if (run.phase === 'micelle') micelleFormation();
+    else if (run.phase === 'arrival' && run.animation?.mode === 'journey')
+      sequence(
+        'Videre gennem fordøjelseskanalen',
+        'Du følger den sammenhængende fødevej.',
+        'journey',
+        run.animation.travelDuration || 3,
+        () => arrival(true),
+      );
+    else if (run.phase === 'reaction')
+      sequence(
+        'Enzymreaktion',
+        BOSSES[run.character][ROUTE[run.index].id].at(-1).why,
+        'reaction',
+        7,
+        continueAfterReaction,
+      );
+    else if (run.phase === 'route' || run.phase === 'boss') {
+      showScene(run.phase === 'boss' ? 'boss' : 'travel');
+      drawChoices();
+    } else if (run.phase === 'retry') {
+      retryDigestion(run);
+      if (run.phase === 'absorb-choice') {
+        absorption();
+        return;
+      }
+      showScene(run.phase === 'boss' ? 'boss' : 'travel');
+      drawChoices();
+    } else if (run.phase === 'absorb-choice') {
+      absorption();
+    } else if (run.phase === 'absorption') {
+      absorption();
+    } else if (run.phase === 'secretion') {
+      const kind = run.secretionKind || 'secretion';
+      const task = BOSSES[run.character][ROUTE[run.index].id][Math.max(0, run.task - 1)];
+      secretionSequence(task, kind);
+    } else arrival();
   }
   function start() {
     panel.classList.remove('digest-menu');
@@ -881,99 +974,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', sav
       if (run) await store();
       menu();
     }
-    if (a === 'resume') {
-      run = data.active;
-      clock = activeClock(run);
-      clock.resume();
-      playing = true;
-      soundscape.pause(false);
-      $('.blood3d-bottom').hidden = false;
-      panel.classList.remove('digest-menu');
-      selected = run.character;
-      restoringAnimation = true;
-      if (
-        !data.learningCurrent ||
-        data.learningCurrent.character !== run.character ||
-        data.learningCurrent.stage !== ROUTE[run.index].id ||
-        data.learningCurrent.key.includes(':exam:')
-      )
-        learn(
-          run.absorbed && ROUTE[run.index].id === 'jejunum'
-            ? residuePoint()
-            : learningPoint(run.character, ROUTE[run.index].id),
-        );
-      onCharacter(selected);
-      if (run.phase === 'entry' && run.animation?.mode === 'face-intro') {
-        sequence(
-          'Maden er på vej',
-          'Vælg den rigtige indgang til fordøjelsen.',
-          'face-intro',
-          3,
-          entryChoice,
-        );
-        return;
-      }
-      if (run.phase === 'entry') {
-        entryChoice();
-        return;
-      }
-      if (run.phase === 'won') finish();
-      else if (run.phase === 'intro')
-        sequence(
-          'Den første bid',
-          'Tænderne findeler. Spyttet blander. Tungen fører bolus bagud.',
-          'intro',
-          10,
-          () => {
-            run.phase = 'arrival';
-            arrival();
-          },
-        );
-      else if (run.phase === 'finale') arrival();
-      else if (run.phase === 'swallow')
-        sequence('Synkning – beskyt luftvejen', ROUTE[2].text, 'swallow', 3, () => {
-          run.phase = 'route';
-          chooseDigestion(run, true);
-          arrival();
-        });
-      else if (run.phase === 'micelle') micelleFormation();
-      else if (run.phase === 'arrival' && run.animation?.mode === 'journey')
-        sequence(
-          'Videre gennem fordøjelseskanalen',
-          'Du følger den sammenhængende fødevej.',
-          'journey',
-          run.animation.travelDuration || 3,
-          () => arrival(true),
-        );
-      else if (run.phase === 'reaction')
-        sequence(
-          'Enzymreaktion',
-          BOSSES[run.character][ROUTE[run.index].id].at(-1).why,
-          'reaction',
-          7,
-          continueAfterReaction,
-        );
-      else if (run.phase === 'route' || run.phase === 'boss') {
-        showScene(run.phase === 'boss' ? 'boss' : 'travel');
-        drawChoices();
-      } else if (run.phase === 'retry') {
-        retryDigestion(run);
-        if (run.phase === 'absorb-choice') {
-          absorption();
-          return;
-        }
-        showScene(run.phase === 'boss' ? 'boss' : 'travel');
-        drawChoices();
-      } else if (run.phase === 'absorb-choice') {
-        absorption();
-      } else if (run.phase === 'absorption') {
-        absorption();
-      } else if (run.phase === 'secretion') {
-        const kind = run.secretionKind || 'secretion';
-        const task = BOSSES[run.character][ROUTE[run.index].id][Math.max(0, run.task - 1)];
-        secretionSequence(task, kind);
-      } else arrival();
-    }
+    if (a === 'resume') resume();
     if (a === 'retry') {
       retryDigestion(run);
       if (run.phase === 'absorb-choice') {
@@ -1059,7 +1060,8 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', sav
   try {
     world = createDigestionWorld($('canvas'), (event) => soundscape.effect(event));
     world.settings({ motion });
-    menu();
+    if (resumeSaved && data.active && data.active.phase !== 'won') resume();
+    else menu();
   } catch {
     root.querySelectorAll('.blood-game-bar button').forEach((b) => (b.disabled = true));
     panel.innerHTML =

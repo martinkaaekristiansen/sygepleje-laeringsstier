@@ -1,5 +1,6 @@
 import { freshState, restoreState } from './dose-engine.js';
-export const saveKey = (id) => 'doedelig-dosis:v1:' + id;
+import { doseSaveKey as saveKey } from './dose-catalog.js';
+export { saveKey };
 export function openCaseStore(data, storage) {
   const key = saveKey(data.id);
   let blocked = false,
