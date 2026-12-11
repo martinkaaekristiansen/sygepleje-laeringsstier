@@ -1,0 +1,773 @@
+.kin-game {
+  --kin-deep: #12363f;
+  --kin-line: #b7cfd0;
+  --kin-pale: #e7f2f1;
+  --kin-hint: #fff3bd;
+  --kin-muted: #385b62;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.kin-game h1,
+.kin-game h2,
+.kin-game h3 {
+  line-height: 1.12;
+  color: inherit;
+}
+.kin-game h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  margin: 0.15em 0;
+  letter-spacing: -0.042em;
+}
+.kin-game h2 {
+  font-size: clamp(1.35rem, 3vw, 2.2rem);
+  margin: 0.25em 0 0.45em;
+}
+.kin-game h3 {
+  font-size: 1.15rem;
+  margin: 0.25em 0 0.6em;
+}
+.kin-game p {
+  margin: 0.55em 0;
+  line-height: 1.55;
+}
+.kin-game .kin-kicker {
+  font-size: 0.79rem;
+  font-weight: 750;
+  color: var(--kin-muted);
+}
+.kin-game .kin-kicker,
+.kin-game .kin-subtitle {
+  margin: 0;
+}
+.kin-game .kin-subtitle {
+  font-size: 1.18rem;
+  font-weight: 650;
+}
+.kin-game :is(button, a, summary, input, select, textarea):focus-visible {
+  outline: 3px solid #00646e;
+  outline-offset: 3px;
+}
+.kin-game [tabindex='-1']:focus-visible {
+  outline-offset: 4px;
+}
+.kin-game [hidden] {
+  display: none;
+}
+.kin-control,
+.kin-nav-link,
+.kin-phase,
+.kin-game .primary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  line-height: 1.25;
+  font-size: 0.91rem;
+  font-weight: 660;
+  border-radius: 9px;
+  padding: 8px 13px;
+  white-space: normal;
+  text-align: center;
+}
+.kin-control {
+  border: 1px solid #65969a;
+  color: var(--ink);
+  background: #fff;
+  cursor: pointer;
+}
+.kin-control:hover,
+.kin-phase:hover,
+.kin-nav-link:hover {
+  background: var(--kin-pale);
+}
+.kin-control[aria-pressed='true'],
+.kin-phase[aria-current='step'] {
+  color: #fff;
+  background: var(--kin-deep);
+  border-color: var(--kin-deep);
+}
+.kin-control:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.kin-game .primary {
+  border: 1px solid transparent;
+}
+.kin-nav,
+.kin-tools,
+.kin-bottom,
+.kin-lab-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.kin-nav {
+  margin-bottom: 18px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--kin-line);
+  border-radius: 12px;
+}
+.kin-nav-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+.kin-nav a[aria-current='page'] {
+  color: #fff;
+  background: var(--kin-deep);
+}
+.kin-nav button {
+  border-color: transparent;
+  background: transparent;
+}
+.kin-nav button:hover {
+  background: var(--kin-pale);
+}
+.kin-hero {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 5vw, 54px);
+  padding: clamp(20px, 4vw, 48px);
+  margin-bottom: 31px;
+  border-radius: 20px;
+  background: #153944;
+  color: #effafa;
+}
+.kin-hero .kin-kicker,
+.kin-hero .kin-subtitle {
+  color: #c8e9e4;
+}
+.kin-hero :is(a, button):focus-visible {
+  outline-color: #ffe673;
+}
+.kin-hero .primary {
+  margin-top: 10px;
+  background: #e1f4ef;
+  color: #12363f;
+}
+.kin-home-illustration {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 13px;
+}
+.kin-home-illustration svg {
+  display: block;
+  width: 100%;
+}
+.kin-cardgrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+.kin-card,
+.kin-panel,
+.kin-workspace {
+  border: 1px solid var(--kin-line);
+  border-radius: 14px;
+  background: #fff;
+  min-width: 0;
+}
+.kin-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.kin-card-art {
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: var(--kin-deep);
+  display: grid;
+  place-items: center;
+}
+.kin-card-art > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: -5%;
+}
+.kin-card-body {
+  padding: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.kin-card-body h3 {
+  margin: 0.4em 0 0;
+  font-size: 1.27rem;
+}
+.kin-card-body a {
+  margin-top: auto;
+}
+.kin-card-body p:last-of-type {
+  margin-bottom: 0.85em;
+}
+.kin-module-progress {
+  color: #315a5a;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.kin-challenge {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: stretch;
+}
+.kin-challenge .kin-card-art {
+  aspect-ratio: auto;
+  min-height: 168px;
+}
+.kin-challenge .kin-home-illustration {
+  width: 100%;
+  max-height: 205px;
+  align-content: center;
+  gap: 0;
+}
+.kin-simulation {
+  color: var(--kin-muted);
+  font-size: 0.84rem;
+  padding-top: 12px;
+}
+.kin-activity-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.kin-activity-header h1 {
+  font-size: clamp(1.85rem, 3.8vw, 3rem);
+}
+.kin-meter {
+  flex: 0 1 270px;
+  padding-bottom: 5px;
+}
+.kin-meter p {
+  margin: 0;
+  font-size: 0.84rem;
+}
+.kin-meter progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #00646e;
+}
+.kin-phases {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.kin-phase {
+  text-align: left;
+  justify-content: flex-start;
+  border: 1px solid var(--kin-line);
+  background: #fff;
+  color: var(--ink);
+}
+.kin-workspace {
+  margin-top: 12px;
+  padding: clamp(12px, 3vw, 30px);
+  border-radius: 16px;
+}
+.kin-task-header p {
+  max-width: 68ch;
+}
+.kin-task-header h2 {
+  font-size: clamp(1.35rem, 2.7vw, 2.08rem);
+}
+.kin-task-body > [data-kin='submit'],
+.kin-lab-grid [data-kin='submit'] {
+  margin-top: 12px;
+  background: var(--kin-deep);
+  color: #fff;
+  border-color: var(--kin-deep);
+}
+.kin-panel {
+  padding: clamp(10px, 2.3vw, 20px);
+}
+.kin-anatomy {
+  margin: 12px 0;
+  background: #f7fbfb;
+}
+.kin-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.kin-section-head p {
+  font-size: 0.84rem;
+  margin: 0 0 0.8em;
+}
+.kin-annotation {
+  padding: 8px 12px;
+  background: var(--kin-pale);
+  border-left: 3px solid #217d7d;
+  border-radius: 0 9px 9px 0;
+}
+.kin-annotation strong {
+  display: block;
+}
+.kin-timeline {
+  margin-block: 8px;
+}
+.kin-plates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 10px 0;
+  gap: 10px;
+  max-width: 540px;
+}
+.kin-plates.compared {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 840px;
+}
+.kin-figure {
+  margin: 0;
+  min-width: 0;
+}
+.kin-figure svg {
+  width: 100%;
+  display: block;
+}
+.kin-figure figcaption {
+  font-size: 0.85rem;
+  margin-top: 4px;
+  color: var(--kin-muted);
+}
+.kin-plate {
+  position: relative;
+}
+.kin-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  top: var(--y);
+  left: var(--x);
+  inline-size: 40px;
+  block-size: 40px;
+  border: 0;
+  border-radius: 50%;
+  opacity: 0;
+}
+.kin-pin:hover {
+  background: #ffe673;
+  color: #12363f;
+  opacity: 1;
+}
+.kin-svg-marker circle {
+  fill: #fcf4db;
+  stroke: #284049;
+  stroke-width: 1.4;
+}
+.kin-svg-marker.active circle {
+  fill: #ffe673;
+  stroke: #142b30;
+  stroke-width: 2;
+}
+.kin-svg-marker text {
+  font: 700 11px system-ui;
+  fill: #153944;
+  pointer-events: none;
+}
+.kin-svg-label {
+  font: 700 11px system-ui;
+  fill: #f9fcff;
+  stroke: #12363f;
+  stroke-width: 3;
+  paint-order: stroke;
+}
+.kin-legend {
+  align-items: stretch;
+}
+.kin-lab-grid,
+.kin-chain,
+.kin-report,
+.kin-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.kin-lab-grid {
+  margin-top: 12px;
+}
+.kin-lab-inputs {
+  align-items: stretch;
+}
+.kin-lab-inputs > label {
+  flex: 1 1 135px;
+}
+.kin-game .kin-field {
+  display: grid;
+  gap: 5px;
+  font-size: 0.95rem;
+  font-weight: 660;
+  margin: 0.45em 0;
+}
+.kin-game :is(select, textarea) {
+  display: block;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 480;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #65969a;
+  padding: 9px;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 8px;
+}
+.kin-game textarea {
+  resize: vertical;
+}
+.kin-choices {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 0;
+}
+.kin-choices legend {
+  padding: 0 0 4px;
+  font-weight: 750;
+}
+.kin-choices button,
+.kin-stack button {
+  justify-content: flex-start;
+  text-align: left;
+}
+.kin-chain {
+  margin-top: 12px;
+}
+.kin-chain > section {
+  background: #f5fafa;
+  border: 1px solid var(--kin-line);
+  border-radius: 10px;
+  padding: 10px;
+}
+.kin-chain-order {
+  padding-left: 1.38em;
+  margin: 0;
+}
+.kin-chain-order li {
+  background: #fff;
+  border-radius: 7px;
+  border: 1px solid var(--kin-line);
+  padding: 8px;
+  margin-top: 8px;
+}
+.kin-chain-order .kin-tools {
+  margin-top: 5px;
+  gap: 5px;
+}
+.kin-stack {
+  display: grid;
+  gap: 7px;
+}
+.kin-stack button span {
+  margin-left: auto;
+}
+.kin-empty-slot {
+  padding: 10px;
+  border: 1px dashed #65969a;
+  border-radius: 8px;
+}
+.kin-matches {
+  display: grid;
+  gap: 8px;
+}
+.kin-matches label {
+  background: #f5fafa;
+  border: 1px solid var(--kin-line);
+  border-radius: 8px;
+  padding: 8px;
+}
+.kin-journal {
+  display: grid;
+  gap: 7px;
+}
+.kin-journal details {
+  border: 1px solid var(--kin-line);
+  border-radius: 8px;
+  background: #f5fafa;
+}
+.kin-journal summary,
+.kin-reference summary {
+  padding: 10px;
+  min-height: 44px;
+  font-weight: 670;
+  cursor: pointer;
+}
+.kin-journal p {
+  padding: 0 10px 9px;
+  max-width: 70ch;
+}
+.kin-signal svg {
+  display: block;
+  width: 100%;
+  max-height: 110px;
+  background: var(--kin-deep);
+  border-radius: 9px;
+}
+.kin-signal circle {
+  fill: #386366;
+  stroke: #a9d8d1;
+  stroke-width: 1.6;
+}
+.kin-signal text {
+  fill: #fff;
+  font: 700 15px system-ui;
+}
+.kin-signal .selected circle {
+  fill: #ffe673;
+}
+.kin-signal .selected text {
+  fill: #12363f;
+}
+.kin-signal .kin-tools {
+  margin-top: 8px;
+}
+.kin-feedback,
+.kin-hint,
+.kin-alert {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #61898e;
+}
+.kin-feedback.passed {
+  background: #e2f5ee;
+  border-left: 4px solid #236f62;
+}
+.kin-feedback.try-again,
+.kin-hint {
+  background: var(--kin-hint);
+}
+.kin-feedback.urgent,
+.kin-alert {
+  background: #fff0e8;
+  border-left: 4px solid #943e29;
+}
+.kin-feedback ul {
+  margin: 0.6em 0;
+}
+.kin-task-tools {
+  margin-top: 12px;
+}
+.kin-small {
+  font-size: 0.85rem;
+  color: var(--kin-muted);
+}
+.kin-bottom {
+  justify-content: space-between;
+  margin-block: 13px 20px;
+}
+.kin-report .kin-panel,
+.kin-comparison .kin-panel {
+  margin-top: 7px;
+}
+.kin-comparison .kin-panel h2 {
+  font-size: 1.16rem;
+}
+.kin-comparison dl,
+.kin-glossary {
+  margin: 0;
+}
+.kin-comparison dt,
+.kin-glossary dt {
+  font-weight: 740;
+}
+.kin-comparison dd,
+.kin-glossary dd {
+  margin: 0 0 0.6em;
+}
+.kin-review-list {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.kin-review-list li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  border: 1px solid var(--kin-line);
+  border-radius: 8px;
+  background: #fff;
+}
+.kin-dialog {
+  width: min(94vw, 630px);
+  max-height: 85dvh;
+  border: 1px solid var(--kin-line);
+  border-radius: 14px;
+  padding: clamp(12px, 3vw, 24px);
+  color: var(--ink);
+}
+.kin-dialog::backdrop {
+  background: rgb(13 37 44 / 64%);
+}
+.kin-dialog .kin-tools {
+  margin-top: 12px;
+}
+.kin-glossary > div {
+  border-bottom: 1px solid var(--kin-line);
+  padding: 7px 0;
+}
+.kin-source {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  color: #005b62;
+}
+@media (min-width: 860px) {
+  .kin-anatomy:not(:has(.compared)) .kin-plates {
+    max-width: 490px;
+  }
+}
+@media (max-width: 820px) {
+  .kin-cardgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kin-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  }
+}
+@media (max-width: 600px) {
+  .kin-hero,
+  .kin-challenge,
+  .kin-chain,
+  .kin-lab-grid,
+  .kin-report,
+  .kin-comparison {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kin-phases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kin-hero .kin-home-illustration {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: 105px;
+  }
+  .kin-challenge .kin-card-art {
+    min-height: 80px;
+  }
+  .kin-challenge .kin-home-illustration {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .kin-card-body {
+    padding: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .kin-cardgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kin-plates.compared {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kin-hero {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kin-signal .selected circle,
+  .kin-svg-marker.active circle {
+    animation: kin-emphasize 280ms ease-out;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes kin-emphasize {
+    from {
+      transform: scale(0.78);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
+.kin-patient-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 12px;
+  align-items: start;
+}
+.kin-patient-image {
+  display: block;
+  width: 100%;
+}
+.kin-pin {
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.kin-relations {
+  display: grid;
+  gap: 5px;
+  max-width: 70ch;
+}
+.kin-relations li::marker {
+  color: #236f62;
+}
+@media (max-width: 560px) {
+  .kin-patient-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kin-patient-image {
+    max-width: 132px;
+  }
+}
+
+.kin-game :is(.kin-task-header, .kin-activity-header) {
+  position: static;
+  inset: auto;
+  width: auto;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  z-index: auto;
+}
+.kin-game .kin-task-header {
+  display: block;
+  margin: 0 0 12px;
+}
+.kin-game .kin-mobile-phases {
+  display: none;
+}
+.kin-task-header > .kin-kicker {
+  max-width: none;
+}
+@media (max-width: 600px) {
+  .kin-game .kin-phases {
+    display: none;
+  }
+  .kin-game .kin-mobile-phases {
+    display: grid;
+    margin-bottom: 12px;
+  }
+  .kin-game .kin-activity-header {
+    margin-bottom: 10px;
+  }
+  .kin-nav {
+    gap: 3px;
+  }
+  .kin-nav :is(a, button) {
+    padding-inline: 8px;
+  }
+}

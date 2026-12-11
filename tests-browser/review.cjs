@@ -48,8 +48,11 @@ const base = process.env.APP_URL || 'http://127.0.0.1:3001/sygepleje-laeringssti
     await page.locator('.my-learning').waitFor();
     assert.equal(await page.locator('.review-list').count(), 0);
     await catalog.click();
-    await page.locator('.semesters [data-semester="2"]').click();
-    assert.equal(await page.locator('.available-semesters button').count(), 3);
+    await page.locator('.semesters [data-semester="4"]').click();
+    const available = await page.locator('.available-semesters button').evaluateAll(
+      (buttons) => buttons.map((button) => Number(button.dataset.semester)),
+    );
+    assert.deepEqual(available, [1, 2, 3, 5]);
     await page.locator('.available-semesters [data-semester="5"]').click();
     assert.equal(await page.locator('.path-card').count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

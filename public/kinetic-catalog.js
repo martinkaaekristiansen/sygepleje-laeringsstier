@@ -1,0 +1,105 @@
+export const KINETIC_ID = 'naar-kroppen-svigter';
+export const KINETIC_KEY = KINETIC_ID + ':v1';
+export const MODULES = [
+  {
+    id: 'osteoporose',
+    name: 'Osteoporose',
+    patient: 'Inger, 78 år',
+    tissue: 'Knogle',
+    image: 'knogle',
+    minutes: '20–30',
+    hook: 'Hvordan kan et mindre fald knække en af kroppens stærkeste knogler?',
+  },
+  {
+    id: 'slidgigt',
+    name: 'Slidgigt',
+    patient: 'Erik, 67 år',
+    tissue: 'Knæled',
+    image: 'knae',
+    minutes: '20–30',
+    hook: 'Hvordan kan et led gøre ondt, når ledbrusken ikke selv har smerteførende nerveender?',
+  },
+  {
+    id: 'leddegigt',
+    name: 'Leddegigt',
+    patient: 'Louise, 43 år',
+    tissue: 'Fingerled',
+    image: 'finger',
+    minutes: '12–20',
+    hook: 'Hvorfor angriber immunforsvaret kroppens egne led?',
+  },
+  {
+    id: 'diskusprolaps',
+    name: 'Diskusprolaps',
+    patient: 'Thomas, 38 år',
+    tissue: 'Lænderyg',
+    image: 'ryg',
+    minutes: '20–30',
+    hook: 'Hvordan kan en forandring i ryggen give smerter helt ned i foden?',
+  },
+  {
+    id: 'udfordring',
+    name: 'Kan du kende forskel?',
+    patient: '12 nye minicases',
+    tissue: 'Klinisk udfordring',
+    image: 'samlet',
+    minutes: '15–25',
+    hook: 'Fire sygdomme kan give smerter og nedsat funktion. Kan du gennemskue forskellene?',
+  },
+];
+export const kineticPath = {
+  id: KINETIC_ID,
+  title: 'Når kroppen svigter',
+  semester: 2,
+  subject: 'Sygdomslære',
+  subjects: ['Sygdomslære'],
+  contentVersion: 1,
+  durationMinutes: 105,
+  description: 'Fra mikroskopiske forandringer til kliniske beslutninger',
+  steps: [{ id: 'oversigt', name: 'Oversigt' }, ...MODULES].map(({ id, name }) => ({
+    id,
+    title: name,
+    type: 'text',
+    text: name,
+    questions: [],
+  })),
+};
+
+export function readKinetic(storage) {
+  try {
+    const raw = JSON.parse(storage?.getItem(KINETIC_KEY) ?? 'null');
+    if (
+      raw?.schema === 1 &&
+      raw.modules &&
+      typeof raw.modules === 'object' &&
+      !Array.isArray(raw.modules)
+    )
+      return raw;
+  } catch {}
+  return null;
+}
+
+export function kineticStatus(storage, path) {
+  const saved = readKinetic(storage);
+  const completed = MODULES.filter(({ id }) => saved?.modules[id]?.complete === true).length;
+  const last = MODULES.find(({ id }) => id === saved?.last);
+  const step = path.steps.find(({ id }) => id === last?.id) || path.steps[0];
+  const repetitions = MODULES.reduce(
+    (total, { id }) =>
+      total +
+      Object.values(saved?.modules[id]?.records || {}).filter(
+        (record) => record?.manual || record?.review,
+      ).length,
+    0,
+  );
+  return {
+    step,
+    started: Boolean(last || completed || repetitions),
+    detail: last ? saved.modules[last.id]?.position : undefined,
+    complete: completed === MODULES.length,
+    label: `${completed} af ${MODULES.length} forløb gennemført`,
+    context: last?.name,
+    repetitions,
+    updatedAt: Number(saved?.updatedAt) || 0,
+  };
+}

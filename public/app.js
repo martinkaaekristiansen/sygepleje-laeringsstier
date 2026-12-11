@@ -1,3 +1,4 @@
+import { KINETIC_ID } from './kinetic-catalog.js';
 import { MEDICATION_ID } from './medication-catalog.js';
 import { mountLazy } from './activity-loader.js';
 import { DIGESTION_ID } from './digestion-data.js';
@@ -122,6 +123,7 @@ function breadcrumb(path) {
   </nav>`;
 }
 function learningView(path, stepIndex) {
+  if (path.id === KINETIC_ID) return '<div id="kinetic-root"></div>';
   if (path.id === MEDICATION_ID) return '<div id="medication-root"></div>';
   if (path.id === DOSE_ID) return '<div id="dose-root"></div>';
   if (path.id === OXYGEN_ID) return '<div id="oxygen-root"></div>';
@@ -238,6 +240,13 @@ function render(focus) {
       if (root.isConnected) root.textContent = 'Spillet kunne ikke indlæses. Genindlæs siden. ' + error.message;
     });
   }
+  if (view === 'learn' && current === KINETIC_ID) {
+    disposeGame = mountLazy(
+      $('#kinetic-root'), () => import('./kinetic-game.js'), 'mountKinetic',
+      { initialModule: path.steps[index].id, detail: routeDetail },
+      [new URL('./kinetic.css', import.meta.url).href],
+    );
+  }
   if (view === 'learn' && current === MEDICATION_ID) {
     const path=state.paths.find(p=>p.id===MEDICATION_ID);
     disposeGame=mountLazy($('#medication-root'),()=>import('./medication-game.js'),'mountMedication',{
@@ -312,10 +321,13 @@ async function route({ initial = false } = {}) {
       record.circulation ??= { level: 'easy', drafts: {}, results: {}, errors: {} };
       record.circulation.level = parts[4];
     }
-    record.started = true;
-    record.last = path.steps[index].id;
-    record.updatedAt = Date.now();
-    persist();
+    if (path.id !== KINETIC_ID) {
+      record.started = true;
+      record.last = path.steps[index].id;
+      record.updatedAt = Date.now();
+      persist();
+    }
+
   } else if (parts[1] === 'sti') view = 'missing';
   else {
     view = parts[1] === 'laeringsstier' || location.hash === '#explore' ? 'catalog' :
@@ -356,7 +368,7 @@ async function click(event) {
     go(returnToCatalog(state.paths.find((p) => p.id === current)));
     return;
   }
-  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training')) return;
+  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training,.kin-game')) return;
   const button = event.target.closest('button,[data-action]');
   if (!button || button.disabled) return;
   const d = button.dataset,

@@ -1,3 +1,4 @@
+import { KINETIC_ID } from './kinetic-catalog.js';
 import { BLOOD_PATH_ID } from './blood-routes.js';
 import { CIRCULATION_ID } from './circulation-data.js';
 import { DIGESTION_ID } from './digestion-data.js';
@@ -10,6 +11,15 @@ const gameType = { type: '3D-læringsspil', action: 'Start spillet' };
 const quizType = { type: 'Quiz', action: 'Test din viden' };
 
 const cards = {
+  [KINETIC_ID]: {
+    type: 'Interaktivt læringsspil',
+    action: 'Start spillet',
+    cover: 'kinetic',
+    alt: 'Anatomiske udsnit af lårben, knæled, fingerled og lænderyg',
+    hook: 'Fire patienter. Fire sygdomme. Kan du forklare, hvad der sker inde i deres kroppe – og hvad du som sygeplejerske skal gøre?',
+    metric: 'Bevægeapparatets sygdomme · 5 forløb',
+  },
+
   [BLOOD_PATH_ID]: {
     ...gameType,
     cover: 'blood',
