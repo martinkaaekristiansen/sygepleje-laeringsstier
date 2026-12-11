@@ -9,6 +9,7 @@ import { BLOOD_PATH_ID, levelStepId } from './blood-routes.js';
 import { chooseAnswer, restartStep } from './quiz.js';
 import { ALL_SUBJECTS, semesterSubjects } from './subjects.js';
 import { subjects, safeURL, youtubeEmbed } from './data.js';
+import { visibleLearningPaths } from './catalog.js';
 import { getPathProgress } from './progress.js';
 import { renderHome, replaceMissingCover } from './home.js';
 import { pathRoute } from './learning-status.js';
@@ -22,6 +23,7 @@ const $ = (selector) => document.querySelector(selector);
 const clone = (value) => structuredClone(value);
 let store,
   state,
+  learningPaths,
   revision = 0,
   view = 'home',
   semester = 1,
@@ -155,13 +157,13 @@ function render(focus) {
   disposeGame?.();
   disposeGame = null;
   window.speechSynthesis?.cancel();
-  const path = view === 'learn' ? state.paths.find((p) => p.id === current) : null;
+  const path = view === 'learn' ? learningPaths.find((p) => p.id === current) : null;
   const isCatalog = ['home', 'catalog', 'my-learning'].includes(view);
   let storage;
   try { storage = localStorage; } catch {}
   const content =
     isCatalog
-      ? renderHome({ paths: state.paths, progress: state.progress, semester, subject, storage, view })
+      ? renderHome({ paths: learningPaths, progress: state.progress, semester, subject, storage, view })
       : path
         ? breadcrumb(path) + learningView(path, index)
         : '<h1 tabindex="-1">Læringsstien blev ikke fundet</h1><p>Linket peger på indhold, der ikke findes på denne enhed.</p><a class="primary" href="#/laeringsstier">Find en læringssti</a>';
@@ -265,7 +267,7 @@ function chooseFilters(number, filter, focus) {
   const old = { semester, subject };
   const wasHome = view === 'home';
   semester = number;
-  subject = semesterSubjects(state.paths, semester).includes(filter) ? filter : ALL_SUBJECTS;
+  subject = semesterSubjects(learningPaths, semester).includes(filter) ? filter : ALL_SUBJECTS;
   if (old.semester !== semester || old.subject !== subject) {
     history.replaceState({ ...history.state, filters: old }, '');
     history.pushState({ filters: { semester, subject } }, '', catalogRoute(semester, subject));
@@ -296,7 +298,7 @@ async function route({ initial = false } = {}) {
     history.replaceState(null, '', '#/sti/blodcellens-rejse/blood-easy');
     return route();
   }
-  const path = state.paths.find((p) => p.id === parts[2]);
+  const path = learningPaths.find((p) => p.id === parts[2]);
   if (parts[1] === 'sti' && path) {
     current = path.id;
     routeDetail = parts[4];
@@ -326,7 +328,7 @@ async function route({ initial = false } = {}) {
     } else if (Number.isInteger(stored?.semester) && stored.semester >= 1 && stored.semester <= 7) {
       ({ semester, subject } = stored);
     }
-    if (!semesterSubjects(state.paths, semester).includes(subject)) subject = ALL_SUBJECTS;
+    if (!semesterSubjects(learningPaths, semester).includes(subject)) subject = ALL_SUBJECTS;
     rememberFilters();
   }
   render(initial ? undefined : view === 'catalog' ? '#catalog-title' : view === 'learn' ? '#lesson-heading' : 'main h1');
@@ -561,6 +563,7 @@ async function recovery(error) {
 try {
   store = await openStorage();
   state = await store.load();
+  learningPaths = visibleLearningPaths(state.paths);
   revision = state.revision;
   try {
     const filters = JSON.parse(localStorage.getItem('learning-filters'));

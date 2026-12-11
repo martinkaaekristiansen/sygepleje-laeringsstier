@@ -68,7 +68,7 @@ test('published updates preserve historical completion and notes, archive respon
   assert.ok(validateState(next));
   assert.deepEqual(addNewBuiltins(next, [update]), next);
 });
-test('locally edited content remains playable with mapped progress after official update; removed content stays removed', () => {
+test('locally edited content is preserved with mapped progress after official update; removed content stays removed', () => {
   const state = emptyState(),
     old = state.paths[0],
     step = old.steps[0],

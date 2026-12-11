@@ -4,7 +4,7 @@ import { dosePath } from './dose-catalog.js';
 import { oxygenPath } from './oxygen-data.js';
 import { validOxygenProgress } from './oxygen-engine.js';
 import { validDigestion } from './digestion-engine.js';
-import { addBuiltinPaths } from './catalog.js';
+import { addBuiltinPaths, PREVIOUS_EDITION_SUFFIX } from './catalog.js';
 import { validJourney, validBloodProgress } from './journey-engine.js';
 import { contentFingerprint } from './content-version.js';
 import { BUILTIN_BASELINES } from './builtin-baselines.js';
@@ -412,9 +412,9 @@ export function addNewBuiltins(state, available = builtins) {
     const baseline =
       old.baselineFingerprint || BUILTIN_BASELINES[path.id]?.[old.builtinVersion || 1];
     if (!baseline || contentFingerprint(old) !== baseline) {
-      // Unknown/local edits remain available as a separate, playable edition.
+      // Preserve unknown/local edits as a separate edition in the backup.
       const copy = normalizePath(old, true);
-      copy.title += ' (min tidligere udgave)';
+      copy.title += PREVIOUS_EDITION_SUFFIX;
       const mapped = structuredClone(previousProgress),
         ids = new Map(old.steps.map((step, i) => [step.id, copy.steps[i].id]));
       mapped.done = mapped.done.map((id) => ids.get(id) || id);
@@ -473,7 +473,7 @@ export function acceptUpdate(state, update) {
   // Always keep the local edition and its progress, even if we cannot detect edits.
   const local = next.paths[i],
     copy = normalizePath(local, true);
-  copy.title += ' (min tidligere udgave)';
+  copy.title += PREVIOUS_EDITION_SUFFIX;
   if (next.progress[local.id]) {
     const old = next.progress[local.id],
       mapped = structuredClone(old),
