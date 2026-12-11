@@ -6,6 +6,8 @@ Udgangspunktet er main ved [`04b84d50d7a8d0854e6877b756967a98c1d9fe45`](https://
 
 Implementeringen ligger i commit [`e363d0d07b5c107500f24bd4573d7c7409e1c0eb`](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/commit/e363d0d07b5c107500f24bd4573d7c7409e1c0eb).
 
+[Verificeret merge og offentlig udgivelse](udgivelse.md)
+
 ## Det oprindelige forløb
 
 Browsergennemgangen gennemførte alle 84 aktiviteter, inklusive 72 aktiviteter i de fire patientforløb. Hvert almindeligt patienttrin viste 16 aktive navigationsvalg på desktop. Otte faseknapper stod ved siden af spilhovednavigation og knapper til forrige og næste aktivitet. Alle 84 skærme lod brugeren gå videre uden at løse aktiviteten først. Ved begyndelsen kunne endda patientsamtalen afsluttes uden at åbne én eneste oplysning. Patientens portræt dukkede op i samtale og journal, to af skærmene i hvert patientforløb. Patienten var omtalt i flere opgaver, men der var få steder, hvor brugerens egne fund faktisk ændrede det næste trin.
