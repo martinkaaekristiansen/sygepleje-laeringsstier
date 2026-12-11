@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   KINETIC_ID,
   KINETIC_KEY,
@@ -15,7 +16,20 @@ import {
   openKineticStore,
   reviewQueue,
 } from '../public/kinetic-engine.js';
-import { sceneFor, sceneInfo, illustration } from '../public/kinetic-anatomy.js';
+import {
+  atlasAsset,
+  atlasPoints,
+  sceneFor,
+  sceneInfo,
+  illustration,
+} from '../public/kinetic-anatomy.js';
+import {
+  cardArt,
+  overviewArt,
+  mechanismPlate,
+  patientIllustration,
+} from '../public/kinetic-art.js';
+import { MECHANISMS } from '../public/kinetic-mechanisms.js';
 import { SOURCES } from '../public/kinetic-content.js';
 import { builtins } from '../public/model.js';
 import { activities as bone } from '../public/kinetic-osteoporose.js';
@@ -203,4 +217,58 @@ test('versionsbeskyttelse, korruption, faneændringer og nulstilling isoleres fr
     data.note = 'Local';
   });
   assert.equal(storage.getItem(KINETIC_KEY), future);
+});
+
+test('alle variantbilleder, redaktionelle motiver og visualiseringstrin bruger gyldige lokale WebP-filer', () => {
+  const available = new Set();
+  const verify = (name) => {
+    if (available.has(name)) return;
+    const bytes = readFileSync(new URL('../public/' + name + '.webp', import.meta.url));
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', name);
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', name);
+    available.add(name);
+  };
+  const assets = (markup) => {
+    for (const [, name] of markup.matchAll(/\/(kinetic-[a-z0-9-]+)\.webp\b/g)) verify(name);
+  };
+  assets(overviewArt());
+  MODULES.forEach((module) => {
+    assets(cardArt(module.image));
+    if (module.image !== 'samlet') assets(patientIllustration(module.image, module.patient));
+  });
+  assert.equal(available.size, 16);
+  for (const [group, steps] of Object.entries(MECHANISMS)) {
+    for (const [index] of steps.entries()) assets(mechanismPlate(group, index));
+  }
+  for (const id of ['knogle', 'knae', 'finger', 'ryg', 'aksial', 'skraa', 'koronal']) {
+    for (let condition = 0; condition < 4; condition++) verify(atlasAsset(id, { condition }));
+  }
+  for (const id of [
+    'skelet',
+    'frakturer',
+    'ben',
+    'knoglecelle',
+    'nervefibre',
+    'bruskcelle',
+    'synoviumcelle',
+    'cauda',
+  ]) {
+    verify(atlasAsset(id));
+    verify(atlasAsset(id, { condition: 2 }));
+  }
+  verify(atlasAsset('knogle', { condition: 4 }));
+  verify(atlasAsset('knae', { motion: true }));
+  for (const condition of [1, 2]) {
+    verify(atlasAsset('knae', { condition, overlays: ['synovitis'] }));
+    verify(atlasAsset('aksial', { condition, overlays: ['inflammation'] }));
+  }
+  assert.notDeepEqual(atlasPoints('knae'), atlasPoints('knae', { motion: true }));
+  assert.equal(sceneFor('ryg', { oblique: true }), 'skraa');
+  assert.equal(sceneFor('ryg', { coronal: true }), 'koronal');
+  for (const option of [{}, { zoom: true }]) {
+    const normal = illustration('knae', option).match(/viewBox="([^"]+)"/)[1];
+    const changed = illustration('knae', { ...option, condition: 3 }).match(/viewBox="([^"]+)"/)[1];
+    assert.equal(normal, changed);
+  }
+  assert.equal(available.size, 73);
 });
