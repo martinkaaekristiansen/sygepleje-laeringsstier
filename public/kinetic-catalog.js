@@ -4,6 +4,7 @@ export const MODULES = [
   {
     id: 'osteoporose',
     name: 'Osteoporose',
+    mission: 'Hjælp Inger på benene igen',
     patient: 'Inger, 78 år',
     tissue: 'Knogle',
     image: 'knogle',
@@ -13,6 +14,7 @@ export const MODULES = [
   {
     id: 'slidgigt',
     name: 'Slidgigt',
+    mission: 'Få Erik tilbage i haven',
     patient: 'Erik, 67 år',
     tissue: 'Knæled',
     image: 'knae',
@@ -22,6 +24,7 @@ export const MODULES = [
   {
     id: 'leddegigt',
     name: 'Leddegigt',
+    mission: 'Giv Louise hverdagen tilbage',
     patient: 'Louise, 43 år',
     tissue: 'Fingerled',
     image: 'finger',
@@ -31,6 +34,7 @@ export const MODULES = [
   {
     id: 'diskusprolaps',
     name: 'Diskusprolaps',
+    mission: 'Find årsagen til Thomas’ smerter',
     patient: 'Thomas, 38 år',
     tissue: 'Lænderyg',
     image: 'ryg',
@@ -40,6 +44,7 @@ export const MODULES = [
   {
     id: 'udfordring',
     name: 'Kan du kende forskel?',
+    mission: 'Kan du kende forskel?',
     patient: '12 nye minicases',
     tissue: 'Klinisk udfordring',
     image: 'samlet',
@@ -95,10 +100,10 @@ export function kineticStatus(storage, path) {
   return {
     step,
     started: Boolean(last || completed || repetitions),
-    detail: last ? saved.modules[last.id]?.position : undefined,
+    detail: last ? saved.modules[last.id]?.mission?.position || undefined : undefined,
     complete: completed === MODULES.length,
-    label: `${completed} af ${MODULES.length} forløb gennemført`,
-    context: last?.name,
+    label: `${completed} af ${MODULES.length} missioner gennemført`,
+    context: last?.mission,
     repetitions,
     updatedAt: Number(saved?.updatedAt) || 0,
   };

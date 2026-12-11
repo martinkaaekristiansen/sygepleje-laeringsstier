@@ -1,0 +1,293 @@
+{
+  "browser": "141.0.7390.37",
+  "runs": [
+    {
+      "version": "before",
+      "mobile": false,
+      "run": 0,
+      "overview": {
+        "interactiveMs": 84,
+        "readyMs": 165,
+        "requests": 14,
+        "bytes": 316788
+      },
+      "introduction": {
+        "interactiveMs": 45,
+        "readyMs": 67,
+        "requests": 3,
+        "bytes": 63837
+      },
+      "lab": {
+        "interactiveMs": 31,
+        "readyMs": 55,
+        "requests": 2,
+        "bytes": 50396
+      },
+      "inputPaint": 2
+    },
+    {
+      "version": "before",
+      "mobile": false,
+      "run": 1,
+      "overview": {
+        "interactiveMs": 101,
+        "readyMs": 159,
+        "requests": 18,
+        "bytes": 491560
+      },
+      "introduction": {
+        "interactiveMs": 58,
+        "readyMs": 93,
+        "requests": 3,
+        "bytes": 63837
+      },
+      "lab": {
+        "interactiveMs": 48,
+        "readyMs": 62,
+        "requests": 2,
+        "bytes": 50396
+      },
+      "inputPaint": 2
+    },
+    {
+      "version": "before",
+      "mobile": false,
+      "run": 2,
+      "overview": {
+        "interactiveMs": 47,
+        "readyMs": 98,
+        "requests": 14,
+        "bytes": 316788
+      },
+      "introduction": {
+        "interactiveMs": 35,
+        "readyMs": 48,
+        "requests": 3,
+        "bytes": 63837
+      },
+      "lab": {
+        "interactiveMs": 37,
+        "readyMs": 47,
+        "requests": 2,
+        "bytes": 50396
+      },
+      "inputPaint": 14
+    },
+    {
+      "version": "before",
+      "mobile": true,
+      "run": 0,
+      "overview": {
+        "interactiveMs": 1890,
+        "readyMs": 2779,
+        "requests": 19,
+        "bytes": 477118
+      },
+      "introduction": {
+        "interactiveMs": 828,
+        "readyMs": 852,
+        "requests": 3,
+        "bytes": 63837
+      },
+      "lab": {
+        "interactiveMs": 348,
+        "readyMs": 584,
+        "requests": 2,
+        "bytes": 50396
+      },
+      "inputPaint": 11
+    },
+    {
+      "version": "before",
+      "mobile": true,
+      "run": 1,
+      "overview": {
+        "interactiveMs": 2329,
+        "readyMs": 2877,
+        "requests": 19,
+        "bytes": 477118
+      },
+      "introduction": {
+        "interactiveMs": 840,
+        "readyMs": 863,
+        "requests": 3,
+        "bytes": 63837
+      },
+      "lab": {
+        "interactiveMs": 330,
+        "readyMs": 579,
+        "requests": 2,
+        "bytes": 50396
+      },
+      "inputPaint": 15
+    },
+    {
+      "version": "before",
+      "mobile": true,
+      "run": 2,
+      "overview": {
+        "interactiveMs": 2361,
+        "readyMs": 2875,
+        "requests": 19,
+        "bytes": 477118
+      },
+      "introduction": {
+        "interactiveMs": 818,
+        "readyMs": 844,
+        "requests": 3,
+        "bytes": 63837
+      },
+      "lab": {
+        "interactiveMs": 327,
+        "readyMs": 573,
+        "requests": 2,
+        "bytes": 50396
+      },
+      "inputPaint": 11
+    },
+    {
+      "version": "after",
+      "mobile": false,
+      "run": 0,
+      "overview": {
+        "interactiveMs": 69,
+        "readyMs": 135,
+        "requests": 19,
+        "bytes": 517419
+      },
+      "introduction": {
+        "interactiveMs": 39,
+        "readyMs": 76,
+        "requests": 4,
+        "bytes": 118114
+      },
+      "lab": {
+        "interactiveMs": 156,
+        "readyMs": 181,
+        "requests": 5,
+        "bytes": 164199
+      },
+      "inputPaint": 17
+    },
+    {
+      "version": "after",
+      "mobile": false,
+      "run": 1,
+      "overview": {
+        "interactiveMs": 58,
+        "readyMs": 112,
+        "requests": 15,
+        "bytes": 342647
+      },
+      "introduction": {
+        "interactiveMs": 36,
+        "readyMs": 54,
+        "requests": 4,
+        "bytes": 118114
+      },
+      "lab": {
+        "interactiveMs": 120,
+        "readyMs": 144,
+        "requests": 5,
+        "bytes": 164199
+      },
+      "inputPaint": 23
+    },
+    {
+      "version": "after",
+      "mobile": false,
+      "run": 2,
+      "overview": {
+        "interactiveMs": 43,
+        "readyMs": 115,
+        "requests": 18,
+        "bytes": 481125
+      },
+      "introduction": {
+        "interactiveMs": 51,
+        "readyMs": 60,
+        "requests": 4,
+        "bytes": 118114
+      },
+      "lab": {
+        "interactiveMs": 131,
+        "readyMs": 179,
+        "requests": 5,
+        "bytes": 164199
+      },
+      "inputPaint": 6
+    },
+    {
+      "version": "after",
+      "mobile": true,
+      "run": 0,
+      "overview": {
+        "interactiveMs": 2359,
+        "readyMs": 3058,
+        "requests": 20,
+        "bytes": 502977
+      },
+      "introduction": {
+        "interactiveMs": 846,
+        "readyMs": 1113,
+        "requests": 4,
+        "bytes": 118114
+      },
+      "lab": {
+        "interactiveMs": 1513,
+        "readyMs": 1699,
+        "requests": 9,
+        "bytes": 294147
+      },
+      "inputPaint": 80
+    },
+    {
+      "version": "after",
+      "mobile": true,
+      "run": 1,
+      "overview": {
+        "interactiveMs": 2348,
+        "readyMs": 3127,
+        "requests": 20,
+        "bytes": 502977
+      },
+      "introduction": {
+        "interactiveMs": 821,
+        "readyMs": 1045,
+        "requests": 4,
+        "bytes": 118114
+      },
+      "lab": {
+        "interactiveMs": 836,
+        "readyMs": 866,
+        "requests": 6,
+        "bytes": 197677
+      },
+      "inputPaint": 10
+    },
+    {
+      "version": "after",
+      "mobile": true,
+      "run": 2,
+      "overview": {
+        "interactiveMs": 2345,
+        "readyMs": 3033,
+        "requests": 20,
+        "bytes": 502977
+      },
+      "introduction": {
+        "interactiveMs": 836,
+        "readyMs": 1108,
+        "requests": 4,
+        "bytes": 118114
+      },
+      "lab": {
+        "interactiveMs": 979,
+        "readyMs": 1032,
+        "requests": 5,
+        "bytes": 164199
+      },
+      "inputPaint": 19
+    }
+  ]
+}

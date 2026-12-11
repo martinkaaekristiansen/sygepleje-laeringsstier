@@ -903,3 +903,416 @@
     padding-inline: 8px;
   }
 }
+
+/* The mission path uses a read-only progress indicator and a single action area. */
+.km-top {
+  justify-content: space-between;
+  align-items: start;
+}
+.km-menu {
+  position: relative;
+  z-index: 3;
+}
+.km-menu summary,
+.km-detail summary {
+  cursor: pointer;
+  color: #07515a;
+  font-weight: 650;
+}
+.km-menu summary {
+  padding: 0.65rem 0.6rem;
+}
+.km-menu > div {
+  position: absolute;
+  right: 0;
+  min-width: 13rem;
+  display: grid;
+  gap: 0.28rem;
+  background: white;
+  border: 1px solid var(--kin-line);
+  border-radius: 12px;
+  padding: 0.6rem;
+  box-shadow: 0 8px 26px #142c3824;
+}
+.km-patient-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.7rem, 2vw, 1.4rem);
+  margin-block: 0.2rem 0.9rem;
+}
+.km-patient-head .kin-patient-image {
+  width: clamp(44px, 9vw, 92px);
+  flex: 0 0 auto;
+  border-radius: 12px;
+}
+.km-patient-head h1 {
+  margin: 0.08em 0;
+  font-size: clamp(1.7rem, 5vw, 3.55rem);
+}
+.km-purpose {
+  margin: 0.3rem 0 0;
+  max-width: 66ch;
+}
+.km-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.36rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.55rem 0 1rem;
+}
+.km-progress li {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-width: 0;
+  background: #e5eef0;
+  border-radius: 8px;
+  padding: 0.5rem;
+  font-size: 0.86rem;
+  line-height: 1.15;
+}
+.km-progress li span:first-child {
+  display: grid;
+  place-items: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+.km-progress li[aria-current] {
+  background: #143b46;
+  color: #f5fcfc;
+  font-weight: 700;
+}
+.km-workspace {
+  margin: 0 auto 1.45rem;
+}
+.km-workspace > header {
+  position: static;
+  background: transparent;
+  padding: 0;
+  max-width: 76ch;
+}
+.km-workspace > header > h2 {
+  margin: 0.15rem 0 0.45rem;
+}
+.km-phase-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+.km-interview,
+.km-lab,
+.km-atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(0.7rem, 2.4vw, 1.5rem);
+  align-items: start;
+  margin-block: 0.7rem;
+}
+.km-interview {
+  grid-template-columns: minmax(160px, 0.7fr) minmax(0, 1.3fr);
+  max-width: 850px;
+}
+.km-interview > .kin-patient-image {
+  width: min(100%, 265px);
+  border-radius: 16px;
+}
+.km-workspace blockquote {
+  margin: 0 0 0.7rem;
+  background: #edf5f5;
+  border-left: 4px solid #377972;
+  padding: 0.8rem 1rem;
+  border-radius: 0 10px 10px 0;
+}
+.km-choices {
+  display: grid;
+  gap: 0.38rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0.5rem 0;
+}
+.km-choices legend {
+  padding: 0;
+  font-weight: 680;
+}
+.km-choices .kin-control,
+.km-structures .kin-control {
+  justify-content: start;
+  text-align: left;
+}
+.km-inline,
+.km-footer,
+.km-secondary,
+.km-structures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.km-inline {
+  margin-block: 0.35rem;
+}
+.km-footer {
+  margin-block: 1.1rem 0.7rem;
+}
+.km-footer .primary {
+  gap: 0.4rem;
+}
+.km-footer .primary:disabled {
+  opacity: 0.53;
+}
+.km-footer [data-kin='m-help'] {
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.km-secondary {
+  border-top: 1px solid var(--kin-line);
+  padding-top: 0.55rem;
+  gap: 0.45rem 1rem;
+  font-size: 0.9rem;
+}
+.km-secondary .km-detail[open] {
+  flex-basis: 100%;
+}
+.km-detail summary {
+  padding: 0.36rem 0;
+}
+.km-detail p {
+  max-width: 75ch;
+}
+.km-atlas .kin-plate,
+.km-lab-plates figure {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #102c35;
+}
+.km-atlas .kin-pin {
+  width: 44px;
+  height: 44px;
+}
+.km-atlas svg,
+.km-lab-plates svg {
+  display: block;
+  width: 100%;
+}
+.km-atlas-caption {
+  color: var(--kin-muted);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+.km-structures .kin-control {
+  padding-inline: 0.5rem;
+}
+.km-lab figure {
+  margin: 0;
+}
+.km-lab-plates figcaption {
+  color: #e8f4f3;
+  font-size: 0.85rem;
+  padding: 0.42rem 0.65rem;
+}
+.km-side-by-side {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.38rem;
+}
+.km-range {
+  display: grid;
+  padding: 0.55rem;
+  border-radius: 8px;
+  background: #edf5f5;
+  margin-block: 0 0.5rem;
+  font-weight: 650;
+}
+.km-range small {
+  display: block;
+  color: var(--kin-muted);
+}
+.km-range input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: #166c70;
+  cursor: ew-resize;
+}
+.km-range input[type='range']:focus-visible {
+  outline: 3px solid #166c70;
+}
+.km-range output {
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+.km-basis {
+  border-top: 1px solid var(--kin-line);
+  padding-top: 0.55rem;
+}
+.km-basis .kin-control {
+  background: #f2f8f8;
+}
+.km-basis .kin-control[aria-pressed='true'] {
+  background: var(--kin-deep);
+}
+.km-chain ol,
+.km-card-options {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0;
+  gap: 0.45rem;
+}
+.km-chain img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.km-chain li,
+.km-chain .kin-control {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  text-align: left;
+  padding: 0.4rem;
+  background: #edf6f6;
+  border-radius: 8px;
+  font-size: 0.87rem;
+}
+.km-chain li {
+  position: relative;
+  border: 1px solid #427e82;
+}
+.km-chain li + li::before {
+  content: '→';
+  position: absolute;
+  top: 0;
+  left: -0.53rem;
+  color: #fff;
+  background: #143b46;
+  z-index: 1;
+  border-radius: 50%;
+  width: 1.2rem;
+  text-align: center;
+}
+.km-matching {
+  display: grid;
+  gap: 0.7rem;
+}
+.km-notice {
+  max-width: 70ch;
+  background: #edf5f5;
+  border-radius: 8px;
+  padding: 0.65rem;
+}
+.km-reason {
+  margin: 0.8rem 0 0.25rem;
+}
+@media (max-width: 720px) {
+  .km-lab,
+  .km-atlas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .km-interview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .km-interview > .kin-patient-image {
+    display: none;
+  }
+  .km-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .km-chain ol,
+  .km-card-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .km-workspace {
+    padding: 0.8rem;
+  }
+}
+
+.kin-game :is(.km-patient-head, .km-workspace > header) {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  z-index: auto;
+}
+.kin-game .km-patient-head {
+  justify-content: flex-start;
+}
+.kin-game .km-workspace > header {
+  display: block;
+  margin: 0 0 0.7rem;
+  max-width: 76ch;
+}
+.km-patient-head .kin-patient-image,
+.km-interview > .kin-patient-image {
+  height: auto;
+  object-fit: cover;
+}
+.kin-game .km-footer .primary {
+  color: #fff;
+  background: #006471;
+  border-color: #006471;
+}
+.kin-game .km-footer .primary:hover:not(:disabled) {
+  background: #004752;
+  border-color: #004752;
+}
+.kin-game .km-footer .primary:disabled {
+  color: #38525b;
+  background: #dce8eb;
+  border-color: #b7cfd5;
+  opacity: 1;
+}
+
+.km-acute-atlas {
+  max-width: 31rem;
+  margin-block: 1rem;
+}
+.km-acute-atlas svg {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+.kin-foraminal {
+  fill: #b87867;
+  stroke: #f5ceab;
+  stroke-width: 2;
+}
+.kin-immune-signal {
+  fill: none;
+  stroke: #ffe4ab;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 11;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kin-motion-visible .kin-immune-signal {
+    animation: kin-immune-route 1.4s ease-out 1;
+  }
+  @keyframes kin-immune-route {
+    from {
+      stroke-dashoffset: 45;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+.km-menu:not([open]) > div {
+  display: none;
+}

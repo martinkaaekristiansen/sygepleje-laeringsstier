@@ -1,0 +1,137 @@
+[
+  {
+    "width": 320,
+    "screen": "samtale",
+    "overflows": false
+  },
+  {
+    "width": 320,
+    "screen": "atlas",
+    "overflows": false
+  },
+  {
+    "width": 320,
+    "screen": "laboratorium",
+    "overflows": false
+  },
+  {
+    "width": 320,
+    "screen": "forklaring",
+    "overflows": false
+  },
+  {
+    "width": 320,
+    "screen": "opfoelgning",
+    "overflows": false
+  },
+  {
+    "width": 390,
+    "screen": "samtale",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "screen": "atlas",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "screen": "laboratorium",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "screen": "forklaring",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "screen": "opfoelgning",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 768,
+    "screen": "samtale",
+    "overflows": false
+  },
+  {
+    "width": 768,
+    "screen": "atlas",
+    "overflows": false
+  },
+  {
+    "width": 768,
+    "screen": "laboratorium",
+    "overflows": false
+  },
+  {
+    "width": 768,
+    "screen": "forklaring",
+    "overflows": false
+  },
+  {
+    "width": 768,
+    "screen": "opfoelgning",
+    "overflows": false
+  },
+  {
+    "width": 1440,
+    "screen": "samtale",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "screen": "atlas",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "screen": "laboratorium",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "screen": "forklaring",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "screen": "opfoelgning",
+    "overflows": false,
+    "violations": []
+  },
+  {
+    "width": 1920,
+    "screen": "samtale",
+    "overflows": false
+  },
+  {
+    "width": 1920,
+    "screen": "atlas",
+    "overflows": false
+  },
+  {
+    "width": 1920,
+    "screen": "laboratorium",
+    "overflows": false
+  },
+  {
+    "width": 1920,
+    "screen": "forklaring",
+    "overflows": false
+  },
+  {
+    "width": 1920,
+    "screen": "opfoelgning",
+    "overflows": false
+  }
+]

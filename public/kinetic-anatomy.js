@@ -70,14 +70,14 @@ const drawings = {
   },
   knae: {
     title: 'Højre knæled',
-    subtitle: 'Forenklet medialt udsnit · patella fortil til venstre',
+    subtitle: 'Snit fra indersiden · knæskallen til venstre',
     points: [
       mark(
         'brusk',
         245,
         163,
         'Ledbrusk',
-        'Hyalin brusk giver lav friktion og fordeler tryk. Den normale ledbrusk har ingen nociceptive nerveender.',
+        'Hyalin brusk giver lav friktion og fordeler tryk. Den normale ledbrusk har ingen smerteførende nerveender.',
       ),
       mark(
         'synovium',
@@ -90,7 +90,7 @@ const drawings = {
         'knogle',
         267,
         212,
-        'Subkondral knogle',
+        'knogle under brusken',
         'Knogle under brusken fordeler kræfter og er innerveret.',
       ),
       mark(
@@ -107,8 +107,8 @@ const drawings = {
         'vaeske',
         218,
         180,
-        'Ledspalte og synovialvæske',
-        'Synovialvæske smører leddet og bidrager til ernæring af brusken.',
+        'Ledspalte og ledvæske',
+        'ledvæske smører leddet og bidrager til ernæring af brusken.',
       ),
     ],
     scales: [
@@ -154,7 +154,7 @@ const drawings = {
   },
   finger: {
     title: 'Fingerled',
-    subtitle: 'Længdesnit · marginal synovialmembran',
+    subtitle: 'Længdesnit · marginal ledhinde',
     points: [
       mark('brusk', 238, 157, 'Ledbrusk', 'Ledbrusken dækker de artikulerende knogleflader.'),
       mark(
@@ -176,14 +176,14 @@ const drawings = {
         330,
         167,
         'Ledkapsel',
-        'Den fibrøse kapsel omslutter leddet; synovialmembranen ligger indenfor.',
+        'Den fibrøse kapsel omslutter leddet; ledhinden ligger indenfor.',
       ),
     ],
     scales: [
       ['Patient', 'Louise har hævelse og stivhed i flere fingerled.'],
       ['Hånd', 'Flere små led arbejder sammen ved præcisionsgreb.'],
       ['Led', 'Kapsel og brusk giver et bevægeligt, stabilt led.'],
-      ['Væv', 'En tynd synovialmembran beklæder kapslens inderside.'],
+      ['Væv', 'En tynd ledhinde beklæder kapslens inderside.'],
       [
         'Celle',
         'Synoviale celler danner komponenter til ledvæsken og bidrager til lokal immunregulering.',
@@ -191,7 +191,7 @@ const drawings = {
     ],
   },
   synoviumcelle: {
-    title: 'Synovialmembran i udsnit',
+    title: 'ledhinde i udsnit',
     subtitle: 'Fra kapslens inderside til ledhulen',
     points: [
       mark(
@@ -219,7 +219,7 @@ const drawings = {
   },
   ryg: {
     title: 'Lænderyg',
-    subtitle: 'Sagittalt udsnit · fortil til venstre',
+    subtitle: 'Set fra siden · forsiden til venstre',
     points: [
       mark(
         'conus',
@@ -583,11 +583,17 @@ function callouts(points, frame) {
 
 function anatomicalOverlays(id, condition, overlays) {
   const cue = (path, type) => `<path class="kin-tissue-cue ${type}" d="${path}"/>`;
+  if (id === 'knogle' && overlays.includes('belast'))
+    return cue('M149 38v48m-8-10 8 10 8-10m23-42v45m-8-10 8 10 8-10', 'mechanical');
   if (id === 'knae' && overlays.includes('tryk'))
     return cue(
       'M221 171v23m-6-6 6 6 6-6m17-18v23m-6-6 6 6 6-6m17-18v23m-6-6 6 6 6-6',
       'mechanical',
     );
+  if (id === 'finger' && overlays.includes('immun'))
+    return ['M130 213Q152 198 174 163', 'M316 124Q340 155 319 193']
+      .map((path) => `<path pathLength="100" class="kin-immune-signal" d="${path}"/>`)
+      .join('');
   if (id === 'aksial') {
     const paths = [];
     if (overlays.includes('inflammation'))
@@ -600,6 +606,14 @@ function anatomicalOverlays(id, condition, overlays) {
         ),
       );
     if (overlays.includes('tryk')) paths.push(cue('M225 193h-24m8-6-8 6 8 6', 'mechanical'));
+    if (overlays.includes('foramen'))
+      paths.push(
+        '<path class="kin-foraminal" d="M139 151Q129 156 120 165L105 177Q106 188 125 183L143 168Z"/>',
+      );
+    if (overlays.includes('foramen-immun'))
+      paths.push(cue('M105 175Q112 160 129 163Q139 173 125 187Q114 195 103 187', 'inflammatory'));
+    if (overlays.includes('central'))
+      paths.push(cue('M199 219H264M204 224l-5-5 5-5m55 0 5 5-5 5', 'mechanical'));
     return paths.join('');
   }
   if (id === 'cauda' && condition && overlays.includes('inflammation'))

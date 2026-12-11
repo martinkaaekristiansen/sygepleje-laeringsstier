@@ -4,6 +4,7 @@
 
 Et interaktivt undervisningsspil til Sygdomslære på 2. semester. Inger, Erik, Louise og Thomas fører den studerende fra patientens observationer til væv og celler og tilbage til sygeplejefaglige valg. Det tværgående modul bruger nye fiktive patientsituationer.
 
+- [Gameplay og patientmissioner](gameplay-redesign/README.md)
 - [Faglig indholdsmatrix](indholdsmatrix.md)
 - [Patientcases, mekanismer og klinisk gennemgang](fagligt-grundlag.md)
 - [Underviserfacit og acceptable alternative svar](underviserfacit.md)

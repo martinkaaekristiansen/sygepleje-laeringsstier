@@ -13,6 +13,13 @@ import { GLOSSARY } from './kinetic-mechanisms.js';
 import { cardArt, overviewArt } from './kinetic-art.js';
 import { button, detailFeedback, incorrectFeedback, taskMarkup } from './kinetic-views.js';
 import { esc } from './ui.js';
+import {
+  missionNext,
+  missionPrefix,
+  practicePrefix,
+  missionSteps,
+  updateMissionNode,
+} from './kinetic-mission-rules.js';
 
 const loaders = {
   osteoporose: () => import('./kinetic-osteoporose.js'),
@@ -33,21 +40,18 @@ function overview(snapshot) {
   return `<div class="kin-hero"><div class="kin-hero-copy">
     <p class="kin-kicker">Sygdomslære · Bevægeapparatets sygdomme</p>
     <h1 id="lesson-heading" tabindex="-1">Når kroppen svigter</h1>
-    <p class="kin-subtitle">Fra mikroskopiske forandringer til kliniske beslutninger</p>
-    <p>Mød fire patienter. Undersøg, hvad der sker i deres kroppe, og brug dine fund til at begrunde sygeplejen.</p>
-    ${snapshot.last ? link(route(snapshot.last, snapshot.modules[snapshot.last]?.position), 'Fortsæt hos ' + (snapshot.last === 'udfordring' ? 'de nye patienter' : patientByModule(moduleFor(snapshot.last))), 'primary') : ''}
+    <p>Fire patienter har brug for din hjælp. Gå på opdagelse i deres kroppe, find årsagen til deres symptomer, og brug din viden til at hjælpe dem.</p>
+    ${snapshot.last ? link(route(snapshot.last, snapshot.modules[snapshot.last]?.mission?.position), 'Fortsæt hos ' + (snapshot.last === 'udfordring' ? 'de nye patienter' : patientByModule(moduleFor(snapshot.last))), 'primary') : ''}
     </div>${overviewArt()}</div>
-    <section aria-labelledby="kin-modules"><h2 id="kin-modules">Vælg et patientforløb</h2>
+    <section aria-labelledby="kin-modules"><h2 id="kin-modules">Vælg din mission</h2>
       <div class="kin-cardgrid">${MODULES.map((module, i) => {
         const data = snapshot.modules[module.id];
-        const done = Object.values(data?.records || {}).filter(
-          (record) => record.done && !record.optional,
-        ).length;
+        const underway = Boolean(data?.mission?.position || data?.position);
         return `<article class="kin-card ${i === 4 ? 'kin-challenge' : ''}"><div class="kin-card-art">${cardArt(module.image)}</div>
-          <div class="kin-card-body"><p class="kin-kicker">${esc(module.patient)} · ${module.minutes} min.</p><h3>${esc(module.name)}</h3>
-          <p>${esc(module.hook)}</p>${i === 4 ? '<p class="kin-small">Brug gerne de fire forløb som forberedelse.</p>' : ''}
-          ${done || data?.position ? `<p class="kin-module-progress">${data.complete ? 'Gennemført' : `${done} aktiviteter gennemført`}</p>` : ''}
-          ${link(route(module.id, data?.position), data?.position ? 'Genoptag forløb' : 'Åbn forløb', 'primary', `aria-label="${data?.position ? 'Genoptag' : 'Åbn'} ${esc(module.name)}"`)}
+          <div class="kin-card-body"><p class="kin-kicker">${esc(module.patient)}${i < 4 ? ' · ' + esc(module.name) : ''}</p><h3>${esc(module.mission)}</h3>
+          <p>${esc(module.hook)}</p>
+          ${data?.mission?.complete ? '<p class="kin-module-progress">Mission gennemført</p>' : underway ? '<p class="kin-module-progress">Du har arbejdet med dette forløb</p>' : ''}
+          ${link(route(module.id, data?.mission?.position), data?.mission?.complete ? 'Se afslutning' : underway ? 'Fortsæt missionen' : 'Start missionen', 'primary', `aria-label="${data?.mission?.complete ? 'Se afslutning' : underway ? 'Fortsæt' : 'Start'} · ${esc(module.mission)}"`)}
           </div></article>`;
       }).join('')}</div></section>
     <p class="kin-simulation">Undervisningssimulation med fiktive patienter. Kliniske situationer kræver lokal vejledning og faglig vurdering.</p>`;
@@ -72,37 +76,45 @@ function compareMarkup(rows, selected) {
     }`;
 }
 
-function learningMarkup(snapshot, all) {
-  const rows = (items) => {
-    const records = items.map(({ module, id }) => snapshot.modules[module]?.records?.[id]);
-    const done = records.filter((r) => r?.done).length;
-    const first = records.filter((r) => r?.firstCorrect).length;
-    const retry = records.filter((r) => r?.laterCorrect).length;
-    const helped = records.filter((r) => r?.help > 0).length;
-    return `<p>${done} af ${items.length} gennemført · ${first} korrekte første gang uden hjælp · ${retry} korrekte efter hjælp eller flere forsøg · ${helped} med hjælp</p>`;
-  };
+function learningMarkup(snapshot, all, definition) {
   const practice = reviewQueue(snapshot, all);
-  const recs = [
-    ...new Set(practice.map(({ module, title }) => moduleFor(module).name + ' · ' + title)),
-  ].slice(0, 6);
   return `<h1 id="lesson-heading" tabindex="-1">Din læringsoversigt</h1>
-    <p>Brug resultaterne til at vælge, hvad du vil øve. Gennemførelse viser, hvilke aktiviteter du har afsluttet. Fritekst sammenlignes med en vejledende forklaring.</p>
-    <div class="kin-report"><section><h2>Faglige områder</h2>${Object.entries(CATEGORIES)
-      .map(
-        ([id, name]) =>
-          `<article class="kin-panel"><h3>${esc(name)}</h3>${rows(required(all.filter((a) => a.category === id)))}</article>`,
-      )
-      .join('')}</section>
-      <section><h2>Patientforløb</h2>${MODULES.map(
-        ({ id, name }) =>
-          `<article class="kin-panel"><h3>${esc(name)}</h3>${rows(required(all.filter((a) => a.module === id)))}</article>`,
-      ).join('')}
-      <article class="kin-panel"><h3>Det kan du repetere</h3>${
-        recs.length
-          ? `<ul>${recs.map((title) => `<li>${esc(title)}</li>`).join('')}</ul>`
-          : '<p>Ingen besvarelser eller markeringer peger på en bestemt repetitionsopgave endnu.</p>'
-      }
-      ${recs.length ? link(route('oversigt', 'repetition'), 'Åbn repetition') : ''}</article></section></div>`;
+    <p>Her kan du se, hvor langt du er nået, og finde de trin, du vil øve igen.</p>
+    <div class="kin-report">${MODULES.map((mod) => {
+      const spec = definition.missions[mod.id];
+      const saved = snapshot.modules[mod.id];
+      const mission = saved?.mission;
+      const nodes = mission?.nodes || {};
+      const completed = Object.values(nodes).filter(({ done }) => done);
+      const done = spec
+        ? definition.phaseNames
+            .map((name, i) => {
+              const steps = missionSteps(spec, definition.stages).filter(
+                (s) => s.phase === i && s.kind !== 'end',
+              );
+              return `<li>${esc(name)} · ${steps.every(({ id }) => nodes[id]?.done) ? 'Klar' : 'På vej'}</li>`;
+            })
+            .join('')
+        : `<li>${mission?.complete ? 'Klinisk udfordring gennemført' : completed.length ? 'Klinisk udfordring i gang' : 'Klinisk udfordring klar til at starte'}</li>`;
+      return `<article class="kin-panel"><h2>${esc(mod.mission)}</h2><ul>${done}</ul>
+        ${completed.some(({ method }) => method === 'vejledt') ? '<p>Du brugte hjælp undervejs.</p>' : ''}
+        ${saved?.complete && !mission?.complete ? '<p>Dit tidligere forløb er gemt som gennemført.</p>' : ''}
+        ${link(route(mod.id, mission?.position), mission?.complete ? 'Se afslutning' : 'Åbn missionen')}
+      </article>`;
+    }).join('')}</div>
+    <p>${link(route('oversigt', 'repetition'), 'Åbn repetition')}</p>
+    <details class="km-detail"><summary>Se tidligere øvelser og svar</summary>
+      ${Object.entries(CATEGORIES)
+        .map(([id, name]) => {
+          const tasks = required(all.filter((a) => a.category === id));
+          const done = tasks.filter(
+            (a) => snapshot.modules[a.module]?.records?.[a.id]?.done,
+          ).length;
+          return `<p>${esc(name)} · ${done} af ${tasks.length} øvelser gennemført</p>`;
+        })
+        .join('')}
+      ${practice.length ? '<p>Der ligger også tidligere øvelser i din repetition.</p>' : ''}
+    </details>`;
 }
 
 export function mountKinetic(root, { initialModule, detail } = {}) {
@@ -114,13 +126,26 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   let usable = Boolean(storage);
   const mod = moduleFor(initialModule);
   let page = mod
-    ? 'activity'
+    ? !detail || detail.startsWith(missionPrefix)
+      ? 'mission'
+      : 'activity'
     : ['repetition', 'sammenlign', 'laering'].includes(detail)
       ? detail
       : 'home';
+  let missionSpec,
+    missionList,
+    missionStep,
+    missionView,
+    missionNode = {},
+    missionWrites = Promise.resolve(),
+    labSettings,
+    reviewChoice,
+    practice = false;
+  const missionState = () => store.value.modules[mod.id]?.mission;
   let taskList = [],
     all = [],
     comparison,
+    learningDefinition,
     current,
     ui = {},
     noteTimer,
@@ -188,13 +213,33 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       .join('')}</ul></details>`;
   }
   function top() {
-    return `<nav class="kin-nav" aria-label="Spilnavigation">
-      ${link(route(), 'Oversigt', 'kin-nav-link', `aria-current="${page === 'home' ? 'page' : 'false'}"`)}
-      ${page === 'activity' && mod ? link(route(mod.id, current?.id), mod.name, 'kin-nav-link', 'aria-current="page"') : ''}
-      ${link(route('oversigt', 'repetition'), 'Repetition', 'kin-nav-link', `aria-current="${page === 'repetition' ? 'page' : 'false'}"`)}
-      ${link(route('oversigt', 'laering'), 'Læringsoversigt', 'kin-nav-link', `aria-current="${page === 'laering' ? 'page' : 'false'}"`)}
-      ${button('notes', 'Notesbog')}${button('glossary', 'Opslagsværk')}</nav>
+    const tools = `<details class="km-menu"><summary>Værktøjer</summary><div>
+      ${button('notes', 'Notesbog')}${button('glossary', 'Opslagsværk')}
+      ${link(route('oversigt', 'repetition'), 'Repetition')}${link(route('oversigt', 'laering'), 'Læringsoversigt')}
+      ${link(route('oversigt', 'sammenlign'), 'Sammenlign sygdommene')}
+      ${mod ? link(route(mod.id, 'fordybelse'), 'Alle faglige øvelser') : ''}
+      ${page === 'activity' && mod ? link(route(mod.id, missionState()?.position), 'Tilbage til missionen') : ''}
+      ${page === 'mission' && missionStep?.kind !== 'end' && !practice ? button('m-mark', missionNode.manual ? 'Fjern fra repetition' : 'Gem trinnet til repetition') : ''}</div></details>`;
+    return `<nav class="kin-nav km-top" aria-label="Spilnavigation">
+      ${page === 'home' ? '<span></span>' : link(route(), '← Patientoversigt', 'kin-nav-link')}${tools}</nav>
       <p id="kin-storage" class="kin-alert" role="status" hidden></p>`;
+  }
+  function exercises() {
+    return `<h1 id="lesson-heading" tabindex="-1">Øvelser om ${esc(mod.name.toLowerCase())}</h1>
+      <p>Vælg et emne, du vil øve. Du kan vende tilbage til din mission, når du er klar.</p>
+      ${link(route(mod.id, missionState()?.position), 'Tilbage til missionen', 'primary')}
+      ${Object.entries(CATEGORIES)
+        .map(
+          ([id, name]) =>
+            `<details class="km-detail"><summary>${esc(name)}</summary><ul>${taskList
+              .filter((item) => item.category === id)
+              .map(
+                (a) =>
+                  `<li>${link(activityTarget(a), a.title, 'kin-source')}${data()?.records?.[a.id]?.done ? ' ✓' : ''}</li>`,
+              )
+              .join('')}</ul></details>`,
+        )
+        .join('')}`;
   }
   function activeLayout(a) {
     const owner = moduleFor(a.module);
@@ -211,42 +256,12 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       a.feedback,
     ];
     const review = page === 'repetition';
-    const phases =
-      !review && a.module !== 'udfordring'
-        ? PHASES.map((name, i) => {
-            const matches = list.filter((item) => item.phase === i);
-            const target =
-              matches.find((item) => !data()?.records?.[item.id]?.done && !item.optional) ||
-              matches[0];
-            const phaseDone = required(matches).every((item) => data()?.records?.[item.id]?.done);
-            return {
-              i,
-              label: `${i + 1}. ${name}${phaseDone ? ' ✓' : ''}`,
-              target: activityTarget(target),
-            };
-          })
-        : [];
     return `${
       review
         ? '<h1 id="lesson-heading" tabindex="-1">Repetition</h1>'
         : `<header class="kin-activity-header"><div>
       <p class="kin-kicker">${esc(owner.patient)} · ${esc(owner.tissue)}</p><h1 id="lesson-heading" tabindex="-1">${esc(owner.name)}</h1></div>
       <div class="kin-meter"><p>${done} af ${total} obligatoriske aktiviteter gennemført</p><progress value="${done}" max="${total}" aria-label="Gennemførte aktiviteter"></progress></div></header>`
-    }
-    ${
-      phases.length
-        ? `<nav class="kin-phases" aria-label="Faser i ${esc(owner.name)}">${phases
-            .map(({ i, label, target }) =>
-              link(target, label, 'kin-phase', a.phase === i ? 'aria-current="step"' : ''),
-            )
-            .join('')}</nav>
-      <label class="kin-field kin-mobile-phases">Vælg fase<select data-kin-field="phase">${phases
-        .map(
-          ({ i, label, target }) =>
-            `<option value="${esc(target)}"${a.phase === i ? ' selected' : ''}>${esc(label)}</option>`,
-        )
-        .join('')}</select></label>`
-        : ''
     }
     ${!review && a.module === 'udfordring' ? link(route('oversigt', 'sammenlign'), 'Sammenlign sygdommene') : ''}
     <article class="kin-workspace">
@@ -287,9 +302,27 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   }
   function reviewMarkup() {
     const queue = reviewQueue(store.value, all, previousReview);
+    const missionTitles = {
+      samtale: 'Patientens fund',
+      atlas: 'Undersøg kroppen',
+      laboratorium: 'Forsøg med vævet',
+      smerten: 'Følg smerten',
+      forklaring: 'Forklar symptomerne',
+      plan: 'Planlæg plejen',
+      opfoelgning: 'Følg op på plejen',
+      akut: 'Reagér på faresignaler',
+    };
+    const missionReview = MODULES.flatMap((mod) =>
+      Object.entries(store.value.modules[mod.id]?.mission?.nodes || {}).flatMap(([id, node]) => {
+        if (!node.help && !node.errors && !node.manual) return [];
+        const name = missionTitles[id.slice(missionPrefix.length)] || 'Klinisk undersøgelse';
+        return [{ mod, id, name, manual: node.manual }];
+      }),
+    );
     if (!current)
       return `<h1 id="lesson-heading" tabindex="-1">Repetition</h1>
-      <p>Her kan du genbesøge opgaver, du har markeret, besvaret forkert eller brugt meget hjælp til.</p>
+      <p>Vælg et trin, du vil øve igen.</p>
+      ${missionReview.length ? `<ul class="kin-review-list">${missionReview.map(({ mod, id, name, manual }) => `<li><div><strong>${esc(name)}</strong><p>${esc(mod.mission)} · ${manual ? 'Din markering' : 'Brug for hjælp eller flere forsøg'}</p></div>${link(route(mod.id, practicePrefix + id.slice(missionPrefix.length)), 'Øv igen', 'kin-control', `aria-label="Øv ${esc(name)} igen"`)}</li>`).join('')}</ul>` : ''}
       ${
         queue.length
           ? `<ul class="kin-review-list">${queue
@@ -314,6 +347,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     if (!active) return;
     motionObserver?.disconnect();
     const y = window.scrollY;
+    const toolsOpen = find('.km-menu')?.open;
     const openEntries = [...root.querySelectorAll('[data-journal][open]')].map(
       (node) => node.dataset.journal,
     );
@@ -324,16 +358,31 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
         ? overview(store.value)
         : page === 'activity'
           ? activeLayout(current)
-          : page === 'sammenlign'
-            ? compareMarkup(comparison, compareSelection)
-            : page === 'repetition'
-              ? reviewMarkup()
-              : learningMarkup(store.value, all)) +
+          : page === 'mission'
+            ? missionView.missionPage({
+                mod,
+                spec: missionSpec,
+                step: missionStep,
+                steps: missionList,
+                mission: missionState(),
+                node: missionNode,
+                route,
+                legacy: data()?.position,
+                practice,
+              })
+            : page === 'exercises'
+              ? exercises()
+              : page === 'sammenlign'
+                ? compareMarkup(comparison, compareSelection)
+                : page === 'repetition'
+                  ? reviewMarkup()
+                  : learningMarkup(store.value, all, learningDefinition)) +
       `<dialog id="kin-dialog" class="kin-dialog" aria-labelledby="kin-dialog-title"></dialog>`;
     if (motionObserver)
       for (const piece of root.querySelectorAll('.kin-process-track, .kin-diagram'))
         motionObserver.observe(piece);
     updateStorageNotice();
+    if (toolsOpen && original) find('.km-menu').open = true;
     for (const entry of root.querySelectorAll('[data-journal]'))
       entry.open = openEntries.includes(entry.dataset.journal);
     if (original) {
@@ -353,12 +402,61 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       (match || fallback)?.focus({ preventScroll: true });
     }
     if (focus) find(focus)?.focus({ preventScroll: focus !== '#kin-feedback' });
-    if (focus !== '#kin-feedback') window.scrollTo(0, y);
+    if (!['#kin-feedback', '#km-message', '#lesson-heading', '#kin-task-title'].includes(focus))
+      window.scrollTo(0, y);
   }
   async function ready() {
-    if (mod) {
+    if (page === 'mission') {
+      const [definition, view] = await Promise.all([
+        import('./kinetic-mission-data.js'),
+        import('./kinetic-mission-view.js'),
+      ]);
+      if (!active) return;
+      missionView = view;
+      missionSpec = definition.missions[mod.id];
+      const cases =
+        mod.id === 'udfordring'
+          ? await import('./kinetic-mission-cases.js').then((value) => value.cases)
+          : [];
+      if (!active) return;
+      if (!missionSpec && !cases.length) {
+        location.hash = route(mod.id, 'fordybelse');
+        return;
+      }
+      missionList = missionSteps(missionSpec, definition.stages, cases);
+      practice = Boolean(detail?.startsWith(practicePrefix));
+      const requested = practice ? missionPrefix + detail.slice(practicePrefix.length) : detail;
+      missionStep = missionNext(missionList, missionState(), requested);
+      practice &&= missionStep.id === requested && missionStep.kind !== 'end';
+      missionNode = practice ? {} : { ...missionState()?.nodes?.[missionStep.id] };
+      labSettings = missionNode.values;
+      const draft = data()?.records?.[mod.id + '-' + missionStep.id];
+      if (missionStep.kind === 'review') {
+        if (!practice && typeof draft?.draft === 'string') {
+          missionNode.reason = draft.draft;
+          if (
+            (draft.draftAt || 0) >= (missionNode.choiceAt || 0) &&
+            missionStep.data.choices.some(({ id }) => id === draft.draftChoice)
+          )
+            missionNode.selected = draft.draftChoice;
+        }
+        reviewChoice = missionNode.selected;
+      }
+      if (!practice && detail !== missionStep.id)
+        window.history.replaceState(null, '', route(mod.id, missionStep.id));
+      if (missionStep.kind === 'end')
+        await store.update(mod.id, (value) => {
+          value.mission = { ...value.mission, position: missionStep.id, complete: true };
+          value.complete = true;
+        });
+    } else if (mod) {
       ({ activities: taskList } = await loaders[mod.id]());
       if (!active) return;
+      if (detail === 'fordybelse') {
+        page = 'exercises';
+        render('#lesson-heading');
+        return;
+      }
       current =
         taskList.find(({ id }) => id === detail) ||
         taskList.find(({ id }) => id === store.value.modules[mod.id]?.position) ||
@@ -370,7 +468,12 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       });
     } else if (page === 'sammenlign') {
       ({ comparison } = await loaders.udfordring());
-    } else if (page === 'repetition' || page === 'laering') all = await allContent();
+    } else if (page === 'laering') {
+      [all, learningDefinition] = await Promise.all([
+        allContent(),
+        import('./kinetic-mission-data.js'),
+      ]);
+    } else if (page === 'repetition') all = await allContent();
     render('#lesson-heading');
   }
   void ready().catch(() => {
@@ -419,6 +522,46 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   function setDraft(event) {
     const field = event.target;
     const kind = field.dataset.kinNote;
+    if (field.hasAttribute('data-km-reason')) {
+      missionNode.reason = field.value;
+      const primary = find('[data-kin="m-submit"]');
+      if (primary) primary.disabled = !field.value.trim() || !reviewChoice;
+      if (practice) return;
+      pendingDraft = {
+        kind: 'reflection',
+        id: mod.id + '-' + missionStep.id,
+        module: mod.id,
+        choice: reviewChoice,
+        text: field.value,
+        at: Date.now(),
+      };
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(flush, 360);
+      return;
+    }
+    if (field.hasAttribute('data-km-range')) {
+      const i = Number(field.dataset.kmRange);
+      const control = missionStep.data.controls[i];
+      const value = Number(field.value);
+      const setting = control.values[value];
+      field.setAttribute('aria-valuetext', setting);
+      find(`[data-km-output="${i}"]`).textContent = setting;
+      const settings = missionStep.data.controls.map((_, index) =>
+        Number(find(`[data-km-range="${index}"]`).value),
+      );
+      labSettings = settings;
+      missionNode = updateMissionNode(missionStep, missionNode, 'range', labSettings);
+      find('[data-km-lab-figure]').innerHTML = missionView.labFigure(missionStep.data, missionNode);
+      find('[data-km-lab-actions]').innerHTML = missionView.labActions(
+        missionStep.data,
+        missionNode,
+      );
+      for (const item of root.querySelectorAll('[data-kin="m-predict"]'))
+        item.setAttribute('aria-pressed', 'false');
+      const submit = find('[data-kin="m-experiment"]');
+      if (submit) submit.disabled = true;
+      return;
+    }
     if (!kind) return;
     if (kind === 'reflection') {
       ui.text = field.value;
@@ -436,6 +579,10 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   }
   function onChange(event) {
     const target = event.target;
+    if (target.hasAttribute('data-km-range')) {
+      void missionAction('range', labSettings, false);
+      return;
+    }
     const kind = target.dataset.kinField;
     if (kind === 'phase') {
       window.location.hash = target.value;
@@ -499,7 +646,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
         const record = makeAttempt(previous, a, answer, ui.help || 0, review);
         value.records[a.id] = { ...record, optional: Boolean(a.optional) };
         if (review && !correct && previous?.done) value.records[a.id].answer = previous.answer;
-        value.complete = moduleComplete(value, list);
+        value.complete = value.complete || moduleComplete(value, list);
       },
       !review,
     );
@@ -527,6 +674,94 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       }
     }
     ui.answer = ordered;
+  }
+  function missionAction(action, value, repaint, focus) {
+    if (!missionStep) return;
+    if (action === 'match') {
+      const [left, right] = value.split('/').map(Number);
+      value = [missionStep.data.pairs[left][0], missionStep.data.pairs[right][1]];
+    }
+    const reason = missionStep.kind === 'review' ? find('#km-reason')?.value : undefined;
+    const choiceAt = Date.now();
+    const choosingFollowUp = missionStep.kind === 'review' && action === 'select';
+    if (choosingFollowUp) {
+      reviewChoice = value;
+      for (const option of root.querySelectorAll('button[data-kin="m-select"]'))
+        option.setAttribute('aria-pressed', String(option.dataset.value === value));
+      const submit = find('[data-kin="m-submit"]');
+      if (submit) submit.disabled = !reason?.trim();
+      find('#km-message')?.remove();
+    }
+    const settings = labSettings;
+    const submittedChoice =
+      missionStep.kind === 'review' && action === 'submit' ? reviewChoice : undefined;
+    const resetBefore = store.value.resets[mod.id] || 0;
+    const apply = (original) =>
+      updateMissionNode(
+        missionStep,
+        {
+          ...original,
+          ...(typeof reason === 'string' ? { reason } : {}),
+          ...(submittedChoice ? { selected: submittedChoice } : {}),
+          ...(missionStep.kind === 'review' && action === 'select' ? { choiceAt } : {}),
+          ...(missionStep.kind === 'lab' && settings && action !== 'range'
+            ? { values: settings }
+            : {}),
+        },
+        action,
+        value,
+      );
+    missionWrites = missionWrites.then(async () => {
+      if (!active) return;
+      let nextNode, redirect;
+      if (practice) nextNode = apply(missionNode);
+      else
+        await store.update(mod.id, (valueStore, latest) => {
+          if ((latest.resets[mod.id] || 0) > resetBefore) return;
+          const availableStep = missionNext(missionList, valueStore.mission, missionStep.id);
+          if (availableStep !== missionStep) {
+            redirect = availableStep.id;
+            return;
+          }
+          const mission = (valueStore.mission ??= { nodes: {} });
+          const nodes = (mission.nodes ??= {});
+          nextNode = nodes[missionStep.id] = apply(nodes[missionStep.id]);
+          mission.position = missionNext(missionList, mission).id;
+        });
+      if (!active) return;
+      if (redirect) {
+        location.hash = route(mod.id, redirect);
+        return;
+      }
+      if (!nextNode) return;
+      if (missionStep.kind === 'review')
+        nextNode.reason = find('#km-reason')?.value ?? nextNode.reason;
+      missionNode =
+        missionStep.kind === 'lab' && labSettings?.join() !== nextNode.values?.join()
+          ? updateMissionNode(missionStep, nextNode, 'range', labSettings)
+          : nextNode;
+      if (!repaint || choosingFollowUp) return;
+      if (
+        action === 'submit' &&
+        missionNode.done &&
+        !practice &&
+        ['interview', 'atlas', 'lab', 'signal'].includes(missionStep.kind)
+      ) {
+        location.hash = route(mod.id, missionList[missionList.indexOf(missionStep) + 1].id);
+        return;
+      }
+      render(
+        action === 'help'
+          ? '#kin-hint'
+          : ['experiment', 'submit'].includes(action)
+            ? '#km-message'
+            : action === 'examine'
+              ? '#kin-task-title'
+              : undefined,
+        focus,
+      );
+    });
+    return missionWrites;
   }
   function exportText() {
     const file = new Blob([ui.text || ''], { type: 'text/plain;charset=utf-8' });
@@ -571,7 +806,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       flush();
       await store.reset(value === 'all' ? undefined : value);
       if (!active) return;
-      if (page === 'activity' && (value === 'all' || value === mod.id)) location.hash = route();
+      if (mod && (value === 'all' || value === mod.id)) location.hash = route();
       else {
         current = page === 'repetition' ? undefined : current;
         render('#lesson-heading');
@@ -589,6 +824,10 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     if (action === 'review-item' || action === 'next-review') {
       flush();
       stepReview(value);
+      return;
+    }
+    if (page === 'mission' && action.startsWith('m-')) {
+      await missionAction(action.slice(2), value, true, previousFocus);
       return;
     }
     if (!current || ui.pending) return;
@@ -716,7 +955,8 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     (event) => {
       if (event.key !== KINETIC_KEY && event.key !== null) return;
       store.refresh();
-      if (page !== 'activity' && !current && !openPanel && !pendingDraft) render();
+      if (!['activity', 'mission'].includes(page) && !current && !openPanel && !pendingDraft)
+        render();
     },
     options,
   );

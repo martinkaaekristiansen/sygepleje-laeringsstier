@@ -118,6 +118,8 @@ function applyDraft(data, draft) {
     if ((record.draftAt || 0) <= draft.at) {
       record.draft = draft.text;
       record.draftAt = draft.at;
+      if (draft.id.endsWith('-mission-opfoelgning') && typeof draft.choice === 'string')
+        record.draftChoice = draft.choice;
     }
   } else if ((value.noteAt || 0) <= draft.at) {
     value.note = draft.text;
@@ -136,6 +138,9 @@ function readSnapshot(storage, checkpoints = []) {
           id,
           {
             complete: data.complete === true,
+            ...(data.mission && typeof data.mission === 'object' && !Array.isArray(data.mission)
+              ? { mission: { ...data.mission, nodes: asObject(data.mission.nodes) } }
+              : {}),
             position: typeof data.position === 'string' ? data.position : undefined,
             note: typeof data.note === 'string' ? data.note : '',
             noteAt: Number(data.noteAt) || 0,
@@ -212,7 +217,7 @@ export function openKineticStore({ storage, locks, notify = () => {} } = {}) {
   function update(module, change, active = true) {
     return write((data) => {
       const current = (data.modules[module] ??= { records: {} });
-      change(current);
+      change(current, data);
       if (active) data.last = module;
     });
   }

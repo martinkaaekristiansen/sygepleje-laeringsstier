@@ -39,7 +39,7 @@ export function patientIllustration(image, patient) {
 // exact drug model. Keys refer to local, opt-in diagram layers.
 const signalArt = {
   smerte: [
-    ['hud', 'Frie sensoriske nerveender i et hudsnit', 'Vævspåvirkning → fri nerveende', 'input'],
+    ['hud', 'Frie nerveender i et snit af huden', 'Vævspåvirkning → fri nerveende', 'input'],
     [
       'transmission',
       'To nervefibre, én med myelinskeder og én uden',
@@ -63,7 +63,7 @@ const signalArt = {
     [
       'synapse',
       'Principsnit af forbindelsen mellem to nerveceller',
-      'Analgesi og febernedsættelse',
+      'Lindring af smerte og feber',
       '',
     ],
     [
@@ -75,13 +75,13 @@ const signalArt = {
     [
       'tarm',
       'Snit af tarmvæg og tarmlumen med væske',
-      'Tarmmotilitet og væske i lumen',
+      'tarmens bevægelser og væske i lumen',
       'direction',
     ],
     [
       'atlas:knoglecelle',
       'Osteoklast, osteoblaster og osteocytter i et knoglesnit',
-      'Osteoklastrelateret resorption',
+      'Nedbrydning af knogle ved osteoklaster',
       'input',
     ],
   ],
@@ -107,7 +107,7 @@ const signalArt = {
     [
       'optagelse',
       'Hudlag, blødt væv og små blodkar',
-      'Lokal indgift og systemisk eksponering',
+      'Lokal indgift og optagelse i resten af kroppen',
       'direction',
     ],
   ],

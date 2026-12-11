@@ -130,12 +130,15 @@ async function solve(page, a) {
         /kinetic-(osteoporose|slidgigt|leddegigt|diskusprolaps|udfordring)\.js/.test(u),
       ),
     );
-    await page.getByRole('link', { name: 'Åbn Osteoporose', exact: true }).click();
+    await page
+      .getByRole('link', { name: 'Start · Hjælp Inger på benene igen', exact: true })
+      .waitFor();
+    await go(page, 'osteoporose', 'osteoporose-inger');
     await page.getByRole('heading', { name: 'Inger efter faldet' }).waitFor();
     await page.getByText('Inger fortæller', { exact: true }).click();
     await page.getByText(/Jeg har aldrig haft ondt/).waitFor();
     await page.getByRole('link', { name: 'Næste aktivitet →' }).click();
-    await page.getByRole('heading', { name: 'En knogle i fem niveauer' }).waitFor();
+    await page.getByRole('heading', { name: 'Fra hele knoglen til cellerne' }).waitFor();
     await action(page, 'zoom', '4').click();
     await page.getByRole('heading', { name: 'Knoglens remodellering' }).waitFor();
     const point = action(page, 'point', 'klast');
@@ -153,7 +156,7 @@ async function solve(page, a) {
     await page.goBack();
     await page.getByRole('heading', { name: 'Inger efter faldet' }).waitFor();
     await page.goForward();
-    await page.getByRole('heading', { name: 'En knogle i fem niveauer' }).waitFor();
+    await page.getByRole('heading', { name: 'Fra hele knoglen til cellerne' }).waitFor();
     await go(page, 'osteoporose', 'osteoporose-balance');
     const lab = all.find((a) => a.id === 'osteoporose-balance');
     await solve(page, lab);
@@ -201,11 +204,14 @@ async function solve(page, a) {
           .manual,
       key,
     );
+    if ((await page.locator('.km-menu').getAttribute('open')) === null)
+      await page.locator('.km-menu summary').click();
     await action(page, 'notes').click();
     await page.locator('#kin-own-note').fill('Thomas: følg nye sakrale symptomer.');
     const second = await context.newPage();
     await second.goto(base + route('slidgigt', 'slidgigt-plan'));
     await second.locator('#kin-task-title').waitFor();
+    await second.locator('.km-menu summary').click();
     await action(second, 'notes').click();
     await second.locator('#kin-own-note').fill('Erik vælger haven som mål.');
     await action(second, 'close').click();
@@ -372,9 +378,12 @@ async function solve(page, a) {
       .last()
       .evaluate((element) => element.remove());
     await snap(page, 'mobil');
+    await page.locator('.km-menu summary').click();
     await action(page, 'glossary').click();
     await page.getByRole('dialog').getByText('Cauda equina', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
+    if ((await page.locator('.km-menu').getAttribute('open')) === null)
+      await page.locator('.km-menu summary').click();
     await action(page, 'notes').click();
     await action(page, 'reset', 'osteoporose').click();
     await action(page, 'confirm-reset', 'osteoporose').click();
