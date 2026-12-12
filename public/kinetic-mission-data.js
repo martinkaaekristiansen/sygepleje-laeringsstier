@@ -134,6 +134,7 @@ export const missions = {
       question:
         'Følg signalet fra hoften til hjernen. Find det sted, hvor signalet starter efter bruddet.',
       target: 0,
+      assessment: 'Hvor starter smertesignalet efter bruddet?',
       prompt: 'Her starter signalet',
       feedback:
         'Bruddet skader vævet omkring knoglen. Frie nerveender reagerer på skaden og sender signalet videre.',
@@ -159,27 +160,31 @@ export const missions = {
     },
     plan: {
       title: 'Aftal det første toiletbesøg',
-      question:
-        'Inger vil gerne prøve at rejse sig. Vælg en plan, og brug et fund fra samtalen til at begrunde den.',
+      opening: 'Jeg vil gerne på toilettet, men jeg bliver lidt svimmel, når jeg rejser mig.',
+      resultQuote: ['Inger', 'Tak. Jeg vil gerne prøve igen, når svimmelheden er væk.'],
+      resultReason:
+        'Du tog hensyn til Ingers svimmelhed og risiko for at falde. Følg behandlingsplanen, og vurder smerte og svimmelhed, før hun prøver igen.',
+      basisRetry:
+        'Du har valgt en sikker handling. Se på begrundelsen igen. Hvad fortalte Inger, som kan gøre det farligt at rejse sig alene?',
       evidence: 'maal',
       choices: [
         choice(
           'stoette',
-          'Spørg om smerte og svimmelhed. Aftal hjælp ved oprejsning.',
+          'Spørge ind til smerter og svimmelhed og hjælpe Inger med at rejse sig sikkert.',
           true,
-          'Da Inger kommer op at sidde, bliver hun svimmel. I holder pause. Hun vil gerne prøve igen med støtte, når hun er klar.',
+          'Du hjælper Inger op at sidde. Hun bliver svimmel, så I holder en pause.',
         ),
         choice(
           'alene',
-          'Lad Inger prøve at gå alene med rollatoren.',
+          'Lade Inger gå alene med rollatoren.',
           false,
-          'Inger er usikker og vil helst have støtte første gang. Find ud af, om hun er svimmel, før hun rejser sig.',
+          'Vent med at lade Inger gå alene. Svimmelheden øger risikoen for at falde. Vælg en handling, hvor du først vurderer hendes tilstand og tilbyder støtte.',
         ),
         choice(
           'seng',
-          'Udskyd al bevægelse, til hun ikke længere har ondt.',
+          'Lade Inger blive i sengen, indtil smerterne er væk.',
           false,
-          'Inger har stadig brug for at komme op på en tryg måde. Aftal støtte og tilpas aktiviteten til hendes smerter og plan.',
+          'Undersøg, hvad der gør det sikkert for Inger at komme op. Tilpas støtten til smerterne og behandlingsplanen.',
         ),
       ],
       information:
@@ -189,8 +194,9 @@ export const missions = {
     },
     review: {
       title: 'Se, om hjælpen virker',
+      saveLabel: 'Gem planen for næste toiletbesøg',
       question:
-        'Efter en pause sidder Inger trygt. Hun bliver igen lidt svimmel, da hun rejser sig. Hvad vil du justere?',
+        'Efter en pause sidder Inger trygt. Hun bliver igen lidt svimmel, da hun rejser sig.',
       choices: [
         choice(
           'juster',
@@ -322,6 +328,7 @@ missions.slidgigt = {
   },
   signal: {
     title: 'Følg et signal fra Eriks knæ',
+    assessment: 'Hvor kan signalet dæmpes eller forstærkes på vej til hjernen?',
     question:
       'Følg signalet ind i rygmarven og op til hjernen. Find det sted, hvor signalet kan blive dæmpet eller forstærket, før det når hjernen.',
     target: 2,
@@ -349,8 +356,7 @@ missions.slidgigt = {
   },
   plan: {
     title: 'Lav en plan for vejen tilbage i haven',
-    question:
-      'Erik vil dyrke tomater. Vælg et første skridt, og brug hans egne mål til at begrunde det.',
+    question: 'Erik vil dyrke tomater igen. Han er usikker på, hvor meget knæet kan holde til.',
     evidence: 'maal',
     choices: [
       choice(
@@ -379,8 +385,9 @@ missions.slidgigt = {
   },
   review: {
     title: 'Tilpas planen efter den første tur',
+    saveLabel: 'Gem aftalen om næste tur',
     question:
-      'Turen til haven gav mening for Erik. Trappen gav ham mere smerte. Hvad vil du ændre?',
+      'Erik vil gerne prøve en tur mere. Han tænker på, om der er en lettere vej end trappen.',
     choices: [
       choice(
         'tilpas',
@@ -507,6 +514,7 @@ missions.leddegigt = {
   },
   signal: {
     title: 'Følg smerte fra Louises finger',
+    assessment: 'Hvor kan betændelsen først gøre en nerve mere følsom?',
     question:
       'Følg signalet til hjernen. Find det første sted, hvor betændelsen ved leddet kan gøre en nerve mere følsom.',
     target: 0,
@@ -536,7 +544,7 @@ missions.leddegigt = {
   plan: {
     title: 'Aftal, hvilken hjælp Louise har brug for',
     question:
-      'Louise vil gerne gøre mest muligt selv. Vælg en plan, og brug hendes mål til at begrunde den.',
+      'Louise vil helst klare påklædning og madlavning selv. Nogle af de små greb er svære lige nu.',
     evidence: 'maal',
     choices: [
       choice(
@@ -565,8 +573,8 @@ missions.leddegigt = {
   },
   review: {
     title: 'Følg op på hverdagen med Louise',
-    question:
-      'Knaplukkeren hjælper. Louise bliver træt, når hun står længe og laver mad. Hvilken aftale passer nu?',
+    saveLabel: 'Gem det, du vil følge sammen med Louise',
+    question: 'Louise bliver træt, når hun står længe og laver mad.',
     choices: [
       choice(
         'fordel',
@@ -731,6 +739,7 @@ missions.diskusprolaps = {
   },
   signal: {
     title: 'Følg, hvordan en irriteret rod kan give et jag i foden',
+    assessment: 'Hvilken del af signalvejen forbinder ryggen med foden?',
     question:
       'Følg signalet mod hjernen. Find den del af signalvejen, der forbinder ryggen med foden.',
     target: 1,
@@ -765,8 +774,7 @@ missions.diskusprolaps = {
   },
   plan: {
     title: 'Find en tryg måde at være i bevægelse',
-    question:
-      'Thomas vil gerne sove bedre og bevæge sig lidt mere. Vælg en første aftale, og begrund den med hans mål.',
+    question: 'Thomas vil gerne sove bedre og bevæge sig lidt mere.',
     evidence: 'maal',
     choices: [
       choice(
@@ -795,8 +803,8 @@ missions.diskusprolaps = {
   },
   review: {
     title: 'Følg funktionen, når Thomas prøver planen',
-    question:
-      'Sammenlign med det første møde. Udforsk, hvad der hjælper ham trygt videre, og hvilke forandringer der skal føre til hurtig handling.',
+    saveLabel: 'Gem det, du vil følge hos Thomas',
+    question: 'Du møder Thomas igen. Sammenlign, hvordan han bevæger sig nu, med det første møde.',
     choices: [
       choice(
         'sammenlign',

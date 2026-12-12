@@ -54,19 +54,21 @@ await writeFile(
 );
 await writeFile('dist/.nojekyll', '');
 
-// Serve the walkthrough independently of the student's fingerprinted runtime.
-const gallery = 'docs/codex-naar-kroppen-svigter/visuel-opgradering';
-const galleryReady = await stat(`${gallery}/galleri.html`).then(
-  (entry) => entry.isFile(),
-  (error) => {
-    if (error.code !== 'ENOENT') throw error;
-    return false;
-  },
-);
-if (galleryReady) {
-  await mkdir('dist/visuel-opgradering', { recursive: true });
-  await cp(`${gallery}/galleri.html`, 'dist/visuel-opgradering/index.html');
-  await cp(`${gallery}/billeder`, 'dist/visuel-opgradering/billeder', { recursive: true });
+// Publish the walkthroughs independently of the fingerprinted game assets.
+for (const name of ['visuel-opgradering', 'ux-guidet-gameplay']) {
+  const gallery = `docs/codex-naar-kroppen-svigter/${name}`;
+  const ready = await stat(`${gallery}/galleri.html`).then(
+    (entry) => entry.isFile(),
+    (error) => {
+      if (error.code !== 'ENOENT') throw error;
+      return false;
+    },
+  );
+  if (ready) {
+    await mkdir(`dist/${name}`, { recursive: true });
+    await cp(`${gallery}/galleri.html`, `dist/${name}/index.html`);
+    await cp(`${gallery}/billeder`, `dist/${name}/billeder`, { recursive: true });
+  }
 }
 await mkdir('artifacts', { recursive: true });
 await writeFile(

@@ -9,6 +9,7 @@ import { missions, stages } from '../public/kinetic-mission-data.js';
 import {
   checkMissionStep,
   experimentKey,
+  missionFlow,
   missionNext,
   missionSteps,
   updateMissionNode,
@@ -57,25 +58,91 @@ test('alle krævede fund kan undersøges på eksisterende atlasplader, og forsø
   }
 });
 
-test('laboratoriet kræver forskellige observerede resultater og en relevant sammenligning', () => {
+function attempt(step, node, values, prediction) {
+  node = updateMissionNode(step, node, 'range', values);
+  node = updateMissionNode(step, node, 'advance');
+  node = updateMissionNode(step, node, 'predict', prediction);
+  return updateMissionNode(step, node, 'experiment');
+}
+
+test('laboratoriet kræver guidede forsøg, en forudsigelse og samme belastning på begge udsnit', () => {
   const lab = path(bone, 'laboratorium');
-  let node = updateMissionNode(lab, {}, 'range', [1, 0]);
-  node = updateMissionNode(lab, node, 'predict', 'lige');
-  node = updateMissionNode(lab, node, 'experiment');
+  assert.equal(updateMissionNode(lab, {}, 'experiment').trial, undefined);
+  let node = attempt(lab, {}, [1, 0], 'lige');
   assert.equal(node.trial.correct, false);
   assert.equal(node.results, undefined);
-  node = updateMissionNode(lab, node, 'predict', 'tab');
-  node = updateMissionNode(lab, node, 'experiment');
+  node = updateMissionNode(lab, node, 'ack');
+  node = attempt(lab, node, [1, 0], 'tab');
   assert.equal(checkMissionStep(lab, node), false);
-  node = updateMissionNode(lab, node, 'lab-action', 'belast/10');
-  node = updateMissionNode(lab, node, 'range', [0, 0]);
-  node = updateMissionNode(lab, node, 'predict', 'lige');
-  node = updateMissionNode(lab, node, 'experiment');
+  assert.equal(updateMissionNode(lab, node, 'lab-action', 'belast').actions, undefined);
+  node = updateMissionNode(lab, node, 'ack');
+  assert.equal(missionFlow(lab, node).goal.id, 'lige');
+  node = attempt(lab, node, [0, 0], 'lige');
+  node = updateMissionNode(lab, node, 'ack');
+  node = updateMissionNode(lab, node, 'lab-action', 'belast');
+  assert.equal(missionFlow(lab, node).part, 'comparison-result');
+  assert.equal(updateMissionNode(lab, node, 'submit').done, undefined);
+  node = updateMissionNode(lab, node, 'ack');
   node = updateMissionNode(lab, node, 'help');
   node = updateMissionNode(lab, node, 'submit');
   assert.equal(node.done, true);
   assert.equal(node.method, 'vejledt');
   assert.deepEqual(node.results, ['tab', 'lige']);
+});
+
+test('en præcis forudsigelse kan stadig mangle forsøgets mål', () => {
+  const lab = path(missions.diskusprolaps, 'laboratorium');
+  let node = attempt(lab, {}, [1, 1], 'l5');
+  assert.deepEqual(node.trial, { key: '11', correct: true, reached: false, goal: 'l5' });
+  assert.equal(node.results, undefined);
+  node = updateMissionNode(lab, node, 'ack');
+  for (const [level, irritation, prediction, goal] of [
+    [1, 0, 'l5', 'l5'],
+    [2, 0, 'l4', 'l4'],
+    [1, 1, 'l5', 'lokal'],
+  ]) {
+    assert.equal(missionFlow(lab, node).goal.id, goal);
+    node = attempt(lab, node, [level, irritation], prediction);
+    assert.ok(node.trial.reached);
+    node = updateMissionNode(lab, node, 'ack');
+  }
+  assert.equal(missionFlow(lab, node).goal.id, 'sammenlign');
+});
+
+test('et usikkert valg stopper ved handlingen, og forkert begrundelse bevarer en sikker plan', () => {
+  const plan = path(bone, 'plan');
+  assert.match(missionFlow(plan, {}).missing, /Vælg en handling/);
+  let node = updateMissionNode(plan, {}, 'select', 'alene');
+  node = updateMissionNode(plan, node, 'advance');
+  assert.equal(node.issue.type, 'choice');
+  assert.equal(missionFlow(plan, node).part, 'choice');
+  assert.equal(updateMissionNode(plan, node, 'submit').done, undefined);
+  node = updateMissionNode(plan, node, 'select', 'stoette');
+  node = updateMissionNode(plan, node, 'advance');
+  assert.equal(missionFlow(plan, node).part, 'basis');
+  node = updateMissionNode(plan, node, 'basis', 'historie');
+  node = updateMissionNode(plan, node, 'submit');
+  assert.equal(node.issue.type, 'basis');
+  assert.equal(node.selected, 'stoette');
+  node = updateMissionNode(plan, node, 'edit');
+  assert.equal(node.basis, 'historie');
+  node = updateMissionNode(plan, node, 'advance');
+  node = updateMissionNode(plan, node, 'basis', 'maal');
+  assert.equal(updateMissionNode(plan, node, 'submit').method, 'selv');
+});
+
+test('guidet løsning retter ét trin ad gangen og gennemfører ikke aktiviteten', () => {
+  const plan = path(bone, 'plan');
+  let node = {};
+  for (let i = 0; i < 3; i++) node = updateMissionNode(plan, node, 'help');
+  node = updateMissionNode(plan, node, 'guide');
+  assert.equal(node.selected, 'stoette');
+  assert.equal(node.part, undefined);
+  node = updateMissionNode(plan, node, 'advance');
+  node = updateMissionNode(plan, node, 'guide');
+  assert.equal(node.basis, 'maal');
+  assert.equal(node.done, undefined);
+  assert.equal(updateMissionNode(plan, node, 'submit').method, 'vejledt');
 });
 
 test('parallelle smerteårsager kan forbindes i flere rækkefølger og kræver en patientobservation', () => {

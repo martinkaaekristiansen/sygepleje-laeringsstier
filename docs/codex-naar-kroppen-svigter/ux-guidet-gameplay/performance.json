@@ -1,0 +1,182 @@
+[
+  {
+    "version": "before",
+    "name": "plan",
+    "hydratedMs": 462,
+    "requests": 52,
+    "transferBytes": 595000,
+    "outside": 0
+  },
+  {
+    "version": "before",
+    "name": "plan",
+    "hydratedMs": 442,
+    "requests": 52,
+    "transferBytes": 595000,
+    "outside": 0
+  },
+  {
+    "version": "before",
+    "name": "plan",
+    "hydratedMs": 363,
+    "requests": 52,
+    "transferBytes": 595000,
+    "outside": 0
+  },
+  {
+    "version": "before",
+    "name": "plan",
+    "hydratedMs": 321,
+    "requests": 52,
+    "transferBytes": 595000,
+    "outside": 0
+  },
+  {
+    "version": "before",
+    "name": "plan",
+    "hydratedMs": 309,
+    "requests": 52,
+    "transferBytes": 595000,
+    "outside": 0
+  },
+  {
+    "version": "before",
+    "name": "laboratorium",
+    "hydratedMs": 404,
+    "requests": 53,
+    "transferBytes": 628478,
+    "outside": 0,
+    "keyboardMs": 119,
+    "sliderRequests": 5
+  },
+  {
+    "version": "before",
+    "name": "laboratorium",
+    "hydratedMs": 412,
+    "requests": 53,
+    "transferBytes": 628478,
+    "outside": 0,
+    "keyboardMs": 137,
+    "sliderRequests": 5
+  },
+  {
+    "version": "before",
+    "name": "laboratorium",
+    "hydratedMs": 366,
+    "requests": 53,
+    "transferBytes": 628478,
+    "outside": 0,
+    "keyboardMs": 126,
+    "sliderRequests": 5
+  },
+  {
+    "version": "before",
+    "name": "laboratorium",
+    "hydratedMs": 297,
+    "requests": 53,
+    "transferBytes": 628478,
+    "outside": 0,
+    "keyboardMs": 123,
+    "sliderRequests": 5
+  },
+  {
+    "version": "before",
+    "name": "laboratorium",
+    "hydratedMs": 358,
+    "requests": 53,
+    "transferBytes": 628478,
+    "outside": 0,
+    "keyboardMs": 87,
+    "sliderRequests": 5
+  },
+  {
+    "version": "after",
+    "name": "plan",
+    "hydratedMs": 354,
+    "requests": 53,
+    "transferBytes": 624791,
+    "outside": 0
+  },
+  {
+    "version": "after",
+    "name": "plan",
+    "hydratedMs": 327,
+    "requests": 53,
+    "transferBytes": 624791,
+    "outside": 0
+  },
+  {
+    "version": "after",
+    "name": "plan",
+    "hydratedMs": 328,
+    "requests": 53,
+    "transferBytes": 624791,
+    "outside": 0
+  },
+  {
+    "version": "after",
+    "name": "plan",
+    "hydratedMs": 323,
+    "requests": 53,
+    "transferBytes": 624791,
+    "outside": 0
+  },
+  {
+    "version": "after",
+    "name": "plan",
+    "hydratedMs": 261,
+    "requests": 53,
+    "transferBytes": 624791,
+    "outside": 0
+  },
+  {
+    "version": "after",
+    "name": "laboratorium",
+    "hydratedMs": 346,
+    "requests": 54,
+    "transferBytes": 658269,
+    "outside": 0,
+    "keyboardMs": 71,
+    "sliderRequests": 0
+  },
+  {
+    "version": "after",
+    "name": "laboratorium",
+    "hydratedMs": 368,
+    "requests": 54,
+    "transferBytes": 658269,
+    "outside": 0,
+    "keyboardMs": 66,
+    "sliderRequests": 0
+  },
+  {
+    "version": "after",
+    "name": "laboratorium",
+    "hydratedMs": 404,
+    "requests": 54,
+    "transferBytes": 658269,
+    "outside": 0,
+    "keyboardMs": 55,
+    "sliderRequests": 0
+  },
+  {
+    "version": "after",
+    "name": "laboratorium",
+    "hydratedMs": 401,
+    "requests": 54,
+    "transferBytes": 658269,
+    "outside": 0,
+    "keyboardMs": 48,
+    "sliderRequests": 0
+  },
+  {
+    "version": "after",
+    "name": "laboratorium",
+    "hydratedMs": 332,
+    "requests": 54,
+    "transferBytes": 658269,
+    "outside": 0,
+    "keyboardMs": 79,
+    "sliderRequests": 0
+  }
+]

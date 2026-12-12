@@ -87,11 +87,13 @@ test('only runtime documentation and published gallery files deploy', (t) => {
   assert.equal(make(['docs/old/report.md']).validate, false);
   assert.equal(make(['docs/help.html']).deploy, true);
   assert.equal(make(['docs/help.html']).full, true);
-  const gallery = 'docs/codex-naar-kroppen-svigter/visuel-opgradering/';
-  assert.equal(make([gallery + 'galleri.html']).deploy, true);
-  assert.equal(make([gallery + 'billeder/desktop-after-hero.webp']).deploy, true);
-  assert.equal(make([gallery + 'galleri.html']).full, false);
-  assert.equal(make([gallery + 'README.md']).deploy, false);
+  for (const name of ['visuel-opgradering', 'ux-guidet-gameplay']) {
+    const gallery = `docs/codex-naar-kroppen-svigter/${name}/`;
+    assert.equal(make([gallery + 'galleri.html']).deploy, true);
+    assert.equal(make([gallery + 'billeder/desktop-after-hero.webp']).deploy, true);
+    assert.equal(make([gallery + 'galleri.html']).full, false);
+    assert.equal(make([gallery + 'README.md']).deploy, false);
+  }
 });
 test('selectors retain union of CSS, transitive logic, core and unknown changes', (t) => {
   const f = fixture(t);
