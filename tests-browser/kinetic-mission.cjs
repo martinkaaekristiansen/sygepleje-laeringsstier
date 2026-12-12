@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict');
 const { mkdir, writeFile } = require('node:fs/promises');
-const { chromium, devices } = require('playwright');
+const playwright = require('playwright');
+const { devices } = playwright;
+const engine = process.env.KINETIC_BROWSER || 'chromium';
 
 const base = process.env.APP_URL || 'http://127.0.0.1:3000/';
 const game = '#/sti/naar-kroppen-svigter/';
@@ -34,6 +36,17 @@ const stage = async (page, module, id) => {
 };
 const save = (page) => page.evaluate((name) => JSON.parse(localStorage.getItem(name)), key);
 const primary = (page) => page.locator('.km-footer .primary');
+const part = (page, name) => page.locator(`[data-km-part="${name}"]`).waitFor();
+const choose = (page, action, value) =>
+  page.locator(`label:has(input[data-km-choice="${action}"][value="${value}"])`).click();
+async function missing(page, message) {
+  const hint = page.locator('#km-next-note');
+  await hint.getByText(message).waitFor();
+  await primary(page).click();
+  await page.waitForFunction(
+    () => document.querySelector('#km-next-note') === document.activeElement,
+  );
+}
 const goNext = async (page, module, id) => {
   await primary(page).click();
   await stage(page, module, id);
@@ -99,44 +112,62 @@ async function capture(page, module, id, mobile) {
 
 async function atlas(page, data, mobile) {
   for (const [index, item] of data.findings.entries()) {
-    const [view] = item.id.split('/');
-    const definition = data.views.find(({ id }) => id === view);
-    const layer = button(page, 'view', view);
-    if ((await layer.getAttribute('aria-pressed')) !== 'true') {
-      await layer.click();
-      await page.waitForFunction(
-        (id) =>
-          document
-            .querySelector(`button[data-kin="m-view"][data-value="${id}"]`)
-            ?.getAttribute('aria-pressed') === 'true',
-        view,
-      );
-    }
-    if (!index && mobile && !definition.options.zoom) {
-      const pin = page.locator(`.kin-pin[data-value="${item.id}"]`);
+    const pin = page.locator(`[data-km-pin][data-value="${item.id}"]`);
+    if (!index && mobile) {
       await pin.scrollIntoViewIfNeeded();
       const box = await pin.boundingBox();
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    } else await button(page, 'inspect', item.id).click();
+    } else if (index === 1) {
+      const list = page.locator('details[data-km-details="atlas-controls"]');
+      if (!((await list.getAttribute('open')) !== null)) await list.locator('summary').click();
+      await page.locator(`.km-structures button[data-value="${item.id}"]`).focus();
+      await page.keyboard.press('Enter');
+    } else await pin.focus().then(() => page.keyboard.press('Enter'));
     await page.locator('#km-message').getByText(item.text, { exact: false }).waitFor();
   }
 }
 
-async function experiment(page, data) {
-  const actionKeys = new Set();
-  for (const outcomes of data.experiments) {
-    const [value, state] = Object.entries(data.variants).find(([, v]) =>
-      outcomes.includes(v.outcome),
-    );
-    for (const [i, position] of [...value].entries()) {
-      const input = page.locator(`[data-km-range="${i}"]`);
-      if ((await input.inputValue()) !== position) await input.fill(position);
+async function settings(page, value) {
+  for (const [i, position] of [...value].entries()) {
+    const input = page.locator(`[data-km-range="${i}"]`);
+    if ((await input.inputValue()) !== position) {
+      await input.focus();
+      await input.press('Home');
+      for (let j = 0; j < +position; j++) await input.press('ArrowRight');
     }
-    await button(page, 'predict', state.outcome).click();
-    await button(page, 'experiment').click();
+    assert.equal(await input.inputValue(), position);
+  }
+}
+
+async function experiment(page, data, guides) {
+  for (const goal of guides) {
+    await page.getByRole('heading', { name: goal.title }).waitFor();
+    if (!goal.outcomes) {
+      await primary(page).click();
+      if (goal.id === 'bevaeg') {
+        await page.getByText('Raskt knæ, bøjet', { exact: true }).waitFor();
+        await primary(page).click();
+        await page.getByText('Raskt knæ, strakt', { exact: true }).waitFor();
+      } else {
+        await page.locator('.km-side-by-side figure').last().waitFor();
+        assert.equal(await page.locator('.km-side-by-side figure').count(), 2);
+      }
+      await part(page, 'comparison-result');
+      await primary(page).click();
+      continue;
+    }
+    const [value, state] = Object.entries(data.variants).find(([key, result]) =>
+      goal.keys ? goal.keys.includes(key) : goal.outcomes.includes(result.outcome),
+    );
+    await settings(page, value);
+    await primary(page).click();
+    await part(page, 'prediction');
+    await choose(page, 'predict', state.outcome);
+    await primary(page).click();
     await page.locator('#km-message').getByText(state.text, { exact: true }).waitFor();
     if (state.overlays?.includes('immun')) {
-      await page.locator('.km-lab-plates').scrollIntoViewIfNeeded();
+      await page.locator('.kin-immune-signal').first().waitFor();
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.waitForFunction(
         () =>
           getComputedStyle(document.querySelector('.kin-immune-signal')).animationName ===
@@ -152,17 +183,18 @@ async function experiment(page, data) {
       );
       await page.emulateMedia({ reducedMotion: 'no-preference' });
     }
-    for (const action of data.actions || []) {
-      const tool = button(page, 'lab-action', action.id + '/' + value);
-      if (!actionKeys.has(action.id) && (await tool.isEnabled())) {
-        await tool.click();
-        actionKeys.add(action.id);
-      }
-    }
+    await primary(page).click();
   }
+  await part(page, 'lab-wrap');
+  await page.getByRole('button', { name: 'Udforsk modellen frit' }).click();
+  await page.getByRole('heading', { name: 'Udforsk modellen' }).waitFor();
+  const priorRanges = await page.locator('[data-km-range]').count();
+  assert.equal(priorRanges, data.controls.length);
+  await primary(page).click();
+  await page.getByRole('heading', { name: 'Forklar det, du så' }).waitFor();
 }
 
-async function completePatient(browser, module, data, mobile) {
+async function completePatient(browser, module, data, mobile, guides) {
   const context = await browser.newContext(
     mobile
       ? { ...devices['Pixel 5'], reducedMotion: 'reduce' }
@@ -176,15 +208,15 @@ async function completePatient(browser, module, data, mobile) {
   try {
     await page.goto(base + game + module + '/mission-plan');
     await stage(page, module, 'mission-samtale');
-    assert.ok(await primary(page).isDisabled());
-    assert.equal(await page.locator('.km-progress li').count(), 4);
+    await missing(page, data.questions[0].ask);
+    assert.equal(await page.locator('.km-progress-line progress').getAttribute('max'), '4');
     const article = (id) => capture(page, module, id, mobile);
     await article('samtale');
     for (const [i, { id }] of data.questions.entries()) {
       if (!i && !mobile) {
         await button(page, 'ask', id).focus();
         await page.keyboard.press('Enter');
-        await page.locator('#km-message').waitFor();
+        await page.locator('.km-turn').waitFor();
         await page.reload();
         await page.locator('#kin-task-title').waitFor();
         assert.ok(
@@ -197,23 +229,31 @@ async function completePatient(browser, module, data, mobile) {
     await atlas(page, data.atlas, mobile);
     await goNext(page, module, 'mission-laboratorium');
     await article('laboratorium');
-    await experiment(page, data.lab);
+    await experiment(page, data.lab, guides[data.lab.scene]);
     await goNext(page, module, 'mission-smerten');
     await article('smerten');
-    for (const i of ['0', '1', '2', '3', String(data.signal.target)])
+    for (const i of ['0', '1', '2', '3']) {
+      if (i === '3' && mobile) {
+        const pulse = page.locator('.kin-flow-pulse').first();
+        if (await pulse.count())
+          assert.equal(await pulse.evaluate((el) => getComputedStyle(el).animationName), 'none');
+      }
       await button(page, 'signal', i).click();
+    }
     if (mobile) {
       const pulse = page.locator('.kin-flow-pulse').first();
       if (await pulse.count())
         assert.equal(await pulse.evaluate((el) => getComputedStyle(el).animationName), 'none');
     }
-    await button(page, 'signal-guess').click();
+    await choose(page, 'signal-guess', String(data.signal.target));
+    await primary(page).click();
+    await part(page, 'result');
     await goNext(page, module, 'mission-forklaring');
     await article('forklaring');
     if (module === 'osteoporose') {
       // Illustrate checking a hypothesis that fails, then using guided help.
       await button(page, 'help').click();
-      await page.locator('#kin-hint').getByText('Hjælp 1 af 3').waitFor();
+      await page.locator('#kin-hint').getByText('Faglig hjælp 1 af 3').waitFor();
     }
     const remaining = new Set(data.chain.cards.map(({ id }) => id));
     while (remaining.size) {
@@ -224,20 +264,54 @@ async function completePatient(browser, module, data, mobile) {
       await button(page, 'add', node).click();
       remaining.delete(node);
     }
-    await button(page, 'basis', data.chain.evidence).click();
     await primary(page).click();
-    await page.locator('#km-message').getByText(data.chain.feedback, { exact: true }).waitFor();
+    await part(page, 'basis');
+    assert.equal(await page.locator('.km-chain ol li').count(), data.chain.cards.length);
+    await choose(page, 'basis', data.chain.evidence);
+    await primary(page).click();
+    await page.locator('.km-result-copy').getByText(data.chain.feedback, { exact: true }).waitFor();
     await goNext(page, module, 'mission-plan');
     await article('plan');
     const good = data.plan.choices.filter((choice) => choice.good).at(-1);
-    await button(page, 'select', good.id).click();
-    await button(page, 'basis', data.plan.evidence).click();
+    if (module === 'osteoporose') {
+      await missing(page, 'Vælg en handling for at fortsætte.');
+      await choose(page, 'select', 'alene');
+      await primary(page).click();
+      await page
+        .getByRole('alert')
+        .getByText(/Svimmelheden øger risikoen for at falde/)
+        .waitFor();
+      assert.equal(await page.locator('[data-km-part="result"]').count(), 0);
+    }
+    await choose(page, 'select', good.id);
     await primary(page).click();
-    await page.locator('#km-message').getByText(good.response, { exact: true }).waitFor();
+    await part(page, 'basis');
+    if (module === 'osteoporose') {
+      await choose(page, 'basis', 'historie');
+      await primary(page).click();
+      await page
+        .getByRole('status')
+        .getByText(/Du har valgt en sikker handling/)
+        .waitFor();
+      await page.goBack();
+      await part(page, 'choice');
+      assert.ok(await page.locator('input[value="stoette"]').isChecked());
+      await primary(page).click();
+      await part(page, 'basis');
+      assert.ok(await page.locator('input[value="historie"]').isChecked());
+      await page.reload();
+      await part(page, 'basis');
+      assert.ok(await page.locator('input[value="historie"]').isChecked());
+    }
+    await choose(page, 'basis', data.plan.evidence);
+    await primary(page).click();
+    await page.locator('.km-result-copy').getByText(good.response, { exact: true }).waitFor();
     await goNext(page, module, 'mission-opfoelgning');
     await article('opfoelgning');
     await page.getByText(good.response, { exact: true }).waitFor();
-    await button(page, 'select', data.review.choices.find(({ good }) => good).id).click();
+    await choose(page, 'select', data.review.choices.find(({ good }) => good).id);
+    await primary(page).click();
+    await part(page, 'note');
     await page.locator('#km-reason').fill('Jeg følger patientens symptomer og funktionsændring.');
     if (module === 'osteoporose') {
       await page.reload();
@@ -256,14 +330,14 @@ async function completePatient(browser, module, data, mobile) {
         .locator('.km-workspace [role="alert"]')
         .getByText(data.acute.alert, { exact: true })
         .waitFor();
-      await button(page, 'select', 'vent').click();
+      await choose(page, 'select', 'vent');
       await primary(page).click();
       await page
         .locator('.km-workspace [role="alert"]')
         .getByText(/Kontakt akut lægelig hjælp nu/)
         .waitFor();
       assert.ok((await page.locator('.km-footer a.primary').count()) === 0);
-      await button(page, 'select', 'akut').click();
+      await choose(page, 'select', 'akut');
       await primary(page).click();
       await page.locator('.km-acute-atlas svg').waitFor();
     }
@@ -276,7 +350,7 @@ async function completePatient(browser, module, data, mobile) {
     if (module === 'osteoporose') {
       const before = (await save(page)).modules[module].mission;
       assert.equal(before.nodes['mission-forklaring'].method, 'vejledt');
-      await page.getByText('Øv trinene igen', { exact: true }).click();
+      await page.getByText('Øv trinene, hvor du brugte hjælp', { exact: true }).click();
       await page.getByRole('link', { name: 'Øv Forklar symptomerne igen' }).click();
       await stage(page, module, 'mission-oev-forklaring');
       assert.equal(await page.locator('.km-chain ol li').count(), 0);
@@ -293,7 +367,9 @@ async function completePatient(browser, module, data, mobile) {
         .textContent()
         .catch(() => ''),
       JSON.stringify(
-        (await save(page))?.modules?.[module]?.mission?.nodes?.['mission-opfoelgning'],
+        (await save(page).catch(() => undefined))?.modules?.[module]?.mission?.nodes?.[
+          'mission-opfoelgning'
+        ],
       ),
     );
     throw error;
@@ -315,26 +391,36 @@ async function challenge(browser, cases) {
     for (const [index, a] of cases.entries()) {
       if (capturePath) await capture(page, mod, a.id + '-undersoeg', true);
       if (!a.critical) {
-        assert.ok(await button(page, 'examine').isDisabled());
+        await page.locator('#km-next-note').getByText(a.findings[0].ask).waitFor();
         for (const { id } of a.findings) await button(page, 'ask', id).click();
         await primary(page).click();
-        if (a.atlas) await button(page, 'inspect', a.atlas.id + '/' + a.atlas.target).click();
+        if (a.atlas) {
+          const pin = page.locator(`[data-km-pin][data-value="${a.atlas.id}/${a.atlas.target}"]`);
+          await pin.scrollIntoViewIfNeeded();
+          const box = await pin.boundingBox();
+          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+          await page.locator('[data-km-part="case-atlas"]').waitFor({ state: 'detached' });
+        }
       }
       if (a.type === 'matching') {
-        for (const i of a.pairs.keys()) await button(page, 'match', `${i}/${i}`).click();
+        for (const i of a.pairs.keys()) await choose(page, 'match', `${i}/${i}`);
       } else if (a.type === 'multi') {
         for (const { id } of a.options.filter(({ correct }) => correct))
-          await button(page, 'toggle', id).click();
+          await choose(page, 'toggle', id);
       } else {
         if (a.critical) {
           await page.getByRole('alert').getByText(a.alert, { exact: true }).waitFor();
-          await button(page, 'select', 'tid').click();
+          await choose(page, 'select', 'tid');
           await primary(page).click();
           await page.getByRole('alert').getByText(a.feedback, { exact: true }).waitFor();
         }
-        await button(page, 'select', a.options.find(({ correct }) => correct).id).click();
+        await choose(page, 'select', a.options.find(({ correct }) => correct).id);
       }
-      if (a.type !== 'matching' && !a.critical) await button(page, 'basis', a.relevant[0]).click();
+      if (a.type !== 'matching' && !a.critical) {
+        await primary(page).click();
+        await part(page, 'basis');
+        await choose(page, 'basis', a.relevant[0]);
+      }
       if (index === 0) await capture(page, mod, 'case', true);
       if (capturePath && !a.critical) await capture(page, mod, a.id + '-vurder', true);
       await primary(page).click();
@@ -394,7 +480,7 @@ async function migration(browser) {
     assert.equal(await page.locator('#kin-own-note').inputValue(), 'Min tidligere note');
     await page.keyboard.press('Escape');
     await button(page, 'ask', 'fald').click();
-    await page.locator('#km-message').waitFor();
+    await page.locator('.km-turn').waitFor();
     const state = await save(page);
     assert.deepEqual(state.modules.osteoporose.records, old.modules.osteoporose.records);
     assert.equal(state.modules.osteoporose.position, old.modules.osteoporose.position);
@@ -410,12 +496,13 @@ async function migration(browser) {
 (async () => {
   const { missions } = await import('../public/kinetic-mission-data.js');
   const { cases } = await import('../public/kinetic-mission-cases.js');
-  const browser = await chromium.launch();
+  const { labGuides } = await import('../public/kinetic-mission-guide.js');
+  const browser = await playwright[engine].launch();
   try {
     for (const [id, data] of Object.entries(missions)) {
-      await completePatient(browser, id, data, false);
+      await completePatient(browser, id, data, false, labGuides);
       if (id === 'osteoporose' || id === 'diskusprolaps')
-        await completePatient(browser, id, data, true);
+        await completePatient(browser, id, data, true, labGuides);
     }
     await challenge(browser, cases);
     await migration(browser);

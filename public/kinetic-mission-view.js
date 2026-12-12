@@ -2,428 +2,582 @@ import { esc } from './ui.js';
 import { atlasFrame, atlasPoints, illustration, sceneInfo } from './kinetic-anatomy.js';
 import { artURL, mechanismPlate, patientIllustration } from './kinetic-art.js';
 import { SOURCES } from './kinetic-content.js';
-import { button } from './kinetic-views.js';
 import { phaseNames } from './kinetic-mission-data.js';
-import { experimentKey, testExperiment } from './kinetic-mission-rules.js';
+import {
+  experimentKey,
+  guidedMove,
+  missionFlow,
+  missingFindings,
+} from './kinetic-mission-rules.js';
+import { labGuides, painStops, painTasks } from './kinetic-mission-guide.js';
 
+const has = (list, id) => list?.includes(id) || false;
 const press = (value) => `aria-pressed="${Boolean(value)}"`;
-const act = (event, text, value = '', extra = '') => button('m-' + event, text, value, extra);
-const detail = (text, label = 'Faglig fordybelse') =>
-  text ? `<details class="km-detail"><summary>${label}</summary><p>${esc(text)}</p></details>` : '';
-const paragraph = (text, style = '') => (text ? `<p class="${style}">${esc(text)}</p>` : '');
+const act = (event, text, value = '', extra = '') =>
+  `<button type="button" class="km-minor" data-kin="m-${event}" data-value="${esc(value)}" ${extra}>${esc(text)}</button>`;
+const text = (value, style = '') => (value ? `<p class="${style}">${esc(value)}</p>` : '');
+const quote = (speaker, copy) =>
+  copy ? `<blockquote><strong>${esc(speaker)}</strong><p>»${esc(copy)}«</p></blockquote>` : '';
+const detail = (title, body, key = '') =>
+  body
+    ? `<details class="km-detail" data-km-details="${esc(key || title)}"><summary>${esc(title)}</summary>${body}</details>`
+    : '';
+const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+const feedback = (copy, urgent = false, id = 'km-message') =>
+  copy
+    ? `<aside class="km-feedback${urgent ? ' km-urgent' : ''}" id="${id}" tabindex="-1" role="${urgent ? 'alert' : 'status'}">${text(copy)}</aside>`
+    : '';
 const asset = (file) =>
   file.startsWith('atlas:') ? 'kinetic-atlas-' + file.slice(6) : 'kinetic-proces-' + file;
 const image = (file) =>
   `<img alt="" decoding="async" src="${artURL(asset(file))}" width="156" height="115">`;
-const selected = (list, id) => list?.includes(id) || false;
-const notice = (text, urgent = false, id = 'km-message') =>
-  text
-    ? `<aside tabindex="-1" id="${id}" class="kin-annotation${urgent ? ' kin-alert' : ''}" role="${urgent ? 'alert' : 'status'}">${esc(text)}</aside>`
-    : '';
 
-function interview(mod, spec, node) {
-  const replies = spec.questions.filter(({ id }) => selected(node.evidence, id));
-  const open = replies.find(({ id }) => id === node.open);
-  return `<div class="km-interview">${patientIllustration(mod.image, mod.patient)}<div>
-    <blockquote>${esc(open?.reply || spec.opening)}</blockquote>
-    <div class="km-choices" role="group" aria-label="Spørg patienten">${spec.questions
-      .map(({ id, ask }) =>
-        act('ask', ask + (selected(node.evidence, id) ? ' ✓' : ''), id, press(node.open === id)),
+function options(action, label, rows, value, multiple = false) {
+  return `<fieldset class="km-options"><legend class="km-sr">${esc(label)}</legend>
+    ${rows
+      .map(
+        ([id, name]) => `<label class="km-option">
+      <input type="${multiple ? 'checkbox' : 'radio'}" name="km-${action}" data-km-choice="${action}" value="${esc(id)}" ${(multiple ? has(value, id) : value === id) ? 'checked' : ''}>
+      <span>${esc(name)}</span>
+    </label>`,
       )
-      .join('')}</div>
-    ${open ? notice('Nyt fund · ' + open.title) : ''}
-    </div></div>`;
+      .join('')}</fieldset>`;
+}
+
+function interview(patient, spec, node, complete) {
+  const gathered = spec.questions.filter(({ id }) => has(node.evidence, id));
+  const open = gathered.find(({ id }) => id === node.open);
+  return `${open ? `<div class="km-turn" tabindex="-1">${text(open.ask, 'km-reply-to')}${quote(patient, open.reply)}</div>` : quote(patient, spec.opening)}
+    ${
+      complete
+        ? `<h3>Det ved du nu</h3>${list(gathered.map(({ title }) => title))}`
+        : `<div class="km-question-list">${missingFindings(spec.questions, node)
+            .map(({ id, ask }) => act('ask', ask, id))
+            .join('')}</div>
+    ${gathered.length ? detail('Se det, du allerede har hørt', list(gathered.map(({ title }) => title)), 'interview') : ''}`
+    }`;
+}
+
+function placePins(points, frame) {
+  // Leave room around the markers at 320 px. Connect offset labels to the anatomy.
+  const width = 270;
+  const height = (width * frame.height) / frame.width;
+  const directions = [
+    0,
+    Math.PI,
+    Math.PI / 2,
+    -Math.PI / 2,
+    Math.PI / 4,
+    -Math.PI / 4,
+    (3 * Math.PI) / 4,
+    (-3 * Math.PI) / 4,
+  ];
+  const positions = [];
+  for (const point of points) {
+    const x = (point.x - frame.x) / frame.width;
+    const y = (point.y - frame.y) / frame.height;
+    const candidates = [0, 24, 46, 68].flatMap((radius) =>
+      directions.map((angle) => ({
+        left: Math.max(22, Math.min(width - 22, x * width + radius * Math.cos(angle))),
+        top: Math.max(22, Math.min(height - 22, y * height + radius * Math.sin(angle))),
+      })),
+    );
+    const location =
+      candidates.find(({ left, top }) =>
+        positions.every(
+          (pin) =>
+            Math.hypot(left - (pin.left * width) / 100, top - (pin.top * height) / 100) >= 45,
+        ),
+      ) || candidates[0];
+    positions.push({
+      ...point,
+      x: x * 100,
+      y: y * 100,
+      left: (location.left * 100) / width,
+      top: (location.top * 100) / height,
+    });
+  }
+  return positions;
 }
 
 function annotatedPlate(view, node, findings) {
-  const options = view.options;
-  const points = atlasPoints(view.scene, options).filter(
-    ({ id }) => !view.only || view.only.includes(id),
+  const configuration = view.options;
+  const frame = atlasFrame(configuration.zoom);
+  const points = atlasPoints(view.scene, configuration).filter(
+    ({ x, y }) =>
+      x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= frame.y + frame.height,
   );
-  const ids = points.map(({ id }) => id);
   const focused = points.find(({ id }) => node.open === view.id + '/' + id);
-  const frame = atlasFrame(options.zoom);
-  const pins = points
-    .map(({ id, x, y }, i) => {
-      const left = ((x - frame.x) / frame.width) * 100;
-      const top = ((y - frame.y) / frame.height) * 100;
-      if ([left, top].some((n) => n < 0 || n > 100)) return '';
-      return `<span class="kin-pin" data-kin="m-inspect" data-value="${view.id}/${id}" style="--x:${left}%;--y:${top}%" aria-hidden="true" tabindex="-1">${i + 1}</span>`;
-    })
+  const controls = placePins(points, frame).map(({ id, label, x, y, left, top }, number) => {
+    const key = view.id + '/' + id;
+    const name = findings.find((item) => item.id === key)?.title || label;
+    const found = has(node.evidence, key);
+    return { key, name, found, x, y, left, top, number: number + 1 };
+  });
+  const pins = controls
+    .map(
+      ({ key, name, found, left, top, number }) =>
+        `<button type="button" class="kin-pin km-pin" data-kin="m-inspect" data-value="${esc(key)}" data-km-pin aria-label="${esc(name + (found ? ', undersøgt' : ''))}" style="--x:${left}%;--y:${top}%">${found ? '✓' : number}</button>`,
+    )
     .join('');
-  const target = findings.find(({ id }) => id === node.open);
-  const explanation = target?.text || focused?.detail;
-  return `<div class="km-atlas"><div>
-    <div class="kin-plate">${illustration(view.scene, { ...options, selected: focused?.id, markers: ids })}${pins}</div>
-    <p class="km-atlas-caption">${esc(sceneInfo(view.scene).title)}</p></div><div class="km-atlas-notes">
-    ${focused ? notice((target?.title || focused.label) + ' · ' + explanation) : paragraph('Tryk på et nummer på billedet, eller vælg en struktur her.', 'kin-small')}
-    <div class="km-structures" role="group" aria-label="Strukturer i billedet">${points
-      .map(({ id, label }, i) => {
-        const key = view.id + '/' + id;
-        const found = selected(node.evidence, key) && findings.some((entry) => entry.id === key);
-        return act(
-          'inspect',
-          `${i + 1}. ${findings.find((finding) => finding.id === key)?.title || label}${found ? ' ✓' : ''}`,
-          key,
-          press(key === node.open),
-        );
-      })
-      .join('')}</div></div></div>`;
+  const lines = controls.filter(({ x, y, left, top }) => Math.hypot(x - left, y - top) > 0.1);
+  const anchors = lines.length
+    ? `<svg class="km-anchor-lines" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none">
+    ${lines.map(({ x, y, left, top }) => `<line x1="${x}" y1="${y}" x2="${left}" y2="${top}"/><ellipse cx="${x}" cy="${y}" rx="0.7" ry="0.9"/>`).join('')}</svg>`
+    : '';
+  return `<div class="km-atlas"><figure>
+    <div class="kin-plate" data-km-retain="atlas-${esc(view.id)}">${illustration(view.scene, { ...configuration, selected: focused?.id })}${anchors}${pins}</div>
+    <figcaption class="km-atlas-caption">${esc(sceneInfo(view.scene).title)}</figcaption></figure>
+    ${detail('Vælg en struktur på en liste', `<div class="km-structures">${controls.map(({ key, name, found }) => act('inspect', name + (found ? ' ✓' : ''), key)).join('')}</div>`, 'atlas-controls')}
+  </div>`;
+}
+function atlas(data, node, target) {
+  const [lastView, lastPoint] = (node.open || '').split('/');
+  const active =
+    data.views.find(({ id }) => id === (node.view || target?.id.split('/')[0] || lastView)) ||
+    data.views[0];
+  const found = data.findings.find(({ id }) => id === node.open);
+  const other = lastView && data.views.find(({ id }) => id === lastView);
+  const chosen =
+    other && atlasPoints(other.scene, other.options).find(({ id }) => id === lastPoint);
+  return `${found || chosen ? feedback('Du fandt ' + (found?.title || chosen.label).toLocaleLowerCase('da') + '. ' + (found?.text || chosen.detail)) : ''}
+    ${annotatedPlate(active, node, data.findings)}
+    ${target && target.id.split('/')[0] !== active.id ? act('view', 'Vis udsnittet til opgaven', target.id.split('/')[0]) : ''}
+    ${detail('Se andre udsnit', `<div class="km-inline">${data.views.map((v) => act('view', v.label, v.id, press(v === active))).join('')}</div>`, 'atlas-views')}`;
 }
 
-function atlas(data, node) {
-  const selectedView = data.views.find(({ id }) => id === node.view) || data.views[0];
-  return `<div class="km-inline" role="group" aria-label="Vælg udsnit">${data.views
-    .map((v) => act('view', v.label, v.id, press(v === selectedView)))
-    .join('')}</div>
-    ${annotatedPlate(selectedView, node, data.findings)}`;
+function plate(scene, config, label) {
+  return `<figure>${illustration(scene, config)}<figcaption>${esc(label)}</figcaption></figure>`;
 }
-
-export function labFigure(data, node, values = node.values) {
-  const key = experimentKey(data, values);
-  const result = data.variants[key];
-  const condition = result.condition;
-  const view = result.scene || data.scene;
-  const overlays = [
-    ...(result.overlays || []),
-    ...(node.displayAction === 'belast' ? ['belast'] : []),
-  ];
-  const resultPlate = illustration(view, { condition, overlays, motion: result.motion });
-  const comparison = node.displayAction === 'belast' || node.displayAction === 'sammenlign';
-  const movement = node.displayAction === 'bevaeg';
-  const trial = node.trial?.key === key ? node.trial : null;
+export function labFigure(data, node, flow) {
+  const trial = flow.part === 'lab-result' ? node.trial : null;
+  const showCurrent = node.free || trial || ['lab-wrap', 'comparison-result'].includes(flow.part);
+  const key = trial?.key || experimentKey(data, showCurrent ? node.values : flow.goal?.values);
+  const variant = data.variants[key];
+  const comparison = showCurrent && ['belast', 'sammenlign'].includes(node.displayAction);
+  const movement = node.displayAction === 'bevaeg' && (node.free || flow.goal?.id === 'bevaeg');
+  const overlay = node.displayAction === 'belast' ? ['belast'] : [];
+  const scene = variant.scene || data.scene;
   return `<div class="km-lab-plates${comparison ? ' km-side-by-side' : ''}">
-    ${comparison ? `<figure>${illustration(view, { overlays: node.displayAction === 'belast' ? ['belast'] : [] })}<figcaption>Raskt væv</figcaption></figure>` : ''}
-    <figure>${movement ? illustration('knae', { motion: Boolean(node.bent) }) : resultPlate}<figcaption>${movement ? (node.bent ? 'Raskt knæ, bøjet' : 'Raskt knæ, strakt') : trial ? 'Efter forsøget' : 'Det aktuelle udsnit'}</figcaption></figure></div>
-    ${movement ? paragraph('Bøjning ændrer knæets stilling. Her viser den almindelig bevægelse.', 'kin-small') : ''}
-    ${node.displayAction === 'belast' ? paragraph('Samme belastning på begge udsnit. Se, hvor mange forbindelser der kan bære den videre.', 'kin-small') : ''}
-    ${trial ? notice(trial.correct ? result.text : 'Sammenlign det, du gættede på, med resultatet. ' + result.text) : ''}`;
+    ${comparison ? plate(scene, { overlays: overlay }, 'Raskt væv') : ''}
+    ${
+      movement
+        ? plate(
+            'knae',
+            { motion: Boolean(node.bent) },
+            node.bent ? 'Raskt knæ, bøjet' : 'Raskt knæ, strakt',
+          )
+        : plate(
+            scene,
+            { condition: variant.condition, overlays: [...(variant.overlays || []), ...overlay] },
+            trial
+              ? 'Efter forsøget'
+              : comparison
+                ? 'Forandret væv'
+                : showCurrent
+                  ? 'Det aktuelle udsnit'
+                  : 'Før forsøget',
+          )
+    }
+  </div>`;
 }
-
-export function labActions(data, node, values = node.values) {
-  const key = experimentKey(data, values);
-  return (data.actions || [])
-    .map(({ id, label }) => {
-      const inactive = id === 'belast' && data.variants[key].outcome !== 'tab';
-      return act(
-        'lab-action',
-        label,
-        id + '/' + key,
-        `${press(node.displayAction === id)} ${inactive ? 'disabled' : ''}`,
-      );
+function ranges(data, node) {
+  const key = experimentKey(data, node.values);
+  return data.controls
+    .map(({ label, terms, values }, i) => {
+      const value = Number(key[i]);
+      return `<label class="km-range"><span>${esc(label)} ${terms ? `<small>${esc(terms)}</small>` : ''}</span>
+    <input type="range" min="0" max="${values.length - 1}" step="1" value="${value}" data-km-range="${i}" aria-valuetext="${esc(values[value])}">
+    <output data-km-output="${i}">${esc(values[value])}</output></label>`;
     })
     .join('');
 }
-
-function lab(data, node) {
-  return `<div class="km-lab"><div data-km-lab-figure>${labFigure(data, node)}</div><div class="km-lab-controls">
-    ${data.controls
-      .map(({ label, terms, values }, i) => {
-        const value = Number(experimentKey(data, node.values)[i]);
-        return `<label class="km-range">${esc(label)}${terms ? `<small>${esc(terms)}</small>` : ''}
-        <input type="range" min="0" max="${values.length - 1}" step="1" value="${value}" data-km-range="${i}" aria-valuetext="${esc(values[value])}">
-        <output data-km-output="${i}">${esc(values[value])}</output>
-      </label>`;
-      })
-      .join('')}
-    <div class="km-inline" data-km-lab-actions>${labActions(data, node)}</div>
-    <fieldset class="km-choices"><legend>Hvad tror du, ændringen betyder?</legend>
-      ${data.hypotheses.map(([id, label]) => act('predict', label, id, press(node.prediction === id))).join('')}
-    </fieldset>
-    ${(node.results?.length || 0) > 0 ? `<p class="kin-small">Du har vist ${node.results.length} reaktioner. ${testExperiment(data, node, node.results) ? 'Fundet er klar til at tage med.' : 'Afprøv også det, du endnu mangler.'}</p>` : ''}
-    </div></div>`;
+function lab(data, node, flow) {
+  const key = experimentKey(data, node.values);
+  let controls = '';
+  if (node.free) {
+    controls =
+      ranges(data, node) +
+      `<div class="km-inline">${data.actions.map(({ id, label }) => act('lab-action', label, id, press(node.displayAction === id))).join('')}</div>`;
+  } else if (flow.part === 'settings') {
+    controls = ranges(data, node);
+  } else if (flow.part === 'prediction') {
+    controls = `<dl class="km-settings">${data.controls.map(({ label, values }, i) => `<div><dt>${esc(label)}</dt><dd>${esc(values[Number(key[i])])}</dd></div>`).join('')}</dl>
+    ${options('predict', 'Hvad tror du, der sker?', data.hypotheses, node.prediction)}${act('edit', 'Ændr indstillingen')}`;
+  } else if (flow.part === 'lab-result') {
+    const trial = node.trial;
+    const state = data.variants[trial.key];
+    controls = feedback(
+      (!trial.correct
+        ? 'Forudsigelsen passede ikke. '
+        : !trial.reached
+          ? 'Din forudsigelse passede. Prøv nu at ramme forsøgets mål. '
+          : '') + state.text,
+    );
+  } else if (flow.part === 'comparison-result') {
+    controls = feedback(
+      flow.goal.id === 'bevaeg'
+        ? 'Ledfladerne flytter sig, når knæet bøjes og strækkes. Begge bevægelser er almindelige for et raskt knæ.'
+        : flow.goal.instruction,
+    );
+  } else if (flow.part === 'lab-wrap') {
+    controls = feedback(data.finding);
+  }
+  return `<div class="km-lab"><div data-km-lab-figure>${labFigure(data, node, flow)}</div>${controls ? `<div class="km-lab-controls">${controls}</div>` : ''}</div>`;
 }
 
-const defaultStops = ['Nerveenden', 'Nervefibrene', 'Rygmarven', 'Hjernen'];
-function signal(data, node) {
-  const index = node.signal || 0;
-  const stops = data.stops || defaultStops;
-  const copy = data.notes || [
-    'Frie nerveender reagerer, når vævet bliver påvirket. De kaldes nociceptorer.',
-    'Signaler kører mod rygmarven. Tynde Aδ-fibre leder typisk hurtigere end C-fibre.',
-    'I rygmarvens baghorn kan signalet forstærkes eller dæmpes. Det kaldes modulation.',
-    'Hjernen bearbejder signalet sammen med blandt andet erfaring og tryghed. Det påvirker, hvordan smerte føles.',
-  ];
-  return `<div class="km-lab km-signal"><div>${mechanismPlate('smerte', index)}</div><div>
-    <div class="km-inline" role="group" aria-label="Følg signalets vej">${stops
-      .map((stop, i) =>
-        act(
-          'signal',
-          stop,
-          String(i),
-          `${press(i === index && node.visited?.includes(i))} ${i > 0 && !node.visited?.includes(i - 1) ? 'disabled' : ''}`,
-        ),
-      )
-      .join('')}</div>
-    ${paragraph(copy[index], 'kin-annotation')}
-    ${node.visited?.length === 4 ? act('signal-guess', data.prompt, '', press(node.selected === index)) : paragraph('Start ved nerveenden, og følg signalet videre.', 'kin-small')}
-    </div></div>`;
+const pathway = [
+  'Frie nerveender reagerer, når vævet bliver påvirket. De kaldes nociceptorer.',
+  'Signaler kører mod rygmarven. Tynde Aδ-fibre leder typisk hurtigere end C-fibre.',
+  'I rygmarvens baghorn kan signalet forstærkes eller dæmpes. Det kaldes modulation.',
+  'Hjernen bearbejder signalet sammen med blandt andet erfaring og tryghed. Det påvirker, hvordan smerte føles.',
+];
+function signal(data, node, flow) {
+  if (flow.part === 'signal-question')
+    return (
+      options(
+        'signal-guess',
+        data.prompt,
+        (data.stops || painStops).map((name, i) => [String(i), name]),
+        String(node.selected ?? ''),
+      ) + detail('Se hele signalets vej igen', list(data.notes || pathway), 'signal-map')
+    );
+  const index = flow.stop;
+  return `<div class="km-lab km-signal">${mechanismPlate('smerte', index)}${text((data.notes || pathway)[index], 'km-signal-copy')}</div>`;
 }
 
-function evidencePicker(evidence, node) {
-  if (!evidence.length) return '';
-  return `<fieldset class="km-choices km-basis"><legend>Hvilket fund støtter dit valg?</legend>${evidence.map(({ id, title }) => act('basis', title, id, press(node.basis === id))).join('')}</fieldset>`;
-}
-function chain(data, node, evidence) {
+function chain(data, node, edit = true) {
   const bank = new Map(data.cards.map((card) => [card.id, card]));
   const order = (node.order || []).filter((id) => bank.has(id));
-  return `<div class="km-chain" aria-label="Årsag og virkning"><ol aria-label="Din forklaring">${order.map((id) => `<li>${image(bank.get(id).art)}<span>${esc(bank.get(id).text)}</span></li>`).join('')}</ol>
-    ${order.length ? act('undo', 'Tag sidste kort tilbage') : paragraph('Vælg det kort, der kommer først.', 'kin-small')}
-    <div class="km-card-options" role="group" aria-label="Kort du kan placere">${data.cards
-      .filter(({ id }) => !order.includes(id))
-      .map(
-        ({ id, art, text }) =>
-          `<button type="button" class="kin-control" data-kin="m-add" data-value="${id}">${image(art)}<span>${esc(text)}</span></button>`,
-      )
-      .join('')}</div></div>
-    ${evidencePicker(evidence, node)}`;
+  return `<div class="km-chain" aria-label="Årsag og virkning">
+    ${order.length ? `<ol aria-label="Din forklaring">${order.map((id) => `<li>${image(bank.get(id).art)}<span>${esc(bank.get(id).text)}</span></li>`).join('')}</ol>${edit ? act('undo', 'Tag sidste kort tilbage') : ''}` : ''}
+    ${
+      edit
+        ? `<div class="km-card-options" role="group" aria-label="Vælg næste kort">${data.cards
+            .filter(({ id }) => !order.includes(id))
+            .map(
+              ({ id, art, text }) =>
+                `<button type="button" class="km-card-choice" data-kin="m-add" data-value="${esc(id)}">${image(art)}<span>${esc(text)}</span></button>`,
+            )
+            .join('')}</div>`
+        : ''
+    }
+  </div>`;
 }
 
-function decision(data, node, evidence, portrait) {
-  return `${portrait || ''}${paragraph(data.information, 'km-notice')}
-    <div class="km-choices" role="group" aria-label="Vælg en handling">${data.choices.map(({ id, label }) => act('select', label, id, press(node.selected === id))).join('')}</div>
-    ${evidence ? evidencePicker(evidence, node) : ''}`;
+const choiceRows = (d) => (d.choices || d.options).map(({ id, label }) => [id, label]);
+const evidenceRows = (items) => items.map(({ id, title }) => [id, title]);
+const labelFor = (data, node) => data.choices?.find(({ id }) => id === node.selected)?.label;
+function rationale(data, node, evidence, kind) {
+  const chosen = data.choices
+    ? labelFor(data, node)
+    : data.options
+        ?.filter(({ id }) =>
+          Array.isArray(node.selected) ? node.selected.includes(id) : node.selected === id,
+        )
+        .map(({ label }) => label)
+        .join(' · ');
+  return `${kind === 'chain' ? chain(data, node, false) : text(chosen, 'km-selection-summary')}${options('basis', 'Vælg én oplysning fra samtalen', evidenceRows(evidence), node.basis)}
+  ${act('edit', kind === 'chain' ? 'Ændr din forklaring' : 'Ændr dit valg')}`;
 }
-
-function caseEvidence(data, node) {
+function caseTalk(data, node) {
   const open = data.findings.find(({ id }) => id === node.open);
-  return `<div class="km-choices" role="group" aria-label="Tal med patienten og læs journalen">${data.findings
-    .map(({ id, ask }) =>
-      act('ask', ask + (selected(node.evidence, id) ? ' ✓' : ''), id, press(node.open === id)),
-    )
-    .join('')}</div>
-    ${open ? notice(open.text) : ''}`;
+  return `${open ? `<div class="km-turn" tabindex="-1">${text(open.ask, 'km-reply-to')}${feedback(open.text, false, 'km-fact')}</div>` : ''}
+    <div class="km-question-list">${missingFindings(data.findings, node)
+      .map(({ id, ask }) => act('ask', ask, id))
+      .join('')}</div>
+    ${node.evidence?.length ? detail('Se patientens oplysninger', list(data.findings.filter(({ id }) => has(node.evidence, id)).map(({ text }) => text)), 'case-facts') : ''}`;
 }
-function challenge(data, node) {
-  if (!node.examined && !data.critical) return caseEvidence(data, node);
-  const evidence = data.findings.filter(({ id }) => selected(node.evidence, id));
-  const record = data.critical
-    ? ''
-    : `<details class="km-detail"><summary>Dine fund</summary><ul>${evidence.map(({ text }) => `<li>${esc(text)}</li>`).join('')}</ul></details>`;
-  if (data.atlas && !node.evidence?.includes(data.atlas.id + '/' + data.atlas.target)) {
-    return `${record}<h3>${esc(data.atlas.label)}</h3>${annotatedPlate(data.atlas, node, [])}`;
+function matching(data, node) {
+  const row = node.issue
+    ? data.pairs.findIndex(([key, target]) => node.selected?.[key] !== target)
+    : data.pairs.findIndex(([key]) => !node.selected?.[key]);
+  const built = Object.entries(node.selected || {}).map(([key, target]) => key + ' → ' + target);
+  return `${
+    row >= 0
+      ? `<h3>${esc(data.pairs[row][0])}</h3>${options(
+          'match',
+          'Kobl fundet til en forklaring',
+          data.pairs.map(([, target], i) => [`${row}/${i}`, target]),
+          undefined,
+        )}`
+      : list(built)
   }
-  if (data.type === 'matching') {
-    const count = Object.keys(node.selected || {}).length;
-    const pair = data.pairs[count];
-    const built = Object.entries(node.selected || {})
-      .map(([key, target]) => `<li>${esc(key)} → ${esc(target)}</li>`)
-      .join('');
-    return `${record}${built ? `<ol class="km-built-matches">${built}</ol>${act('undo-match', 'Tag sidste kobling tilbage')}` : ''}
-      ${pair ? `<fieldset class="km-choices"><legend>${esc(pair[0])}</legend>${data.pairs.map(([, target], i) => act('match', target, `${count}/${i}`)).join('')}</fieldset>` : ''}`;
-  }
-  return `${record}<div class="km-choices" role="group" aria-label="Vælg hvad du gør">${data.options.map(({ id, label }) => act(data.type === 'multi' ? 'toggle' : 'select', label, id, press(data.type === 'multi' ? selected(node.selected, id) : node.selected === id))).join('')}</div>
-    ${data.critical ? '' : evidencePicker(evidence, node)}`;
+    ${built.length && row >= 0 ? detail('Se dine koblinger', list(built), 'pairs') : ''}
+    ${built.length ? act('undo-match', 'Tag sidste kobling tilbage') : ''}`;
 }
 
-function guidance(step, node) {
-  const data = step.data;
-  const missing = (items) => items.find(({ id }) => !node.evidence?.includes(id));
-  if (step.kind === 'interview')
-    return missing(data)?.ask || 'Brug det, patienten har fortalt, når du går ind i kroppen.';
-  if (step.kind === 'atlas') {
-    const find = missing(data.findings);
-    if (!find) return 'Du har fundet de strukturer, du skal bruge.';
-    const [view, point] = find.id.split('/');
-    const entry = data.views.find(({ id }) => id === view);
-    const terms = atlasPoints(entry.scene, entry.options).find(({ id }) => id === point);
-    return node.help === 1
-      ? 'Se efter ' + find.title.toLocaleLowerCase('da') + '.'
-      : `Åbn ${entry.label}, og vælg ${terms.label}. ${node.help === 3 ? find.text : ''}`;
-  }
-  if (step.kind === 'lab') {
-    const group = data.experiments.find((ids) => !ids.some((id) => node.results?.includes(id)));
-    if (!group) return 'Brug sammenligningen i laboratoriet, før du tager fundet med.';
-    const [key, result] = Object.entries(data.variants).find(([, v]) => group.includes(v.outcome));
-    const choices = data.controls.map(
-      ({ label, values }, i) => `${label.toLowerCase()} – ${values[Number(key[i])].toLowerCase()}`,
+function feedbackText(step, node) {
+  const d = step.data;
+  const issue = node.issue;
+  if (!issue) return '';
+  if (d.critical) return d.choices?.find(({ id }) => id === node.selected)?.response || d.feedback;
+  if (issue.type === 'choice')
+    return (
+      d.choices?.find(({ id }) => id === node.selected)?.response ||
+      'Se på de oplysninger, der ændrer, hvad du bør gøre. Vælg en anden handling.'
     );
-    return node.help === 1
-      ? 'Prøv at flytte en skyder og se, hvad der ændrer sig.'
-      : `Prøv ${choices.join(' og ')}. ${node.help === 3 ? result.text : ''}`;
+  if (issue.type === 'basis')
+    return step.kind === 'chain'
+      ? 'Din rækkefølge passer. Vælg den oplysning fra patienten, som kæden forklarer.'
+      : d.basisRetry ||
+          'Dit valg af handling passer. Vælg den oplysning fra patienten, der er mest relevant for handlingen.';
+  if (issue.type === 'order') {
+    const [before, after] = issue.cards.map((id) => d.cards.find((card) => card.id === id).text);
+    return `Se på rækkefølgen. »${before}« skal komme før »${after}«. Tag kort tilbage, og prøv igen.`;
   }
   if (step.kind === 'signal')
-    return node.help === 1
-      ? 'Start ved nerveenden, og åbn de fire steder på signalets vej.'
-      : `Se på ${(data.stops || defaultStops)[data.target].toLowerCase()}. ${node.help === 3 ? data.feedback : ''}`;
-  if (step.kind === 'chain') {
-    const first = data.cards.find(({ id }) => !data.edges.some(([, after]) => after === id));
-    return node.help === 1
-      ? 'Find det kort, som beskriver, hvad der sker allerførst.'
-      : `Start med: ${first.text}. ${node.help === 3 ? data.feedback : ''}`;
-  }
-  if (step.kind === 'case') {
-    if (node.help < 3) return data.hints?.[node.help - 1] || data.feedback;
-    if (!node.examined && !data.critical)
-      return missing(data.findings)?.ask || 'Brug dine fund til at gå videre.';
-    if (data.atlas && !node.evidence?.includes(data.atlas.id + '/' + data.atlas.target))
-      return data.atlas.label;
-    if (data.pairs) {
-      const pair = data.pairs[Object.keys(node.selected || {}).length];
-      if (pair) return pair.join(' → ');
-      return 'Tag en kobling tilbage for at arbejde videre med den. ' + data.feedback;
-    }
     return (
-      data.options
-        .filter(({ correct }) => correct)
-        .map(({ label }) => label)
-        .join('. ') + '.'
+      d.retry || 'Vælg et andet sted på signalets vej. Se de fire steder igen, hvis du er i tvivl.'
     );
+  if (d.pairs) {
+    const wrong = d.pairs.find(([key, target]) => node.selected?.[key] !== target);
+    return 'De andre koblinger bliver stående. Se igen på dette fund: ' + wrong?.[0] + '.';
   }
-  const good = data.choices?.find(({ good }) => good);
-  return node.help === 1
-    ? 'Se på patientens vigtigste behov lige nu.'
-    : node.help === 2
-      ? good?.label
-      : good?.response;
+  return 'Se på patientens oplysninger, og prøv igen.';
 }
 
-function nextAction(step, node, href, state) {
+export function contextInformation(step, spec) {
   const d = step.data;
-  if (node.done)
-    return `<a class="primary" href="${href}">${step.kind === 'review' && state.next?.kind === 'acute' ? 'Se den nye besked' : 'Fortsæt'} <span aria-hidden="true">→</span></a>`;
-  if (step.kind === 'case' && !node.examined && !d.critical)
-    return primary(
-      'examine',
-      'Brug dine fund',
-      !d.findings.every(({ id }) => node.evidence?.includes(id)),
-    );
-  if (step.kind === 'lab' && !testExperiment(d, node, node.results))
-    return primary('experiment', 'Afprøv din idé', !node.prediction);
-  const labels = {
-    interview: 'Gå ind i kroppen',
-    atlas: 'Tag fundene med',
-    lab: 'Tag resultatet med',
-    signal: 'Brug det i din forklaring',
-    chain: 'Tjek din forklaring',
-    plan: 'Afprøv din plan',
-    review: 'Gem din opfølgning',
-    acute: 'Handl nu',
-    case: 'Tjek din vurdering',
-  };
-  const requirements = {
-    interview: () => d.every(({ id }) => node.evidence?.includes(id)),
-    atlas: () => d.findings.every(({ id }) => node.evidence?.includes(id)),
-    lab: () => true,
-    chain: () => node.order?.length === d.cards.length && Boolean(node.basis),
-    plan: () => Boolean(node.selected && node.basis),
-    review: () => Boolean(node.selected && node.reason?.trim()),
-    signal: () => node.visited?.length === 4 && node.selected !== undefined,
-    case: () =>
-      d.type === 'matching'
-        ? Object.keys(node.selected || {}).length === d.pairs.length
-        : Boolean(node.selected && (d.critical || node.basis)),
-    acute: () => Boolean(node.selected),
-  };
-  const disabled = !requirements[step.kind]();
-  return primary('submit', labels[step.kind], disabled);
+  const depth =
+    d?.detail ||
+    (step.kind === 'signal'
+      ? 'Ved perifer sensibilisering kan stoffer fra skadet væv gøre nerveender mere følsomme. Ved central sensibilisering kan nerveceller i centralnervesystemet reagere stærkere.'
+      : '');
+  const information = step.kind === 'review' ? spec?.plan.information : d?.information;
+  const sourceIds = spec?.sources || d?.sources || [];
+  return (
+    text(information) +
+    text(depth) +
+    (sourceIds.length
+      ? `<h3>Kilder</h3><ul>${sourceIds
+          .map((id) => {
+            const [name, url] = SOURCES[id];
+            return `<li>${url ? `<a href="${esc(url)}">${esc(name)}</a>` : esc(name)}</li>`;
+          })
+          .join('')}</ul>`
+      : '')
+  );
+}
+function help(step, node) {
+  if (!node.help || node.done || node.free) return '';
+  const flow = missionFlow(step, node);
+  const move = guidedMove(step, node);
+  let tip = step.data.hints?.[node.help - 1];
+  if (!tip) {
+    if (flow.target)
+      tip = node.help === 1 ? 'Se efter formen og placeringen i udsnittet.' : flow.target.text;
+    else if (flow.part === 'settings' || flow.part === 'prediction')
+      tip = 'Overvej, hvilke væv eller processer der ændres, når du flytter skyderne.';
+    else if (node.help >= 2 && step.data.choices)
+      tip = step.data.choices.find(({ good }) => good)?.response;
+    else
+      tip =
+        step.data.feedback ||
+        'Tænk på, hvordan patientens symptomer hænger sammen med det, du ser.';
+  }
+  return `<aside class="kin-hint" id="kin-hint" role="status" tabindex="-1"><strong>Faglig hjælp ${node.help} af 3</strong>${text(tip)}${node.help === 3 && move ? act('guide', 'Se løsningen på dette trin') : ''}</aside>`;
 }
 
-const primary = (event, text, disabled) =>
-  `<button type="button" class="kin-control primary" data-kin="m-${event}" data-value="" ${disabled ? 'disabled' : ''}>${esc(text)}</button>`;
+function result(step, node, spec) {
+  const d = step.data;
+  const consequence =
+    d.choices?.find(({ id }) => id === node.selected)?.response ||
+    d.feedback ||
+    (step.kind === 'lab' ? spec?.lab.finding : '');
+  return `${text(consequence, 'km-result-copy')}${d.resultQuote ? quote(d.resultQuote[0], d.resultQuote[1]) : ''}
+  ${d.resultReason ? feedback(d.resultReason, false, 'km-result-reason') : ''}
+  ${d.critical ? `<div class="km-acute-atlas">${illustration('cauda', { condition: 2, overlays: ['inflammation'] })}${text('Nerver til blandt andet blære og skridt ligger tæt sammen under rygmarven og kan være påvirket.')}</div>` : ''}`;
+}
+function assignment(step, node, spec, patient, flow) {
+  const d = step.data;
+  switch (flow.part) {
+    case 'talk':
+      return [
+        'Tal med ' + patient,
+        'Stil et spørgsmål. Læs svaret, før du spørger videre.',
+        spec.story,
+      ];
+    case 'findings':
+      return ['Se, hvad patienten har fortalt', ''];
+    case 'atlas':
+      return [
+        flow.target ? 'Find ' + flow.target.title.toLocaleLowerCase('da') : 'Se dine fund',
+        flow.target ? 'Tryk på en markering på billedet.' : '',
+        `Du har fundet ${d.findings.length - missingFindings(d.findings, node).length} af ${d.findings.length} strukturer.`,
+      ];
+    case 'settings':
+    case 'comparison':
+      return [flow.goal.title, flow.goal.instruction];
+    case 'prediction':
+      return ['Hvad tror du, der sker?', 'Vælg én forudsigelse.'];
+    case 'lab-result':
+    case 'comparison-result':
+      return ['Se resultatet', flow.goal.title];
+    case 'lab-wrap':
+      return ['Forklar det, du så', 'Se, hvordan forsøget hænger sammen med patientens symptomer.'];
+    case 'signal':
+      return [painTasks[flow.stop], ''];
+    case 'signal-question':
+      return [d.assessment || d.question, 'Vælg et sted på signalets vej.'];
+    case 'chain':
+      return [
+        node.order?.length === d.cards.length
+          ? 'Se din rækkefølge'
+          : node.order?.length
+            ? 'Hvad kan det føre til?'
+            : 'Hvad sker der først?',
+        d.title,
+      ];
+    case 'basis':
+      return [
+        'Hvorfor har du valgt det?',
+        spec
+          ? `Vælg den oplysning fra ${patient}, der er vigtigst for din beslutning.`
+          : 'Vælg den oplysning, der bedst forklarer din vurdering.',
+      ];
+    case 'note':
+      return ['Hvad vil du følge op på?', d.note];
+    case 'case-talk':
+      return [d.title, 'Find det, du har brug for at vide.', d.lead];
+    case 'case-atlas':
+      return [d.atlas.label, 'Tryk på en markering på billedet.'];
+    case 'matching':
+      return ['Forbind fundet med en forklaring', 'Vælg én forklaring til det viste fund.'];
+    case 'choice':
+      return d.critical
+        ? [d.title, 'Vælg, hvad du gør først.', step.kind === 'case' ? d.lead : d.question]
+        : [
+            d.opening ? 'Hvad vil du gøre?' : d.title,
+            'Vælg ' +
+              (d.type === 'multi' ? 'de handlinger eller fund, der er relevante.' : 'én handling.'),
+            d.opening ? '' : step.kind === 'case' ? d.prompt : d.question,
+          ];
+    default:
+      return ['Se, hvad der sker', ''];
+  }
+}
+function workingArea(step, node, spec, patient, flow, evidence) {
+  const d = step.data;
+  if (node.free && step.kind === 'lab') return lab(d, node, flow);
+  if (node.done) return result(step, node, spec);
+  if (step.kind === 'lab') return lab(d, node, flow);
+  if (step.kind === 'signal') return signal(d, node, flow);
+  switch (flow.part) {
+    case 'talk':
+    case 'findings':
+      return interview(patient, spec, node, flow.part === 'findings');
+    case 'atlas':
+      return atlas(d, node, flow.target);
+    case 'chain':
+      return chain(d, node);
+    case 'basis':
+      return rationale(d, node, evidence, step.kind);
+    case 'case-talk':
+      return caseTalk(d, node);
+    case 'case-atlas':
+      return annotatedPlate(d.atlas, node, []);
+    case 'matching':
+      return matching(d, node);
+    case 'note':
+      return `${text(labelFor(d, node), 'km-selection-summary')}
+        <label class="km-sr" for="km-reason">${esc(d.note)}</label>
+        <textarea id="km-reason" rows="3" maxlength="16000" data-km-reason>${esc(node.reason || '')}</textarea>
+        ${act('edit', 'Ændr din handling')}`;
+    case 'choice': {
+      const multiple = d.type === 'multi';
+      return options(
+        multiple ? 'toggle' : 'select',
+        'Vælg en handling',
+        choiceRows(d),
+        node.selected,
+        multiple,
+      );
+    }
+    default:
+      return '';
+  }
+}
+function nextLabel(next) {
+  return (
+    {
+      review: 'Fortsæt til næste situation',
+      acute: 'Se den nye besked',
+      end: 'Se din afslutning',
+      case: 'Fortsæt til næste patient',
+      chain: 'Saml din forklaring',
+      plan: 'Vælg plejen',
+    }[next?.kind] || 'Fortsæt'
+  );
+}
 
-export function missionPage({ mod, spec, step, steps, mission, node, route, legacy, practice }) {
-  const stage = step.kind;
+export function missionPage({ mod, spec, step, steps, mission, node, route, practice }) {
   const data = step.data;
   const index = steps.indexOf(step);
   const next = steps[index + 1];
-  const evidence = (spec?.questions || []).filter(({ id }) =>
-    mission?.nodes?.['mission-samtale']?.evidence?.includes(id),
-  );
   const patient = mod.patient.split(',')[0];
+  const phase = phaseNames[step.phase];
+  const evidence = spec
+    ? spec.questions.filter(({ id }) => has(mission?.nodes?.['mission-samtale']?.evidence, id))
+    : data?.findings?.filter(({ id }) => has(node.evidence, id)) || [];
+  const flow = missionFlow(step, node);
   const progress = spec
-    ? `<ol class="km-progress" aria-label="Dine delmissioner">${phaseNames
-        .map((name, i) => {
-          const done = steps
-            .filter((s) => s.phase === i && s.kind !== 'end')
-            .every((s) => mission?.nodes?.[s.id]?.done);
-          return `<li ${i === step.phase ? 'aria-current="step"' : ''}><span aria-hidden="true">${done ? '✓' : i + 1}</span><span>${name}</span></li>`;
-        })
-        .join('')}</ol>`
-    : `<p class="km-case-progress">${stage === 'end' ? 'Klinisk udfordring afsluttet' : `Patient ${index + 1} af ${steps.length - 1}`}</p>`;
-  const header = `<header class="km-patient-head">${spec ? patientIllustration(mod.image, mod.patient) : ''}<div>
-    <p class="kin-kicker">${esc(spec ? mod.patient + ' · ' + mod.name : 'Klinisk udfordring')}</p>
-    <h1 id="lesson-heading" tabindex="-1">${esc(mod.mission)}</h1>
-    ${paragraph(mod.hook, 'km-purpose')}${practice ? '<p class="kin-kicker">Repetition</p>' : ''}</div></header>${progress}`;
-  if (stage === 'end') {
-    const helped = steps.filter(({ id }) => mission?.nodes?.[id]?.help > 0).length;
-    const reason = mission?.nodes?.['mission-opfoelgning']?.reason;
-    const plan = spec?.plan.choices.find(
-      ({ id }) => id === mission?.nodes?.['mission-plan']?.selected,
+    ? `<span>Delmission ${step.phase + 1} af 4 · ${esc(phase)}</span><progress aria-label="Gennemførte delmissioner" max="4" value="${phaseNames.filter((_, i) => steps.filter((s) => s.phase === i && s.kind !== 'end').every((s) => mission?.nodes?.[s.id]?.done)).length}"></progress>`
+    : `<span>${step.kind === 'end' ? 'Udfordringen er gennemført' : `Patient ${index + 1} af ${steps.length - 1}`}</span>`;
+  const header = `<div class="km-patient-head">${spec ? patientIllustration(mod.image, mod.patient) : ''}<div>
+    <h1 id="lesson-heading" tabindex="-1">${esc(spec ? patient : mod.mission)}</h1>
+    <div class="km-progress-line">${progress}${practice ? ' · Repetition' : ''}</div>
+  </div></div>`;
+  if (step.kind === 'end') {
+    const priorPlan = spec?.plan.choices.find(
+      ({ id }) => mission?.nodes?.['mission-plan']?.selected === id,
     );
-    return `${header}<article class="kin-workspace km-workspace" data-mission-step="${esc(step.id)}"><h2 id="kin-task-title" tabindex="-1">${spec ? 'Din mission med ' + esc(patient) + ' er afsluttet' : 'Din kliniske udfordring er afsluttet'}</h2>
-      ${paragraph(spec?.end.result || 'Du har brugt patienternes oplysninger til at forklare deres symptomer og prioritere plejen. Du har også øvet dig i at handle, når oplysningerne er usikre eller tegnene er akutte.')}
-      ${spec ? `<blockquote>${esc(spec.end.quote)}</blockquote>` : ''}
-      ${evidence.length ? `<details class="km-detail"><summary>Se de fund, du brugte</summary><ul>${evidence.map(({ title }) => `<li>${esc(title)}</li>`).join('')}</ul></details>` : ''}
-      ${paragraph(spec?.lab.finding)}${plan ? paragraph('Din plejeplan · ' + plan.label) : ''}${reason ? paragraph('Du vil følge · ' + reason) : ''}
-      ${paragraph(spec?.end.practice)}${helped ? `<p>Du brugte hjælp på ${helped} trin. <a href="${route('oversigt', 'repetition')}">Øv trinene igen</a>.</p>` : ''}
-      <div class="km-footer"><a class="primary" href="${route()}">Tilbage til patienterne</a></div></article>`;
+    const reason = mission?.nodes?.['mission-opfoelgning']?.reason;
+    const usedHelp = steps.some(({ id }) => mission?.nodes?.[id]?.help);
+    return `${header}<article class="kin-workspace km-workspace" data-mission-step="${esc(step.id)}" data-km-part="end">
+    <h2 tabindex="-1" id="kin-task-title">${spec ? 'Din mission med ' + esc(patient) + ' er afsluttet' : 'Din kliniske udfordring er afsluttet'}</h2>
+    ${text(spec?.end.result || 'Du har brugt patienternes oplysninger til at forklare symptomer, prioritere plejen og reagere på faresignaler.')}
+    ${quote(patient, spec?.end.quote)}${text(spec?.lab.finding)}
+    ${detail('Se dine fund og aftaler', list([...evidence.map(({ title }) => title), priorPlan?.label, reason].filter(Boolean)))}
+    ${text(spec?.end.practice)}${usedHelp ? `<p><a href="${route('oversigt', 'repetition')}">Øv trinene, hvor du brugte hjælp</a></p>` : ''}
+    <div class="km-footer"><a class="primary" href="${route()}">Tilbage til patienterne</a></div></article>`;
   }
-  const title = stage === 'interview' ? `Tal med ${patient}` : data.title;
-  const prompt =
-    stage === 'interview'
-      ? spec.story
-      : stage === 'case'
-        ? node.examined && !data.critical
-          ? data.prompt
-          : data.lead
-        : data.question;
-  const view =
-    stage === 'interview'
-      ? interview(mod, spec, node)
-      : stage === 'atlas'
-        ? atlas(data, node)
-        : stage === 'lab'
-          ? lab(data, node)
-          : stage === 'signal'
-            ? signal(data, node)
-            : stage === 'chain'
-              ? chain(data, node, evidence)
-              : stage === 'case'
-                ? challenge(data, node)
-                : decision(data, node, stage === 'plan' ? evidence : null);
-  const outcome = data?.choices?.find(({ id }) => id === node.selected);
-  const feedback = node.checked
-    ? node.done
-      ? data.feedback || outcome?.response || (stage === 'lab' ? spec.lab.finding : '')
-      : outcome?.response ||
-        (data.critical ? data.feedback : data.retry) ||
-        'Se på dine fund, og prøv igen. Du kan også få hjælp.'
-    : '';
-  const planContext =
-    stage === 'review'
-      ? spec.plan.choices.find(({ id }) => id === mission?.nodes?.['mission-plan']?.selected)
-          ?.response
+  const [title, instruction, situation] = assignment(step, node, spec, patient, flow);
+  const labStep = step.kind === 'lab';
+  const goals = labStep ? labGuides[data.scene] : [];
+  const counter =
+    flow.goal && !node.free
+      ? 'Eksperiment ' + (goals.indexOf(flow.goal) + 1) + ' af ' + goals.length
       : '';
-  const note =
-    stage === 'review'
-      ? `<label class="kin-field km-reason" for="km-reason">${esc(data.note)}</label><textarea id="km-reason" rows="3" maxlength="16000" data-km-reason>${esc(node.reason || '')}</textarea>`
-      : '';
-  const sourceIds = spec?.sources || data.sources || [];
-  const depth =
-    data.detail ||
-    (stage === 'signal'
-      ? 'Ved perifer sensibilisering kan stoffer fra skadet væv sænke nerveendens tærskel. Ved central sensibilisering kan nerveceller i centralnervesystemet reagere stærkere. Smerte afhænger af flere forhold.'
-      : '');
-  return `${header}<article class="kin-workspace km-workspace" data-mission-step="${esc(step.id)}">
-    <header>${spec ? '' : `<p class="km-phase-name">${node.examined || data.critical ? 'Vurdér og handl' : 'Undersøg patienten'}</p>`}<h2 id="kin-task-title" tabindex="-1">${esc(title)}</h2>${paragraph(prompt)}</header>
-    ${data.critical ? notice(data.alert, true, 'km-alert') : ''}${paragraph(planContext, 'kin-annotation')}${view}${note}${(stage === 'acute' || (stage === 'case' && data.critical)) && node.done ? `<div class="km-acute-atlas">${illustration('cauda', { condition: 2, overlays: ['inflammation'] })}${paragraph('Flere rødder ligger tæt sammen under rygmarven. Nerverne til blandt andet blære og skridt kan være påvirket.')}</div>` : ''}
-    ${feedback ? notice(feedback, Boolean(data.critical && !node.done)) : ''}
-    ${node.help ? `<aside class="kin-hint" id="kin-hint" role="status" tabindex="-1"><strong>Hjælp ${node.help} af 3</strong>${paragraph(guidance(step, node))}</aside>` : ''}
-    <div class="km-footer">${nextAction(step, node, practice ? route('oversigt', 'repetition') : route(mod.id, next.id), { next: practice ? undefined : next })}
-    ${act('help', 'Få hjælp', '', node.help >= 3 ? 'disabled' : '')}</div>
-    <div class="km-secondary">${index > 0 && !practice ? `<a href="${route(mod.id, steps[index - 1].id)}">← Tilbage ét trin</a>` : ''}
-    ${depth ? detail(depth) : ''}
-    ${
-      sourceIds.length
-        ? `<details class="km-detail"><summary>Kilder</summary><ul>${sourceIds
-            .map((id) => {
-              const [name, url] = SOURCES[id];
-              return `<li>${url ? `<a href="${esc(url)}">${esc(name)}</a>` : esc(name)}</li>`;
-            })
-            .join('')}</ul></details>`
-        : ''
-    }
-    ${legacy ? `<details class="km-detail"><summary>Gemte data fra det tidligere forløb</summary><p>Dine svar og noter ligger stadig i spillet.</p><a href="${route(mod.id, legacy)}">Genåbn dit faglige trin</a></details>` : ''}</div>
-    </article>`;
+  const view = workingArea(step, node, spec, patient, flow, evidence);
+  const selectedSituation =
+    flow.part === 'choice' && data.opening
+      ? quote(patient, data.opening)
+      : step.kind === 'review' && flow.part === 'choice'
+        ? text(
+            spec.plan.choices.find(({ id }) => id === mission?.nodes?.['mission-plan']?.selected)
+              ?.response,
+            'km-situation',
+          ) + text(situation, 'km-situation')
+        : text(situation, 'km-situation');
+  const nextAction =
+    node.done && !node.free
+      ? `<a class="primary" href="${practice ? route('oversigt', 'repetition') : route(mod.id, next.id)}">${practice ? 'Tilbage til repetition' : nextLabel(next)} <span aria-hidden="true">→</span></a>`
+      : `<button type="button" class="primary" data-kin="m-${node.free ? 'free' : flow.action}" data-value="${flow.part === 'signal' ? flow.stop : flow.part === 'comparison' ? flow.goal.id : ''}" aria-describedby="km-next-note">${esc(node.free ? 'Tilbage til forsøget' : flow.label)}</button>`;
+  return `${header}<article class="kin-workspace km-workspace" data-mission-step="${esc(step.id)}" data-km-part="${flow.part}">
+  <header>${text(counter || (step.kind === 'plan' ? data.title : ''), 'km-step-caption')}<h2 tabindex="-1" id="kin-task-title">${esc(node.free && labStep ? 'Udforsk modellen' : title)}</h2>
+  ${selectedSituation}${text(node.free ? 'Flyt skyderne, og prøv de forskellige udsnit.' : instruction, 'km-instruction')}</header>
+  ${data.critical && !node.done ? feedback(data.alert, true, 'km-alert') : ''}
+  <div class="km-work">${view}</div>
+  ${feedback(feedbackText(step, node), Boolean(data.critical || (data.basisRetry && node.issue?.type === 'choice')))}
+  ${help(step, node)}
+  <div class="km-actions">
+    <p id="km-next-note" class="km-next-note" role="status" tabindex="-1">${!node.done && !node.free ? esc(flow.missing || '') : ''}</p>
+    <div class="km-footer">${nextAction}${!node.done && !node.free && (node.help || 0) < 3 ? act('help', 'Få faglig hjælp') : ''}</div>
+    <div class="km-secondary">
+      ${index > 0 && !practice ? `<a href="${route(mod.id, steps[index - 1].id)}">← Forrige opgave</a>` : ''}
+      ${step.kind === 'lab' && !node.free && (flow.part === 'lab-wrap' || node.done) ? act('free', 'Udforsk modellen frit') : ''}
+      ${node.done && (data.detail || data.information) ? '<button class="km-minor" type="button" data-kin="mission-context">Læs den faglige forklaring</button>' : ''}
+    </div>
+  </div></article>`;
 }

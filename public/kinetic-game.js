@@ -15,6 +15,7 @@ import { button, detailFeedback, incorrectFeedback, taskMarkup } from './kinetic
 import { esc } from './ui.js';
 import {
   missionNext,
+  missionFlow,
   missionPrefix,
   practicePrefix,
   missionSteps,
@@ -218,6 +219,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       ${link(route('oversigt', 'repetition'), 'Repetition')}${link(route('oversigt', 'laering'), 'Læringsoversigt')}
       ${link(route('oversigt', 'sammenlign'), 'Sammenlign sygdommene')}
       ${mod ? link(route(mod.id, 'fordybelse'), 'Alle faglige øvelser') : ''}
+      ${page === 'mission' && missionStep?.kind !== 'end' ? button('mission-context', 'Faglig fordybelse og kilder') : ''}
       ${page === 'activity' && mod ? link(route(mod.id, missionState()?.position), 'Tilbage til missionen') : ''}
       ${page === 'mission' && missionStep?.kind !== 'end' && !practice ? button('m-mark', missionNode.manual ? 'Fjern fra repetition' : 'Gem trinnet til repetition') : ''}</div></details>`;
     return `<nav class="kin-nav km-top" aria-label="Spilnavigation">
@@ -352,7 +354,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       (node) => node.dataset.journal,
     );
     root.className = 'kin-game';
-    root.innerHTML =
+    const markup =
       top() +
       (page === 'home'
         ? overview(store.value)
@@ -367,7 +369,6 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
                 mission: missionState(),
                 node: missionNode,
                 route,
-                legacy: data()?.position,
                 practice,
               })
             : page === 'exercises'
@@ -378,6 +379,27 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
                   ? reviewMarkup()
                   : learningMarkup(store.value, all, learningDefinition)) +
       `<dialog id="kin-dialog" class="kin-dialog" aria-labelledby="kin-dialog-title"></dialog>`;
+    const oldWorkspace = page === 'mission' && find('.km-workspace');
+    if (oldWorkspace) {
+      const template = doc.createElement('template');
+      template.innerHTML = markup;
+      const next = template.content.querySelector('.km-workspace');
+      for (const entry of next.querySelectorAll('[data-km-details]')) {
+        const previous = [...oldWorkspace.querySelectorAll('details[open]')].find(
+          (item) => item.dataset.kmDetails === entry.dataset.kmDetails,
+        );
+        if (previous) entry.open = true;
+      }
+      const oldPlate = oldWorkspace.querySelector('[data-km-retain]');
+      const plate = next.querySelector('[data-km-retain]');
+      if (plate && plate.dataset.kmRetain === oldPlate?.dataset.kmRetain)
+        plate.querySelector('svg').replaceWith(oldPlate.querySelector('svg'));
+      oldWorkspace.replaceWith(next);
+      find('.km-progress-line').replaceWith(template.content.querySelector('.km-progress-line'));
+      const mark = find('[data-kin="m-mark"]');
+      const nextMark = template.content.querySelector('[data-kin="m-mark"]');
+      if (mark && nextMark) mark.textContent = nextMark.textContent;
+    } else root.innerHTML = markup;
     if (motionObserver)
       for (const piece of root.querySelectorAll('.kin-process-track, .kin-diagram'))
         motionObserver.observe(piece);
@@ -401,8 +423,24 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
             : null;
       (match || fallback)?.focus({ preventScroll: true });
     }
-    if (focus) find(focus)?.focus({ preventScroll: focus !== '#kin-feedback' });
-    if (!['#kin-feedback', '#km-message', '#lesson-heading', '#kin-task-title'].includes(focus))
+    if (focus)
+      find(focus)?.focus({
+        preventScroll: ![
+          '#km-message',
+          '#kin-feedback',
+          '#kin-task-title',
+          '#km-next-note',
+        ].includes(focus),
+      });
+    if (
+      ![
+        '#kin-feedback',
+        '#km-message',
+        '#lesson-heading',
+        '#kin-task-title',
+        '#km-next-note',
+      ].includes(focus)
+    )
       window.scrollTo(0, y);
   }
   async function ready() {
@@ -444,6 +482,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       }
       if (!practice && detail !== missionStep.id)
         window.history.replaceState(null, '', route(mod.id, missionStep.id));
+      syncHistory(false);
       if (missionStep.kind === 'end')
         await store.update(mod.id, (value) => {
           value.mission = { ...value.mission, position: missionStep.id, complete: true };
@@ -500,9 +539,16 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       moduleFor(current?.module) ||
       moduleFor(store.value.last) ||
       MODULES[0];
-    const titles = { notes: 'Notesbog', glossary: 'Opslagsværk', reset: 'Nulstil gemte data' };
+    const titles = {
+      notes: 'Notesbog',
+      glossary: 'Opslagsværk',
+      reset: 'Nulstil gemte data',
+      'mission-context': 'Faglig fordybelse og kilder',
+    };
     const close = button('close', 'Luk');
     dlg.innerHTML = `<div class="kin-section-head"><h2 id="kin-dialog-title">${titles[mode]}</h2>${close}</div>`;
+    if (mode === 'mission-context')
+      dlg.innerHTML += missionView.contextInformation(missionStep, missionSpec);
     if (mode === 'glossary')
       dlg.innerHTML += `<dl class="kin-glossary">${Object.entries(GLOSSARY)
         .map(([term, text]) => `<div><dt>${esc(term)}</dt><dd>${esc(text)}</dd></div>`)
@@ -524,8 +570,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     const kind = field.dataset.kinNote;
     if (field.hasAttribute('data-km-reason')) {
       missionNode.reason = field.value;
-      const primary = find('[data-kin="m-submit"]');
-      if (primary) primary.disabled = !field.value.trim() || !reviewChoice;
+      paintMissing();
       if (practice) return;
       pendingDraft = {
         kind: 'reflection',
@@ -551,15 +596,16 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       );
       labSettings = settings;
       missionNode = updateMissionNode(missionStep, missionNode, 'range', labSettings);
-      find('[data-km-lab-figure]').innerHTML = missionView.labFigure(missionStep.data, missionNode);
-      find('[data-km-lab-actions]').innerHTML = missionView.labActions(
-        missionStep.data,
-        missionNode,
-      );
-      for (const item of root.querySelectorAll('[data-kin="m-predict"]'))
-        item.setAttribute('aria-pressed', 'false');
-      const submit = find('[data-kin="m-experiment"]');
-      if (submit) submit.disabled = true;
+      if (missionNode.free) {
+        const figure = find('[data-km-lab-figure]');
+        figure.innerHTML = missionView.labFigure(
+          missionStep.data,
+          missionNode,
+          missionFlow(missionStep, missionNode),
+        );
+        for (const piece of figure.querySelectorAll('.kin-diagram')) motionObserver?.observe(piece);
+      }
+      paintMissing();
       return;
     }
     if (!kind) return;
@@ -579,6 +625,13 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   }
   function onChange(event) {
     const target = event.target;
+    if (target.dataset.kmChoice) {
+      void missionAction(target.dataset.kmChoice, target.value, true, {
+        action: 'm-' + target.dataset.kmChoice,
+        value: target.value,
+      });
+      return;
+    }
     if (target.hasAttribute('data-km-range')) {
       void missionAction('range', labSettings, false);
       return;
@@ -675,6 +728,41 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     }
     ui.answer = ordered;
   }
+  function paintMissing() {
+    const hint = find('#km-next-note');
+    if (hint)
+      hint.textContent = missionNode.free
+        ? ''
+        : missionFlow(missionStep, missionNode).missing || '';
+  }
+  function syncHistory(push) {
+    if (!missionStep || practice) return;
+    const saved = {
+      url: location.hash,
+      step: missionStep.id,
+      part: missionNode.part,
+      labPart: missionNode.labPart,
+    };
+    history[push ? 'pushState' : 'replaceState']({ ...history.state, kineticPart: saved }, '');
+  }
+  window.addEventListener(
+    'popstate',
+    (event) => {
+      const state = event.state?.kineticPart;
+      if (
+        page !== 'mission' ||
+        practice ||
+        !state ||
+        state.url !== location.hash ||
+        state.step !== missionStep?.id ||
+        missionNode.done
+      )
+        return;
+      void missionAction('history', state, true);
+    },
+    options,
+  );
+
   function missionAction(action, value, repaint, focus) {
     if (!missionStep) return;
     if (action === 'match') {
@@ -683,36 +771,39 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     }
     const reason = missionStep.kind === 'review' ? find('#km-reason')?.value : undefined;
     const choiceAt = Date.now();
-    const choosingFollowUp = missionStep.kind === 'review' && action === 'select';
-    if (choosingFollowUp) {
-      reviewChoice = value;
-      for (const option of root.querySelectorAll('button[data-kin="m-select"]'))
-        option.setAttribute('aria-pressed', String(option.dataset.value === value));
-      const submit = find('[data-kin="m-submit"]');
-      if (submit) submit.disabled = !reason?.trim();
-      find('#km-message')?.remove();
-    }
+    if (missionStep.kind === 'review' && action === 'select') reviewChoice = value;
     const settings = labSettings;
     const submittedChoice =
       missionStep.kind === 'review' && action === 'submit' ? reviewChoice : undefined;
     const resetBefore = store.value.resets[mod.id] || 0;
-    const apply = (original) =>
-      updateMissionNode(
-        missionStep,
-        {
-          ...original,
-          ...(typeof reason === 'string' ? { reason } : {}),
-          ...(submittedChoice ? { selected: submittedChoice } : {}),
-          ...(missionStep.kind === 'review' && action === 'select' ? { choiceAt } : {}),
-          ...(missionStep.kind === 'lab' && settings && action !== 'range'
-            ? { values: settings }
-            : {}),
-        },
-        action,
-        value,
-      );
+    let blocked = false;
+    const apply = (original) => {
+      const current = {
+        ...original,
+        ...(typeof reason === 'string' ? { reason } : {}),
+        ...(submittedChoice ? { selected: submittedChoice } : {}),
+        ...(missionStep.kind === 'review' && action === 'select' ? { choiceAt } : {}),
+        ...(missionStep.kind === 'lab' && settings && !['range', 'lab-action'].includes(action)
+          ? { values: settings }
+          : {}),
+      };
+      const flow = missionFlow(missionStep, current);
+      blocked = flow.action === action && Boolean(flow.missing);
+      if (blocked) return current;
+      if (action === 'history') {
+        // Forward history only reopens a pane whose prerequisite work still applies.
+        if (value.part === 'basis' || value.part === 'note')
+          return updateMissionNode(missionStep, current, 'advance');
+        if (value.labPart === 'prediction')
+          return updateMissionNode(missionStep, current, 'advance');
+        return updateMissionNode(missionStep, current, 'edit');
+      }
+      return updateMissionNode(missionStep, current, action, value);
+    };
     missionWrites = missionWrites.then(async () => {
       if (!active) return;
+      const previous = missionNode;
+      const from = missionFlow(missionStep, previous).part;
       let nextNode, redirect;
       if (practice) nextNode = apply(missionNode);
       else
@@ -734,32 +825,47 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
         return;
       }
       if (!nextNode) return;
-      if (missionStep.kind === 'review')
+      if (missionStep.kind === 'review' && action !== 'guide')
         nextNode.reason = find('#km-reason')?.value ?? nextNode.reason;
-      missionNode =
-        missionStep.kind === 'lab' && labSettings?.join() !== nextNode.values?.join()
-          ? updateMissionNode(missionStep, nextNode, 'range', labSettings)
-          : nextNode;
-      if (!repaint || choosingFollowUp) return;
+      missionNode = nextNode;
+      if (missionStep.kind === 'lab' && repaint) labSettings = missionNode.values;
+      if (missionStep.kind === 'review' && action === 'guide') reviewChoice = missionNode.selected;
+      if (!repaint) return;
+      const to = missionFlow(missionStep, missionNode).part;
+      if (blocked) {
+        paintMissing();
+        find('#km-next-note')?.focus();
+        return;
+      }
+      if (
+        action === 'advance' &&
+        (previous.part !== missionNode.part || previous.labPart !== missionNode.labPart)
+      )
+        syncHistory(true);
       if (
         action === 'submit' &&
         missionNode.done &&
         !practice &&
-        ['interview', 'atlas', 'lab', 'signal'].includes(missionStep.kind)
+        ['interview', 'atlas', 'lab'].includes(missionStep.kind)
       ) {
         location.hash = route(mod.id, missionList[missionList.indexOf(missionStep) + 1].id);
         return;
       }
-      render(
-        action === 'help'
-          ? '#kin-hint'
-          : ['experiment', 'submit'].includes(action)
-            ? '#km-message'
-            : action === 'examine'
-              ? '#kin-task-title'
-              : undefined,
-        focus,
-      );
+      if (
+        from === to &&
+        ['select', 'toggle', 'basis', 'predict', 'signal-guess'].includes(action)
+      ) {
+        find('#km-message')?.remove();
+        paintMissing();
+        return;
+      }
+      let target;
+      if (action === 'help') target = '#kin-hint';
+      else if (missionNode.issue || action === 'experiment') target = '#km-message';
+      else if (from !== to || ['match', 'add'].includes(action)) target = '#kin-task-title';
+      else if (action === 'ask') target = '.km-turn';
+      else if (action === 'inspect') target = '#km-message';
+      render(target, focus);
     });
     return missionWrites;
   }
@@ -776,7 +882,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   async function click(event) {
     let b = event.target.closest('[data-kin]');
     if (!b || b.disabled) return;
-    if (b.classList.contains('kin-pin')) {
+    if (b.classList.contains('kin-pin') && event.detail > 0) {
       let distance = Infinity;
       for (const pin of b.parentElement.querySelectorAll('.kin-pin')) {
         const box = pin.getBoundingClientRect();
@@ -797,7 +903,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       openPanel = undefined;
       return;
     }
-    if (['notes', 'glossary', 'reset'].includes(action)) {
+    if (['notes', 'glossary', 'reset', 'mission-context'].includes(action)) {
       flush();
       panel(action, value);
       return;

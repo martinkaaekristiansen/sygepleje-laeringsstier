@@ -1,0 +1,1447 @@
+{
+  "pages": [
+    {
+      "module": "osteoporose",
+      "id": "samtale",
+      "mobile": false,
+      "title": "Tal med Inger",
+      "text": {
+        "words": 83,
+        "long": 15,
+        "sentences": 8
+      },
+      "ordinary": {
+        "words": 35,
+        "long": 7,
+        "sentences": 6
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "atlas",
+      "mobile": false,
+      "title": "Find knoglens ydre skal",
+      "text": {
+        "words": 44,
+        "long": 11,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 13,
+        "long": 3,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "laboratorium",
+      "mobile": false,
+      "title": "Få knoglen til at miste væv",
+      "text": {
+        "words": 47,
+        "long": 12,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 15,
+        "long": 4,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "smerten",
+      "mobile": false,
+      "title": "Begynd ved nerveenden",
+      "text": {
+        "words": 26,
+        "long": 9,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "forklaring",
+      "mobile": false,
+      "title": "Hvad sker der først?",
+      "text": {
+        "words": 48,
+        "long": 12,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 5,
+        "long": 3,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "plan",
+      "mobile": false,
+      "title": "Hvad vil du gøre?",
+      "text": {
+        "words": 70,
+        "long": 14,
+        "sentences": 6
+      },
+      "ordinary": {
+        "words": 7,
+        "long": 2,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "opfoelgning",
+      "mobile": false,
+      "title": "Se, om hjælpen virker",
+      "text": {
+        "words": 72,
+        "long": 14,
+        "sentences": 9
+      },
+      "ordinary": {
+        "words": 32,
+        "long": 4,
+        "sentences": 5
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "slut",
+      "mobile": false,
+      "title": "Din mission med Inger er afsluttet",
+      "text": {
+        "words": 102,
+        "long": 21,
+        "sentences": 6
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "samtale",
+      "mobile": true,
+      "title": "Tal med Inger",
+      "text": {
+        "words": 83,
+        "long": 15,
+        "sentences": 8
+      },
+      "ordinary": {
+        "words": 35,
+        "long": 7,
+        "sentences": 6
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "atlas",
+      "mobile": true,
+      "title": "Find knoglens ydre skal",
+      "text": {
+        "words": 44,
+        "long": 11,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 13,
+        "long": 3,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "laboratorium",
+      "mobile": true,
+      "title": "Få knoglen til at miste væv",
+      "text": {
+        "words": 47,
+        "long": 12,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 15,
+        "long": 4,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "smerten",
+      "mobile": true,
+      "title": "Begynd ved nerveenden",
+      "text": {
+        "words": 26,
+        "long": 9,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "forklaring",
+      "mobile": true,
+      "title": "Hvad sker der først?",
+      "text": {
+        "words": 48,
+        "long": 12,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 5,
+        "long": 3,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "plan",
+      "mobile": true,
+      "title": "Hvad vil du gøre?",
+      "text": {
+        "words": 70,
+        "long": 14,
+        "sentences": 6
+      },
+      "ordinary": {
+        "words": 7,
+        "long": 2,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "opfoelgning",
+      "mobile": true,
+      "title": "Se, om hjælpen virker",
+      "text": {
+        "words": 72,
+        "long": 14,
+        "sentences": 9
+      },
+      "ordinary": {
+        "words": 32,
+        "long": 4,
+        "sentences": 5
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "osteoporose",
+      "id": "slut",
+      "mobile": true,
+      "title": "Din mission med Inger er afsluttet",
+      "text": {
+        "words": 102,
+        "long": 21,
+        "sentences": 6
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "slidgigt",
+      "id": "samtale",
+      "mobile": false,
+      "title": "Tal med Erik",
+      "text": {
+        "words": 88,
+        "long": 11,
+        "sentences": 6
+      },
+      "ordinary": {
+        "words": 34,
+        "long": 6,
+        "sentences": 4
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "slidgigt",
+      "id": "atlas",
+      "mobile": false,
+      "title": "Find ledbrusken",
+      "text": {
+        "words": 45,
+        "long": 10,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 13,
+        "long": 3,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "slidgigt",
+      "id": "laboratorium",
+      "mobile": false,
+      "title": "Bøj og stræk det raske knæ",
+      "text": {
+        "words": 30,
+        "long": 7,
+        "sentences": 1
+      },
+      "ordinary": {
+        "words": 15,
+        "long": 5,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "slidgigt",
+      "id": "smerten",
+      "mobile": false,
+      "title": "Begynd ved nerveenden",
+      "text": {
+        "words": 26,
+        "long": 9,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "slidgigt",
+      "id": "forklaring",
+      "mobile": false,
+      "title": "Hvad sker der først?",
+      "text": {
+        "words": 46,
+        "long": 15,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 5,
+        "long": 2,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "slidgigt",
+      "id": "plan",
+      "mobile": false,
+      "title": "Lav en plan for vejen tilbage i haven",
+      "text": {
+        "words": 80,
+        "long": 13,
+        "sentences": 7
+      },
+      "ordinary": {
+        "words": 26,
+        "long": 4,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "slidgigt",
+      "id": "opfoelgning",
+      "mobile": false,
+      "title": "Tilpas planen efter den første tur",
+      "text": {
+        "words": 79,
+        "long": 14,
+        "sentences": 9
+      },
+      "ordinary": {
+        "words": 35,
+        "long": 6,
+        "sentences": 5
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "slidgigt",
+      "id": "slut",
+      "mobile": false,
+      "title": "Din mission med Erik er afsluttet",
+      "text": {
+        "words": 89,
+        "long": 19,
+        "sentences": 6
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "leddegigt",
+      "id": "samtale",
+      "mobile": false,
+      "title": "Tal med Louise",
+      "text": {
+        "words": 87,
+        "long": 15,
+        "sentences": 7
+      },
+      "ordinary": {
+        "words": 31,
+        "long": 5,
+        "sentences": 5
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "leddegigt",
+      "id": "atlas",
+      "mobile": false,
+      "title": "Find den tynde ledhinde",
+      "text": {
+        "words": 44,
+        "long": 11,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 13,
+        "long": 3,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "leddegigt",
+      "id": "laboratorium",
+      "mobile": false,
+      "title": "Se en kort reaktion i ledhinden",
+      "text": {
+        "words": 38,
+        "long": 14,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 17,
+        "long": 6,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "leddegigt",
+      "id": "smerten",
+      "mobile": false,
+      "title": "Begynd ved nerveenden",
+      "text": {
+        "words": 26,
+        "long": 9,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "leddegigt",
+      "id": "forklaring",
+      "mobile": false,
+      "title": "Hvad sker der først?",
+      "text": {
+        "words": 47,
+        "long": 13,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 9,
+        "long": 4,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "leddegigt",
+      "id": "plan",
+      "mobile": false,
+      "title": "Aftal, hvilken hjælp Louise har brug for",
+      "text": {
+        "words": 81,
+        "long": 13,
+        "sentences": 8
+      },
+      "ordinary": {
+        "words": 27,
+        "long": 4,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "leddegigt",
+      "id": "opfoelgning",
+      "mobile": false,
+      "title": "Følg op på hverdagen med Louise",
+      "text": {
+        "words": 69,
+        "long": 12,
+        "sentences": 8
+      },
+      "ordinary": {
+        "words": 30,
+        "long": 3,
+        "sentences": 4
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "leddegigt",
+      "id": "slut",
+      "mobile": false,
+      "title": "Din mission med Louise er afsluttet",
+      "text": {
+        "words": 88,
+        "long": 29,
+        "sentences": 6
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "samtale",
+      "mobile": false,
+      "title": "Tal med Thomas",
+      "text": {
+        "words": 87,
+        "long": 16,
+        "sentences": 7
+      },
+      "ordinary": {
+        "words": 31,
+        "long": 6,
+        "sentences": 5
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "atlas",
+      "mobile": false,
+      "title": "Find diskussens ydre ring",
+      "text": {
+        "words": 50,
+        "long": 12,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 13,
+        "long": 3,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "laboratorium",
+      "mobile": false,
+      "title": "Undersøg tryk på en nerverod",
+      "text": {
+        "words": 45,
+        "long": 14,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 17,
+        "long": 4,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "smerten",
+      "mobile": false,
+      "title": "Begynd ved nerveenden",
+      "text": {
+        "words": 39,
+        "long": 10,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "forklaring",
+      "mobile": false,
+      "title": "Hvad sker der først?",
+      "text": {
+        "words": 47,
+        "long": 10,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 7,
+        "long": 2,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "plan",
+      "mobile": false,
+      "title": "Find en tryg måde at være i bevægelse",
+      "text": {
+        "words": 80,
+        "long": 12,
+        "sentences": 7
+      },
+      "ordinary": {
+        "words": 21,
+        "long": 2,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "opfoelgning",
+      "mobile": false,
+      "title": "Følg funktionen, når Thomas prøver planen",
+      "text": {
+        "words": 77,
+        "long": 17,
+        "sentences": 9
+      },
+      "ordinary": {
+        "words": 34,
+        "long": 5,
+        "sentences": 5
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "akut",
+      "mobile": false,
+      "title": "Ny besked fra Thomas",
+      "text": {
+        "words": 90,
+        "long": 13,
+        "sentences": 9
+      },
+      "ordinary": {
+        "words": 29,
+        "long": 5,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "slut",
+      "mobile": false,
+      "title": "Din mission med Thomas er afsluttet",
+      "text": {
+        "words": 109,
+        "long": 22,
+        "sentences": 6
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "samtale",
+      "mobile": true,
+      "title": "Tal med Thomas",
+      "text": {
+        "words": 87,
+        "long": 16,
+        "sentences": 7
+      },
+      "ordinary": {
+        "words": 31,
+        "long": 6,
+        "sentences": 5
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "atlas",
+      "mobile": true,
+      "title": "Find diskussens ydre ring",
+      "text": {
+        "words": 50,
+        "long": 12,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 13,
+        "long": 3,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "laboratorium",
+      "mobile": true,
+      "title": "Undersøg tryk på en nerverod",
+      "text": {
+        "words": 45,
+        "long": 14,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 17,
+        "long": 4,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "smerten",
+      "mobile": true,
+      "title": "Begynd ved nerveenden",
+      "text": {
+        "words": 39,
+        "long": 10,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "forklaring",
+      "mobile": true,
+      "title": "Hvad sker der først?",
+      "text": {
+        "words": 47,
+        "long": 10,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 7,
+        "long": 2,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "plan",
+      "mobile": true,
+      "title": "Find en tryg måde at være i bevægelse",
+      "text": {
+        "words": 80,
+        "long": 12,
+        "sentences": 7
+      },
+      "ordinary": {
+        "words": 21,
+        "long": 2,
+        "sentences": 2
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "opfoelgning",
+      "mobile": true,
+      "title": "Følg funktionen, når Thomas prøver planen",
+      "text": {
+        "words": 77,
+        "long": 17,
+        "sentences": 9
+      },
+      "ordinary": {
+        "words": 34,
+        "long": 5,
+        "sentences": 5
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "akut",
+      "mobile": true,
+      "title": "Ny besked fra Thomas",
+      "text": {
+        "words": 90,
+        "long": 13,
+        "sentences": 9
+      },
+      "ordinary": {
+        "words": 29,
+        "long": 5,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "diskusprolaps",
+      "id": "slut",
+      "mobile": true,
+      "title": "Din mission med Thomas er afsluttet",
+      "text": {
+        "words": 109,
+        "long": 22,
+        "sentences": 6
+      },
+      "ordinary": {
+        "words": 0,
+        "long": 0,
+        "sentences": 0
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-edith-undersoeg",
+      "mobile": true,
+      "title": "Edith, 74 år · fald fra stående",
+      "text": {
+        "words": 52,
+        "long": 7,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 27,
+        "long": 1,
+        "sentences": 3
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "case",
+      "mobile": true,
+      "title": "Forbind fundet med en forklaring",
+      "text": {
+        "words": 57,
+        "long": 15,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 7,
+        "long": 1,
+        "sentences": 1
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-edith-vurder",
+      "mobile": true,
+      "title": "Forbind fundet med en forklaring",
+      "text": {
+        "words": 51,
+        "long": 12,
+        "sentences": 1
+      },
+      "ordinary": {
+        "words": 7,
+        "long": 1,
+        "sentences": 1
+      },
+      "navigation": 2,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-arne-undersoeg",
+      "mobile": true,
+      "title": "Arne, 71 år · stive ben",
+      "text": {
+        "words": 54,
+        "long": 8,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 26,
+        "long": 2,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-arne-vurder",
+      "mobile": true,
+      "title": "Hvorfor har du valgt det?",
+      "text": {
+        "words": 89,
+        "long": 16,
+        "sentences": 4
+      },
+      "ordinary": {
+        "words": 8,
+        "long": 3,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-alma-undersoeg",
+      "mobile": true,
+      "title": "Alma, 51 år · det kendte MR-fund",
+      "text": {
+        "words": 55,
+        "long": 6,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 25,
+        "long": 4,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-alma-vurder",
+      "mobile": true,
+      "title": "Hvorfor har du valgt det?",
+      "text": {
+        "words": 69,
+        "long": 18,
+        "sentences": 5
+      },
+      "ordinary": {
+        "words": 8,
+        "long": 3,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-lone-undersoeg",
+      "mobile": true,
+      "title": "Lone, 46 år · ømme små led",
+      "text": {
+        "words": 47,
+        "long": 6,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 23,
+        "long": 2,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-lone-vurder",
+      "mobile": true,
+      "title": "Forbind fundet med en forklaring",
+      "text": {
+        "words": 58,
+        "long": 16,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 7,
+        "long": 1,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-rasmus-undersoeg",
+      "mobile": true,
+      "title": "Rasmus, 44 år · ny ændring i vandladningen",
+      "text": {
+        "words": 86,
+        "long": 13,
+        "sentences": 7
+      },
+      "ordinary": {
+        "words": 27,
+        "long": 3,
+        "sentences": 4
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-sven-undersoeg",
+      "mobile": true,
+      "title": "Sven, 76 år · maven går i stå",
+      "text": {
+        "words": 45,
+        "long": 7,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 22,
+        "long": 2,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-sven-vurder",
+      "mobile": true,
+      "title": "Hvorfor har du valgt det?",
+      "text": {
+        "words": 74,
+        "long": 19,
+        "sentences": 5
+      },
+      "ordinary": {
+        "words": 8,
+        "long": 3,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-mina-undersoeg",
+      "mobile": true,
+      "title": "Mina, 53 år · støtte til egenomsorg",
+      "text": {
+        "words": 65,
+        "long": 7,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 28,
+        "long": 2,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-mina-vurder",
+      "mobile": true,
+      "title": "Hvorfor har du valgt det?",
+      "text": {
+        "words": 68,
+        "long": 13,
+        "sentences": 5
+      },
+      "ordinary": {
+        "words": 8,
+        "long": 3,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-jens-undersoeg",
+      "mobile": true,
+      "title": "Jens, 39 år · prikken i foden",
+      "text": {
+        "words": 53,
+        "long": 10,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 25,
+        "long": 3,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-jens-vurder",
+      "mobile": true,
+      "title": "Hvorfor har du valgt det?",
+      "text": {
+        "words": 87,
+        "long": 20,
+        "sentences": 4
+      },
+      "ordinary": {
+        "words": 8,
+        "long": 3,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-venla-undersoeg",
+      "mobile": true,
+      "title": "Venla, 66 år · præferencer ændrer planen",
+      "text": {
+        "words": 54,
+        "long": 6,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 24,
+        "long": 1,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-venla-vurder",
+      "mobile": true,
+      "title": "Hvorfor har du valgt det?",
+      "text": {
+        "words": 60,
+        "long": 13,
+        "sentences": 4
+      },
+      "ordinary": {
+        "words": 8,
+        "long": 3,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-ib-undersoeg",
+      "mobile": true,
+      "title": "Ib, 73 år · tre typer behandling",
+      "text": {
+        "words": 55,
+        "long": 12,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 23,
+        "long": 6,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-ib-vurder",
+      "mobile": true,
+      "title": "Forbind fundet med en forklaring",
+      "text": {
+        "words": 41,
+        "long": 15,
+        "sentences": 1
+      },
+      "ordinary": {
+        "words": 7,
+        "long": 1,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-maryam-undersoeg",
+      "mobile": true,
+      "title": "Maryam, 63 år · knæsmerte ved stol",
+      "text": {
+        "words": 52,
+        "long": 9,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 22,
+        "long": 2,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-maryam-vurder",
+      "mobile": true,
+      "title": "Hvorfor har du valgt det?",
+      "text": {
+        "words": 82,
+        "long": 21,
+        "sentences": 5
+      },
+      "ordinary": {
+        "words": 8,
+        "long": 3,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-amal-anja-undersoeg",
+      "mobile": true,
+      "title": "Amal og Anja · samme symptom, forskellige mekanismer",
+      "text": {
+        "words": 47,
+        "long": 8,
+        "sentences": 3
+      },
+      "ordinary": {
+        "words": 24,
+        "long": 3,
+        "sentences": 3
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    },
+    {
+      "module": "udfordring",
+      "id": "udfordring-amal-anja-vurder",
+      "mobile": true,
+      "title": "Forbind fundet med en forklaring",
+      "text": {
+        "words": 89,
+        "long": 33,
+        "sentences": 2
+      },
+      "ordinary": {
+        "words": 7,
+        "long": 1,
+        "sentences": 1
+      },
+      "navigation": 3,
+      "primary": 1,
+      "overflows": false
+    }
+  ],
+  "journeys": [
+    {
+      "module": "osteoporose",
+      "mobile": false,
+      "clicks": 65
+    },
+    {
+      "module": "osteoporose",
+      "mobile": true,
+      "clicks": 65
+    },
+    {
+      "module": "slidgigt",
+      "mobile": false,
+      "clicks": 57
+    },
+    {
+      "module": "leddegigt",
+      "mobile": false,
+      "clicks": 54
+    },
+    {
+      "module": "diskusprolaps",
+      "mobile": false,
+      "clicks": 68
+    },
+    {
+      "module": "diskusprolaps",
+      "mobile": true,
+      "clicks": 68
+    },
+    {
+      "module": "udfordring",
+      "mobile": true,
+      "clicks": 141
+    }
+  ]
+}

@@ -1,0 +1,2615 @@
+[
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 320,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 360,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 375,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 390,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 430,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 768,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1024,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1280,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1440,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "portrait",
+    "width": 1920,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 320,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 360,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 375,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 390,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 430,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 768,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1024,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1280,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1440,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "samtale",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "atlas",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "plan",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "orientation": "landscape",
+    "width": 1920,
+    "height": 48,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "overflow": 0,
+    "controls": 1
+  },
+  {
+    "width": 320,
+    "module": "osteoporose",
+    "name": "samtale",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "osteoporose",
+    "name": "atlas",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "osteoporose",
+    "name": "plan",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "zoom": 200,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "osteoporose",
+    "name": "samtale",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "osteoporose",
+    "name": "atlas",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "osteoporose",
+    "name": "plan",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "osteoporose",
+    "name": "samtale",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "osteoporose",
+    "name": "atlas",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "osteoporose",
+    "name": "laboratorium",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "slidgigt",
+    "name": "laboratorium",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "leddegigt",
+    "name": "laboratorium",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "diskusprolaps",
+    "name": "laboratorium",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "diskusprolaps",
+    "name": "smerten",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "osteoporose",
+    "name": "forklaring",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "osteoporose",
+    "name": "plan",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "osteoporose",
+    "name": "opfoelgning",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "diskusprolaps",
+    "name": "akut",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "udfordring",
+    "name": "udfordring-edith",
+    "zoom": 100,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "module": "udfordring",
+    "name": "udfordring-rasmus",
+    "zoom": 100,
+    "violations": []
+  }
+]
