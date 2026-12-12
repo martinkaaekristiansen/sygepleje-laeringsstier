@@ -29,6 +29,10 @@ Efterversionen bruger ét ekstra, lokalt JavaScript-modul til forsøgsdefinition
 
 ## Udgivelse
 
-Udgivelse registreres her efter godkendt GitHub-validering, merge og kontrol af den offentlige version.
+- Udviklingscommit `665067b288d7c45b2f4e243d49b6beddea99ff9d`. [Pull request #23](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/pull/23)
+- Mergecommit `e197e249653d6eb83c51fbf5fda6e91e6ed04b99` på `main`. [Mergecommit](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/commit/e197e249653d6eb83c51fbf5fda6e91e6ed04b99)
+- GitHub Actions bestod PR-valideringen med 27 godkendte jobs, inklusive den fulde regressionsmatrix. [GitHub Actions](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/48936215924)
+- GitHub Pages byggede og publicerede mergecommitten med 29 godkendte jobs. [GitHub Pages](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/48938035667)
+- 475 offentlige filer blev sammenlignet med release-buildet ved hjælp af SHA-256. Chromium gennemførte alle fire patientmissioner, 12 minicases og regressionen af katalog og læringsspil på den offentlige adresse. De 57 gallerifiler og galleriets link tilbage til spillet blev også verificeret.
 
 [Åbn spillet](https://martinkaaekristiansen.github.io/sygepleje-laeringsstier/#/sti/naar-kroppen-svigter/oversigt) · [Se billedgalleriet](https://martinkaaekristiansen.github.io/sygepleje-laeringsstier/ux-guidet-gameplay/)
