@@ -330,11 +330,24 @@ async function solve(page, a) {
     );
     await go(page, 'oversigt', 'sammenlign');
     await page.getByRole('heading', { name: 'Sammenlign de fire sygdomme' }).waitFor();
+    const compareButtons = page.getByRole('group', { name: 'Vælg sygdomme' }).getByRole('button');
+    assert.equal(await compareButtons.count(), 4);
+    assert.equal(await compareButtons.and(page.locator('[aria-pressed="false"]')).count(), 4);
+    await page.getByText('Vælg en eller flere sygdomme at sammenligne.').waitFor();
+    assert.equal(await page.locator('.kin-comparison').count(), 0);
     await action(page, 'compare-disease', '2').click();
-    assert.equal(
-      await page.locator('.kin-comparison dt').getByText('Leddegigt', { exact: true }).count(),
-      0,
-    );
+    const compared = page.locator('.kin-comparison dt');
+    await compared.first().waitFor();
+    assert.deepEqual([...new Set(await compared.allTextContents())], ['Leddegigt']);
+    await go(page, 'oversigt', 'laering');
+    await page.getByRole('heading', { name: 'Din læringsoversigt' }).waitFor();
+    await go(page, 'oversigt', 'sammenlign');
+    await page.getByText('Vælg en eller flere sygdomme at sammenligne.').waitFor();
+    assert.equal(await compareButtons.and(page.locator('[aria-pressed="false"]')).count(), 4);
+    await page.getByText('Værktøjer', { exact: true }).click();
+    await page.getByRole('button', { name: 'Opslagsværk/ordforklaring', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Opslagsværk/ordforklaring' }).waitFor();
+    await page.keyboard.press('Escape');
     await go(page, 'oversigt', 'laering');
     await page.getByRole('heading', { name: 'Din læringsoversigt' }).waitFor();
     await snap(page, 'laeringsoversigt');

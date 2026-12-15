@@ -152,7 +152,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     noteTimer,
     pendingDraft,
     previousReview;
-  let compareSelection = [0, 1, 2, 3],
+  let compareSelection = [],
     openPanel,
     actionNotice = '';
   const store = openKineticStore({
@@ -215,7 +215,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   }
   function top() {
     const tools = `<details class="km-menu"><summary>Værktøjer</summary><div>
-      ${button('notes', 'Notesbog')}${button('glossary', 'Opslagsværk')}
+      ${button('notes', 'Notesbog')}${button('glossary', 'Opslagsværk/ordforklaring')}
       ${link(route('oversigt', 'repetition'), 'Repetition')}${link(route('oversigt', 'laering'), 'Læringsoversigt')}
       ${link(route('oversigt', 'sammenlign'), 'Sammenlign sygdommene')}
       ${mod ? link(route(mod.id, 'fordybelse'), 'Alle faglige øvelser') : ''}
@@ -541,7 +541,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       MODULES[0];
     const titles = {
       notes: 'Notesbog',
-      glossary: 'Opslagsværk',
+      glossary: 'Opslagsværk/ordforklaring',
       reset: 'Nulstil gemte data',
       'mission-context': 'Faglig fordybelse og kilder',
     };
