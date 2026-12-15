@@ -6,7 +6,7 @@ const readState=page=>page.evaluate(async()=>{
  const store=db.transaction('records','readonly').objectStore('records');const keys=['meta','paths','progress','drafts','installed','dismissedUpdates'];
  const values=await Promise.all(keys.map(k=>new Promise(r=>{const req=store.get(k);req.onsuccess=()=>r(req.result);})));db.close();return {...values[0],...Object.fromEntries(keys.slice(1).map((k,i)=>[k,values[i+1]]))};
 });
-const home=async page=>{await page.locator('header a[href="#/"]').first().click();await page.locator('#catalog-title').waitFor();};
+const home=async page=>{await page.locator('.site-brand').first().click();await page.locator('#catalog-title').waitFor();};
 (async()=>{
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  try {

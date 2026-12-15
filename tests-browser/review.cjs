@@ -26,9 +26,8 @@ const base = process.env.APP_URL || 'http://127.0.0.1:3001/sygepleje-laeringssti
       path.steps[1].title,
     );
     await page.locator('[data-action="home"]').click();
-    await page.locator('.site-nav').getByRole('link', { name: 'Forside' }).click();
     const myLearning = page.getByRole('link', { name: 'Min læring', exact: true });
-    const catalog = page.locator('.site-nav').getByRole('link', { name: 'Læringsstier' });
+    const catalog = page.locator('.site-brand');
     await page.locator('.continue-card').waitFor();
     assert.equal(await page.locator('.resume-context').textContent(), path.steps[1].title.replace(/^\d+\.\s*/, ''));
     await page.locator('[data-resume]').focus();

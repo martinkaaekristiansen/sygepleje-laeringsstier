@@ -83,7 +83,6 @@ function intro() {
       <p class="catalog-label">Til dig, der læser sygepleje</p>
       <h1 id="intro-title" tabindex="-1">Bliv klogere<br>på kroppen.</h1>
       <p>Udforsk kroppen, træn medicinregning og afprøv din kliniske viden.</p>
-      <a class="primary intro-action" href="#/laeringsstier">Gå på opdagelse ${arrow}</a>
     </div>
   </section>`;
 }
@@ -102,8 +101,14 @@ function semesters(counts, active) {
     .join('')}</div>`;
 }
 
-function catalog(paths, overview, semester, subject, standalone = false) {
-  const heading = standalone ? 'h1' : 'h2';
+export function renderCatalog({
+  paths,
+  progress,
+  semester,
+  subject,
+  storage,
+  overview = learningOverview(paths, progress, storage),
+}) {
   const counts = Array.from(
     { length: 7 },
     (_, i) => paths.filter((path) => path.semester === i + 1).length,
@@ -113,7 +118,7 @@ function catalog(paths, overview, semester, subject, standalone = false) {
   const entries = overview.entries.filter((entry) => selected.has(entry.path.id));
   const available = counts.flatMap((count, i) => (count ? [i + 1] : []));
   return `<section id="explore" class="catalog" aria-labelledby="catalog-title">
-    <${heading} id="catalog-title" tabindex="-1">Læringsstier</${heading}>
+    <h2 id="catalog-title" tabindex="-1">Læringsstier</h2>
     <p class="catalog-label" id="semester-label">Vælg semester</p>
     ${semesters(counts, semester)}
     <div class="catalog-bar">
@@ -167,7 +172,7 @@ function reviewList(items) {
     .join('')}</ul>`;
 }
 
-export function renderHome({ paths, progress, semester, subject, storage, view }) {
+export function renderHome({ paths, progress, semester, subject, storage, view, homeHref = '#/' }) {
   const overview = learningOverview(paths, progress, storage);
   if (view === 'my-learning') {
     return `<div class="my-learning">
@@ -175,7 +180,7 @@ export function renderHome({ paths, progress, semester, subject, storage, view }
       <p>Dine aktiviteter og fremskridt gemmes i denne browser på din enhed.</p>
       <section aria-labelledby="ongoing-title"><h2 id="ongoing-title">I gang</h2>
         ${learningList(overview.ongoing, 'ongoing-title', 'Når du starter en aktivitet, kan du fortsætte den her.')}
-        ${overview.ongoing.length ? '' : `<a class="secondary activity-action" href="#/laeringsstier">Find en aktivitet ${arrow}</a>`}
+        ${overview.ongoing.length ? '' : `<a class="secondary activity-action" href="${esc(homeHref)}">Find en aktivitet ${arrow}</a>`}
       </section>
       <section aria-labelledby="review-title"><h2 id="review-title">Repetition</h2>${reviewList(overview.review)}</section>
       <section aria-labelledby="completed-title"><h2 id="completed-title">Gennemført</h2>
@@ -183,6 +188,5 @@ export function renderHome({ paths, progress, semester, subject, storage, view }
       </section>
     </div>`;
   }
-  if (view === 'catalog') return catalog(paths, overview, semester, subject, true);
-  return `${intro()}${resumeCard(overview.ongoing[0])}${catalog(paths, overview, semester, subject)}`;
+  return `${intro()}${resumeCard(overview.ongoing[0])}${renderCatalog({ paths, semester, subject, overview })}`;
 }

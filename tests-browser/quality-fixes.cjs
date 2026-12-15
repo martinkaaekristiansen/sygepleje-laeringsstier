@@ -74,7 +74,7 @@ const seed = (page, state) =>
     await page.getByRole('link', { name: 'Min læring', exact: true }).click();
     await page.locator('.review-list').waitFor();
     assert.match(await page.locator('.review-list').textContent(), /Opdateret indhold/);
-    await page.locator('.site-nav').getByRole('link', { name: 'Læringsstier' }).click();
+    await page.locator('.site-brand').click();
     await page.locator('[data-semester="5"]').click();
     await page.locator('[data-subject="Farmakologi"]').click();
     assert.equal(await page.locator('.path-card').count(), 1);
