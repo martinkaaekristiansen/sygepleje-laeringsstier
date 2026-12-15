@@ -8,11 +8,11 @@ import { backupFile, restoreFile } from './backup.js';
 import { CIRCULATION_ID } from './circulation-data.js';
 import { BLOOD_PATH_ID, levelStepId } from './blood-routes.js';
 import { chooseAnswer, restartStep } from './quiz.js';
-import { ALL_SUBJECTS, semesterSubjects } from './subjects.js';
-import { subjects, safeURL, youtubeEmbed } from './data.js';
+import { ALL_SUBJECTS, hasSubject, semesterSubjects } from './subjects.js';
+import { safeURL, youtubeEmbed } from './data.js';
 import { visibleLearningPaths } from './catalog.js';
 import { getPathProgress } from './progress.js';
-import { renderHome, replaceMissingCover } from './home.js';
+import { renderHome, renderCatalog, replaceMissingCover } from './home.js';
 import { pathRoute } from './learning-status.js';
 import { renderLearn } from './learner.js';
 import { esc, download } from './ui.js';
@@ -28,7 +28,7 @@ let store,
   revision = 0,
   view = 'home',
   semester = 1,
-  subject = subjects[0],
+  subject = ALL_SUBJECTS,
   current,
   routeDetail,
   index = 0;
@@ -95,21 +95,23 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && dirty) flushPending();
 });
 
-function catalogRoute(number, filter = ALL_SUBJECTS) {
-  return `#/laeringsstier/${number}${filter === ALL_SUBJECTS ? '' : '/' + encodeURIComponent(filter)}`;
+function homeRoute(number = semester, filter = subject) {
+  const params = new URLSearchParams();
+  if (number !== 1) params.set('semester', number);
+  if (filter !== ALL_SUBJECTS) params.set('fag', filter);
+  return params.size ? '#/?' + params : '#/';
 }
 function returnToCatalog(path) {
-  if (!path) return '#/laeringsstier';
-  return catalogRoute(path.semester, path.semester === semester ? subject : ALL_SUBJECTS);
+  return path
+    ? homeRoute(path.semester, path.semester === semester ? subject : ALL_SUBJECTS)
+    : homeRoute();
 }
-function header(path) {
+function header(homeHref) {
   const active = (item) => item === view ? ' aria-current="page"' : '';
   return `<a class="skip-link" href="#main-content">Spring til indhold</a>
     <header class="site-header"><div class="site-header-inner">
-      <a href="#/" class="site-brand"><span class="site-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2.6-2-5.8-2.8-9-2.1v12.7c3.2-.7 6.4.1 9 2.1 2.6-2 5.8-2.8 9-2.1V4.9C17.8 4.2 14.6 5 12 7zm0 0v12.7M6 9.3l3 .8m6 0 3-.8"/></svg></span>Læringsstier</a>
+      <a href="${esc(homeHref)}" data-home-link class="site-brand"${active('home')}><span class="site-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2.6-2-5.8-2.8-9-2.1v12.7c3.2-.7 6.4.1 9 2.1 2.6-2 5.8-2.8 9-2.1V4.9C17.8 4.2 14.6 5 12 7zm0 0v12.7M6 9.3l3 .8m6 0 3-.8"/></svg></span>Læringsstier</a>
       <nav class="site-nav" aria-label="Hovednavigation">
-        <a href="#/"${active('home')}>Forside</a>
-        <a href="${returnToCatalog(path)}"${active('catalog') || (path ? ' aria-current="location"' : '')}>Læringsstier</a>
         <a href="#/min-laering"${active('my-learning')}>Min læring</a>
       </nav>
     </div></header>`;
@@ -117,8 +119,8 @@ function header(path) {
 function breadcrumb(path) {
   if (!path || [BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id)) return '';
   return `<nav class="breadcrumb" aria-label="Brødkrummesti">
-    <a href="${returnToCatalog(path)}">Læringsstier</a><span aria-hidden="true">›</span>
-    <a href="${catalogRoute(path.semester)}">${path.semester}. semester</a><span aria-hidden="true">›</span>
+    <a href="${esc(returnToCatalog(path))}">Læringsstier</a><span aria-hidden="true">›</span>
+    <a href="${homeRoute(path.semester, ALL_SUBJECTS)}">${path.semester}. semester</a><span aria-hidden="true">›</span>
     <span aria-current="page">${esc(path.title)}</span>
   </nav>`;
 }
@@ -160,18 +162,17 @@ function render(focus) {
   disposeGame = null;
   window.speechSynthesis?.cancel();
   const path = view === 'learn' ? learningPaths.find((p) => p.id === current) : null;
-  const isCatalog = ['home', 'catalog', 'my-learning'].includes(view);
-  let storage;
-  try { storage = localStorage; } catch {}
+  const isCatalog = view === 'home' || view === 'my-learning';
+  const homeHref = returnToCatalog(path);
   const content =
     isCatalog
-      ? renderHome({ paths: learningPaths, progress: state.progress, semester, subject, storage, view })
+      ? renderHome({ ...catalogState(), view, homeHref })
       : path
         ? breadcrumb(path) + learningView(path, index)
-        : '<h1 tabindex="-1">Læringsstien blev ikke fundet</h1><p>Linket peger på indhold, der ikke findes på denne enhed.</p><a class="primary" href="#/laeringsstier">Find en læringssti</a>';
+        : `<h1 tabindex="-1">Læringsstien blev ikke fundet</h1><p>Linket peger på indhold, der ikke findes på denne enhed.</p><a class="primary" href="${esc(homeHref)}">Find en læringssti</a>`;
   $('#app').innerHTML =
-    header(path) +
-    `<div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content"${isCatalog ? ' class="catalog-page"' : ''} tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer class="site-footer"><a href="#/">Læringsstier</a><span>Ingen konto · Dine fremskridt gemmes på din enhed</span></footer>`;
+    header(homeHref) +
+    `<div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content"${isCatalog ? ' class="catalog-page"' : ''} tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer class="site-footer"><a href="${esc(homeHref)}" data-home-link>Læringsstier</a><span>Ingen konto · Dine fremskridt gemmes på din enhed</span></footer>`;
   if (view === 'learn' && current === BLOOD_PATH_ID) {
     const path = state.paths.find((p) => p.id === current);
     disposeGame = mountLazy($('#blood-root'), () => import('./blood-game.js'), 'mountBloodGame', {
@@ -267,24 +268,28 @@ function render(focus) {
   if (target)
     target.focus({ preventScroll: focus.startsWith('[data-') || focus.startsWith('#feedback') });
 }
-function rememberFilters() {
-  try {
-    localStorage.setItem('learning-filters', JSON.stringify({ semester, subject }));
-  } catch {}
+function catalogState() {
+  let storage;
+  try { storage = localStorage; } catch {}
+  return { paths: learningPaths, progress: state.progress, semester, subject, storage };
 }
-function chooseFilters(number, filter, focus) {
-  const old = { semester, subject };
-  const wasHome = view === 'home';
+function setFilters(number, filter) {
   semester = number;
   subject = semesterSubjects(learningPaths, semester).includes(filter) ? filter : ALL_SUBJECTS;
-  if (old.semester !== semester || old.subject !== subject) {
-    history.replaceState({ ...history.state, filters: old }, '');
-    history.pushState({ filters: { semester, subject } }, '', catalogRoute(semester, subject));
-    view = 'catalog';
-    rememberFilters();
-  }
-  render(focus);
-  if (wasHome && view === 'catalog') scrollTo(0, 0);
+}
+function updateCatalog(focus) {
+  const y = scrollY;
+  $('#explore').outerHTML = renderCatalog(catalogState());
+  for (const link of document.querySelectorAll('[data-home-link]')) link.href = homeRoute();
+  if (focus) $(focus)?.focus({ preventScroll: true });
+  scrollTo(0, y);
+}
+function chooseFilters(number, filter, focus) {
+  const previous = homeRoute();
+  setFilters(number, filter);
+  if (previous === homeRoute()) return;
+  history.pushState(null, '', homeRoute());
+  updateCatalog(focus);
 }
 function go(hash) {
   if (location.hash === hash) void route().catch(recovery);
@@ -297,9 +302,11 @@ async function route({ initial = false } = {}) {
   await flushPending();
   inspectedAnswers = {};
   routeDetail = undefined;
+  const previousView = view;
+  const isFilteredHome = location.hash.startsWith('#/?');
   let parts;
   try {
-    parts = location.hash.slice(1).split('/').map(decodeURIComponent);
+    parts = isFilteredHome ? [] : location.hash.slice(1).split('/').map(decodeURIComponent);
   } catch {
     parts = [];
   }
@@ -316,6 +323,7 @@ async function route({ initial = false } = {}) {
     index = path.steps.findIndex((s) => s.id === parts[3]);
     if (index < 0) index = getPathProgress(path, state.progress[path.id]).lastIndex;
     view = 'learn';
+    setFilters(path.semester, semester === path.semester && hasSubject(path, subject) ? subject : ALL_SUBJECTS);
     const record = recordFor(path);
     if (path.id === CIRCULATION_ID && ['easy', 'medium', 'hard'].includes(parts[4])) {
       record.circulation ??= { level: 'easy', drafts: {}, results: {}, errors: {} };
@@ -329,22 +337,25 @@ async function route({ initial = false } = {}) {
     }
 
   } else if (parts[1] === 'sti') view = 'missing';
+  else if (parts[1] === 'min-laering') view = 'my-learning';
   else {
-    view = parts[1] === 'laeringsstier' || location.hash === '#explore' ? 'catalog' :
-      parts[1] === 'min-laering' ? 'my-learning' : 'home';
-    const stored = history.state?.filters;
-    const requested = view === 'catalog' && /^[1-7]$/.test(parts[2]) ? Number(parts[2]) : undefined;
-    if (requested) {
-      semester = requested;
-      subject = parts[3] || ALL_SUBJECTS;
-    } else if (Number.isInteger(stored?.semester) && stored.semester >= 1 && stored.semester <= 7) {
-      ({ semester, subject } = stored);
+    view = 'home';
+    const legacy = parts[1] === 'laeringsstier' || location.hash === '#explore';
+    const params = new URLSearchParams(isFilteredHome ? location.hash.slice(3) : '');
+    const number = legacy ? parts[2] : params.get('semester');
+    setFilters(/^[1-7]$/.test(number) ? Number(number) : 1, legacy ? parts[3] : params.get('fag'));
+    if (legacy || (isFilteredHome && location.hash !== homeRoute()))
+      history.replaceState(null, '', homeRoute());
+    if (!initial && previousView === 'home' && !legacy && $('#explore')) {
+      const active = $('#explore').contains(document.activeElement);
+      updateCatalog(active ? `.semesters [data-semester="${semester}"]` : undefined);
+      return;
     }
-    if (!semesterSubjects(learningPaths, semester).includes(subject)) subject = ALL_SUBJECTS;
-    rememberFilters();
   }
-  render(initial ? undefined : view === 'catalog' ? '#catalog-title' : view === 'learn' ? '#lesson-heading' : 'main h1');
-  scrollTo(0, 0);
+  const returning = view === 'home' && (previousView === 'learn' || previousView === 'my-learning');
+  render(initial ? undefined : returning ? '#catalog-title' : view === 'learn' ? '#lesson-heading' : 'main h1');
+  if (returning) $('#explore')?.scrollIntoView();
+  else scrollTo(0, 0);
 }
 window.addEventListener('hashchange', () => {
   if (state && location.hash !== '#main-content') void route().catch(recovery);
@@ -362,11 +373,18 @@ async function click(event) {
     }
     return;
   }
-  if (view === 'learn' && event.target.closest('main a[href="#/"]') && event.button === 0 &&
-      !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-    event.preventDefault();
-    go(returnToCatalog(state.paths.find((p) => p.id === current)));
-    return;
+  if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    if (view === 'learn' && event.target.closest('main a[href="#/"]')) {
+      event.preventDefault();
+      go(returnToCatalog(state.paths.find((p) => p.id === current)));
+      return;
+    }
+    const home = event.target.closest('[data-home-link]');
+    if (view === 'home' && home?.hash === location.hash) {
+      event.preventDefault();
+      scrollTo(0, 0);
+      return;
+    }
   }
   if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training,.kin-game')) return;
   const button = event.target.closest('button,[data-action]');
@@ -577,13 +595,6 @@ try {
   state = await store.load();
   learningPaths = visibleLearningPaths(state.paths);
   revision = state.revision;
-  try {
-    const filters = JSON.parse(localStorage.getItem('learning-filters'));
-    if (Number.isInteger(filters?.semester) && filters.semester >= 1 && filters.semester <= 7) {
-      semester = filters.semester;
-      subject = typeof filters.subject === 'string' ? filters.subject : subjects[0];
-    }
-  } catch {}
   await route({ initial: true });
 } catch (error) {
   await recovery(error);

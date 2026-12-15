@@ -4,6 +4,7 @@ const { chromium } = require('playwright');
 const base = process.env.APP_URL || 'http://127.0.0.1:3000/';
 const card = (page, id) => page.locator(`.path-card [data-open="${id}"]`);
 const semester = (page, n) => page.locator(`.semesters [data-semester="${n}"]`);
+const home = (page) => page.locator('.site-brand');
 const nav = (page, label) =>
   page
     .getByRole('navigation', { name: 'Hovednavigation' })
@@ -27,6 +28,10 @@ const select = async (page, n) => {
     page.on('request', (request) => initialRequests.push(request.url()));
     await page.goto(base);
     await card(page, 'blodcellens-rejse').waitFor();
+    assert.equal(await semester(page, 1).getAttribute('aria-pressed'), 'true');
+    assert.equal(await nav(page, 'Forside').count(), 0);
+    assert.equal(await page.getByRole('link', { name: /Gå på opdagelse/ }).count(), 0);
+    const intro = await page.locator('.intro-banner').elementHandle();
     assert.equal(await page.locator('.continue-card, .path-card progress').count(), 0);
     assert.ok(
       !initialRequests.some((url) =>
@@ -68,15 +73,24 @@ const select = async (page, n) => {
       }
     }
     assert.equal(images.size, 9);
+    assert.ok(await intro.evaluate((node) => node.isConnected));
     await select(page, 2);
     await card(page, 'naar-kroppen-svigter').waitFor();
     await page.goBack();
     await card(page, 'semester5-akut-kritisk-e26-v1').waitFor();
     await page.goForward();
-    await card(page, 'naar-kroppen-svigter').waitFor();
+    await card(page, 'naar-kroppen-svigter').click();
+    const breadcrumbs = page.getByRole('navigation', { name: 'Brødkrummesti' });
+    await breadcrumbs.getByRole('link', { name: '2. semester', exact: true }).click();
+    await page.waitForURL(base + '#/?semester=2');
+    await page.locator('.intro-banner').waitFor();
+    assert.equal(await semester(page, 2).getAttribute('aria-pressed'), 'true');
+    const returnedIntro = await page.locator('.intro-banner').elementHandle();
     await select(page, 3);
     await page.getByRole('button', { name: 'Medicinregning', exact: true }).click();
     assert.equal(await page.locator('.path-card').count(), 1);
+    assert.ok(await returnedIntro.evaluate((node) => node.isConnected));
+    assert.match(new URL(page.url()).hash, /^#\/\?semester=3&fag=Medicinregning$/);
     await page.reload();
     await card(page, 'medicinregning').waitFor();
     assert.equal(
@@ -89,11 +103,13 @@ const select = async (page, n) => {
     await card(page, 'medicinregning').click();
     await page.locator('[data-med=element]').first().click();
     await page.locator('#med-work').fill('Min mellemregning bevares');
-    await nav(page, 'Forside').click();
+    await home(page).click();
     await page
       .locator('.continue-card')
       .getByText(/0 af 49/)
       .waitFor();
+    assert.equal(await semester(page, 3).getAttribute('aria-pressed'), 'true');
+    await page.locator('.intro-banner').waitFor();
     await page.locator('[data-resume=medicinregning]').click();
     assert.equal(await page.locator('#med-work').inputValue(), 'Min mellemregning bevares');
     await page.locator('#med-answer').fill('99');
@@ -111,7 +127,7 @@ const select = async (page, n) => {
     await page.locator('[data-dose=notebook]:visible').first().click();
     await page.getByLabel('Ny egen note').fill('Min faglige note bevares');
     await page.getByRole('button', { name: 'Gem note' }).click();
-    await nav(page, 'Forside').click();
+    await home(page).click();
     await page
       .locator('.continue-card')
       .getByText(/Igangværende efterforskning/)
@@ -135,7 +151,9 @@ const select = async (page, n) => {
     assert.equal(await page.locator('[data-location]').textContent(), stage);
 
     await page.route(/cover-acute(?:-small)?\.webp$/, (route) => route.abort());
-    await page.goto(base + '#/laeringsstier/5');
+    await page.goto(base + '#/laeringsstier/5/Farmakologi');
+    await page.waitForURL(base + '#/?semester=5&fag=Farmakologi');
+    await page.locator('.intro-banner').waitFor();
     await page.waitForFunction(() =>
       document.querySelector('.path-card img')?.currentSrc.endsWith('/cover-default.svg'),
     );
@@ -160,7 +178,7 @@ const select = async (page, n) => {
         .slice(0, 10),
     }));
     assert.ok(geometry.width <= geometry.available, JSON.stringify(geometry));
-    await nav(page, 'Forside').click();
+    await home(page).click();
     await page.locator('.continue-card').waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(
@@ -169,6 +187,10 @@ const select = async (page, n) => {
         .evaluate((img) => getComputedStyle(img).transitionDuration),
       '0s',
     );
+    await page.evaluate(() => localStorage.setItem('learning-filters', '{"semester":5}'));
+    await page.goto(base + '#/');
+    await card(page, 'blodcellens-rejse').waitFor();
+    assert.equal(await semester(page, 1).getAttribute('aria-pressed'), 'true');
     assert.deepEqual(errors, []);
     console.log(
       'PASS: semester, subject, history, nine individual images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
