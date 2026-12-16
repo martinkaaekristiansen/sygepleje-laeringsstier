@@ -53,6 +53,6 @@ Gennemgangen havde flere visuelle iterationer. Informationsfelter blev placeret 
 - Axe fandt ingen brud i de udførte WCAG A/AA-regler på de otte startvisninger efter rettelserne. Browsergennemgangen er automatiseret. Den omfatter ingen brugertest med studerende og ingen manuel test med en skærmlæser.
 - WebKit kunne ikke starte med de installerede systembiblioteker.
 - De faglige målområder er koblet til opgavebeskrivelsen. Semester-PDF’en, casebeskrivelsen, casefilmene og det tilhørende undervisningsmateriale var utilgængelige. Læringsmål og litteratur kan derfor ikke bekræftes ordret ud fra uddannelsens materiale.
-- Udviklingsgrenen er `demens-semester2-ux-optimering`. Offentlig udgivelse og testresultater for CI opdateres i [udgivelsesrapporten](udgivelsesrapport.md).
+- Udviklingsgrenen er `demens-semester2-ux-optimering`. Offentlig udgivelse og testresultater for CI er dokumenteret i [udgivelsesrapporten](udgivelsesrapport.md).
 
 [Indholdsmatrix](indholdsmatrix.md) · [Kilder og billedgrundlag](kilder.md) · [Underviserfacit](underviserfacit.md) · [Screenshotgalleri](galleri.html) · [Brugervenlighedsmålinger](brugervenlighedsmaalinger.json) · [Ressourcemåling og axe-resultater](ressourcer-og-axe.json)
