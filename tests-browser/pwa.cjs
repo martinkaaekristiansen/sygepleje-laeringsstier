@@ -57,7 +57,7 @@ async function update(page) {
   );
 }
 
-async function basicBrowser(browser, base, catalog, engine) {
+async function basicBrowser(browser, base, catalog, engine, disconnect) {
   const context = await browser.newContext(engine === 'webkit' ? devices['iPhone 13'] : {});
   try {
     const page = await context.newPage();
@@ -105,8 +105,11 @@ async function basicBrowser(browser, base, catalog, engine) {
       await screenshot(page, 'iphone-installation');
     }
 
-    await context.setOffline(true);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    if (disconnect) await disconnect();
+    else await context.setOffline(true);
+    const cachedPage = await page.reload({ waitUntil: 'domcontentloaded' });
+    assert.equal(cachedPage.fromServiceWorker(), true);
     await page.locator('#catalog-title').waitFor();
     assert.equal(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)), true);
     await select(page, 3);
@@ -132,6 +135,26 @@ async function basicBrowser(browser, base, catalog, engine) {
         });
       }, quiz),
       1,
+    );
+    const { builtins } = await import('../public/model.js');
+    const quizPath = builtins.find((entry) => entry.id === quiz);
+    for (const [index, question] of quizPath.steps[0].questions.entries()) {
+      await page.locator('[data-answer="' + index + ':' + question.correct + '"]').click();
+    }
+    await page.locator('[data-action="complete"]').click();
+    await page.waitForURL('**/' + quizPath.steps[1].id);
+    const reflectionPath = builtins.find((entry) => entry.semester === 5);
+    const reflection = reflectionPath.steps.find((step) => step.type === 'reflection');
+    const reflectionUrl = base + '#/sti/' + reflectionPath.id + '/' + reflection.id;
+    await page.goto(reflectionUrl);
+    await page.locator('#reflection').fill('Min faglige refleksion gemmes offline.');
+    await page.getByRole('link', { name: 'Min læring' }).click();
+    await page.getByRole('heading', { name: 'Min læring', exact: true }).waitFor();
+    await page.goto(reflectionUrl);
+    await page.reload();
+    assert.equal(
+      await page.locator('#reflection').inputValue(),
+      'Min faglige refleksion gemmes offline.',
     );
     if (engine === 'webkit') {
       await page.setViewportSize({ width: 844, height: 390 });
@@ -296,6 +319,17 @@ async function updateRelease(browser, base, previous, root, work) {
     await page.reload();
     await screenshot(page, 'appvisning');
     await download(page, kinetic);
+    const oldModule = previous.assets + '/kinetic-course-osteoporose.js';
+    await page.evaluate(async (sha) => {
+      const cache = await caches.open(
+        (await caches.keys()).find((name) => name.endsWith(':downloads')),
+      );
+      const key = (await cache.keys()).find((request) => request.url.endsWith(sha));
+      assertDeleted(await cache.delete(key));
+      function assertDeleted(success) {
+        if (!success) throw Error('Expected downloaded module');
+      }
+    }, previous.entries[oldModule].sha256);
     const other = await context.newPage();
     await go(other, base, '#/?semester=2');
 
@@ -317,6 +351,10 @@ async function updateRelease(browser, base, previous, root, work) {
     const activity = builtins.find((entry) => entry.id === kinetic);
     await go(page, base, '#/sti/' + kinetic + '/' + activity.steps[0].id);
     await page.locator('.kin-game').waitFor();
+    await page.waitForFunction(async (file) => {
+      const name = (await caches.keys()).find((name) => name.includes(':session:'));
+      return name && Boolean(await (await caches.open(name)).match(new URL(file, location.href)));
+    }, oldModule);
     const sw = await readFile(path.join(fixture, 'dist/sw.js'));
     await writeFile(path.join(root, 'sw.js'), sw);
     await update(page);
@@ -337,7 +375,7 @@ async function updateRelease(browser, base, previous, root, work) {
     // Force an old lazy import for a module that has never been opened.
     await page.evaluate(async (file) => {
       await import(new URL(file, location.href).href);
-    }, previous.assets + '/kinetic-course-osteoporose.js');
+    }, oldModule);
     await page.locator('a.site-brand').click();
     await banner.getByRole('button', { name: 'Opdatér nu' }).click();
     await banner.getByText('Luk de andre Læringsstier-faner, og prøv igen.').waitFor();
@@ -384,11 +422,17 @@ async function updateRelease(browser, base, previous, root, work) {
         await unsupported.close();
       }
       if (!process.env.PWA_SKIP_WEBKIT) {
+        const webkitServer = await startStaticServer({ root, prefix });
+        const disconnect = () => new Promise((resolve) => webkitServer.close(resolve));
         const safari = await webkit.launch();
         try {
-          await basicBrowser(safari, server.url, catalog, 'webkit');
+          // WebKit's setOffline can reject navigation before the worker gets
+          // the request. Stop the origin and assert the document came from SW.
+          await basicBrowser(safari, webkitServer.url, catalog, 'webkit', disconnect);
+          console.log('WebKit: installationsvejledning, frakoblet server og quiz bestået');
         } finally {
           await safari.close();
+          if (webkitServer.listening) await disconnect();
         }
       }
       await updateRelease(browser, server.url, catalog, root, work);
