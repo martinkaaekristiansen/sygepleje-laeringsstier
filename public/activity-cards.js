@@ -1,3 +1,4 @@
+import { AGE_ID } from './age-catalog.js';
 import { KINETIC_ID } from './kinetic-catalog.js';
 import { BLOOD_PATH_ID } from './blood-routes.js';
 import { CIRCULATION_ID } from './circulation-data.js';
@@ -11,6 +12,14 @@ const gameType = { type: '3D-læringsspil', action: 'Start spillet' };
 const quizType = { type: 'Quiz', action: 'Test din viden' };
 
 const cards = {
+  [AGE_ID]: {
+    type: 'Interaktivt læringsspil',
+    action: 'Start spillet',
+    cover: 'age',
+    alt: 'Fiktivt portræt af en ældre mand',
+    hook: 'Følg Alzheimers fra hjernen og nervecellen til patientens hverdag og sygepleje.',
+    metric: '8 dele · 25 spørgsmål',
+  },
   [KINETIC_ID]: {
     type: 'Interaktivt læringsspil',
     action: 'Start spillet',

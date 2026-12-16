@@ -1,3 +1,4 @@
+import { AGE_ID } from './age-catalog.js';
 import { KINETIC_ID } from './kinetic-catalog.js';
 import { MEDICATION_ID } from './medication-catalog.js';
 import { mountLazy } from './activity-loader.js';
@@ -117,7 +118,7 @@ function header(homeHref) {
     </div></header>`;
 }
 function breadcrumb(path) {
-  if (!path || [BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id)) return '';
+  if (!path || [AGE_ID, BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id)) return '';
   return `<nav class="breadcrumb" aria-label="Brødkrummesti">
     <a href="${esc(returnToCatalog(path))}">Læringsstier</a><span aria-hidden="true">›</span>
     <a href="${homeRoute(path.semester, ALL_SUBJECTS)}">${path.semester}. semester</a><span aria-hidden="true">›</span>
@@ -125,6 +126,7 @@ function breadcrumb(path) {
   </nav>`;
 }
 function learningView(path, stepIndex) {
+  if (path.id === AGE_ID) return '<div id="age-root"></div>';
   if (path.id === KINETIC_ID) return '<div id="kinetic-root"></div>';
   if (path.id === MEDICATION_ID) return '<div id="medication-root"></div>';
   if (path.id === DOSE_ID) return '<div id="dose-root"></div>';
@@ -171,7 +173,9 @@ function render(focus) {
         ? breadcrumb(path) + learningView(path, index)
         : `<h1 tabindex="-1">Læringsstien blev ikke fundet</h1><p>Linket peger på indhold, der ikke findes på denne enhed.</p><a class="primary" href="${esc(homeHref)}">Find en læringssti</a>`;
   $('#app').innerHTML =
-    header(homeHref) +
+    (path?.id === AGE_ID
+      ? '<a class="skip-link" href="#main-content">Spring til indhold</a>'
+      : header(homeHref)) +
     `<div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content"${isCatalog ? ' class="catalog-page"' : ''} tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer class="site-footer"><a href="${esc(homeHref)}" data-home-link>Læringsstier</a><span>Ingen konto · Dine fremskridt gemmes på din enhed</span></footer>`;
   if (view === 'learn' && current === BLOOD_PATH_ID) {
     const path = state.paths.find((p) => p.id === current);
@@ -240,6 +244,13 @@ function render(focus) {
     }).catch(error => {
       if (root.isConnected) root.textContent = 'Spillet kunne ikke indlæses. Genindlæs siden. ' + error.message;
     });
+  }
+  if (path?.id === AGE_ID) {
+    disposeGame = mountLazy(
+      $('#age-root'), () => import('./age-game.js'), 'mountAge',
+      { initialStep: path.steps[index].id, detail: routeDetail, record: recordFor(path), save: persist },
+      [new URL('./kinetic.css', import.meta.url).href, new URL('./age.css', import.meta.url).href],
+    );
   }
   if (view === 'learn' && current === KINETIC_ID) {
     disposeGame = mountLazy(
@@ -386,7 +397,7 @@ async function click(event) {
       return;
     }
   }
-  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training,.kin-game')) return;
+  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training,.kin-game,.age-game')) return;
   const button = event.target.closest('button,[data-action]');
   if (!button || button.disabled) return;
   const d = button.dataset,

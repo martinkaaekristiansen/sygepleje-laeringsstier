@@ -1,0 +1,210 @@
+{
+  "metrics": {
+    "catalog-before-390": {
+      "resources": 44,
+      "jsBytes": 325083,
+      "bytes": 530337,
+      "navigationMs": 927,
+      "ageModules": [],
+      "ageImages": []
+    },
+    "catalog-after-390": {
+      "resources": 44,
+      "jsBytes": 327507,
+      "bytes": 487519,
+      "navigationMs": 736,
+      "ageModules": [
+        "age-catalog.js"
+      ],
+      "ageImages": []
+    },
+    "catalog-before-1440": {
+      "resources": 46,
+      "jsBytes": 325083,
+      "bytes": 631239,
+      "navigationMs": 954,
+      "ageModules": [],
+      "ageImages": []
+    },
+    "catalog-after-1440": {
+      "resources": 44,
+      "jsBytes": 327507,
+      "bytes": 519479,
+      "navigationMs": 843,
+      "ageModules": [
+        "age-catalog.js"
+      ],
+      "ageImages": []
+    },
+    "moed-aage": {
+      "resources": 51,
+      "jsBytes": 403778,
+      "bytes": 530381,
+      "navigationMs": 334,
+      "ageModules": [
+        "age-catalog.js",
+        "age-game.js",
+        "age-progress.js",
+        "age-content.js",
+        "age-questions.js",
+        "age-visuals.js",
+        "age-workspaces.js"
+      ],
+      "ageImages": [
+        "age-patient.webp"
+      ]
+    },
+    "demens": {
+      "resources": 51,
+      "jsBytes": 403778,
+      "bytes": 500811,
+      "navigationMs": 421,
+      "ageModules": [
+        "age-catalog.js",
+        "age-game.js",
+        "age-content.js",
+        "age-progress.js",
+        "age-questions.js",
+        "age-visuals.js",
+        "age-workspaces.js"
+      ],
+      "ageImages": [
+        "age-lateral.webp"
+      ]
+    },
+    "hjernen": {
+      "resources": 51,
+      "jsBytes": 403778,
+      "bytes": 489419,
+      "navigationMs": 409,
+      "ageModules": [
+        "age-catalog.js",
+        "age-game.js",
+        "age-content.js",
+        "age-progress.js",
+        "age-questions.js",
+        "age-visuals.js",
+        "age-workspaces.js"
+      ],
+      "ageImages": [
+        "age-coronal-normal.webp"
+      ]
+    },
+    "symptomer": {
+      "resources": 51,
+      "jsBytes": 403778,
+      "bytes": 500811,
+      "navigationMs": 329,
+      "ageModules": [
+        "age-catalog.js",
+        "age-game.js",
+        "age-content.js",
+        "age-progress.js",
+        "age-visuals.js",
+        "age-questions.js",
+        "age-workspaces.js"
+      ],
+      "ageImages": [
+        "age-lateral.webp"
+      ]
+    },
+    "medicin": {
+      "resources": 51,
+      "jsBytes": 403778,
+      "bytes": 523381,
+      "navigationMs": 412,
+      "ageModules": [
+        "age-catalog.js",
+        "age-game.js",
+        "age-content.js",
+        "age-progress.js",
+        "age-questions.js",
+        "age-visuals.js",
+        "age-workspaces.js"
+      ],
+      "ageImages": []
+    },
+    "komplikationer": {
+      "resources": 50,
+      "jsBytes": 403778,
+      "bytes": 480389,
+      "navigationMs": 313,
+      "ageModules": [
+        "age-catalog.js",
+        "age-game.js",
+        "age-content.js",
+        "age-progress.js",
+        "age-questions.js",
+        "age-visuals.js",
+        "age-workspaces.js"
+      ],
+      "ageImages": []
+    },
+    "sygepleje": {
+      "resources": 51,
+      "jsBytes": 403778,
+      "bytes": 497859,
+      "navigationMs": 402,
+      "ageModules": [
+        "age-catalog.js",
+        "age-game.js",
+        "age-content.js",
+        "age-progress.js",
+        "age-questions.js",
+        "age-visuals.js",
+        "age-workspaces.js"
+      ],
+      "ageImages": []
+    },
+    "test": {
+      "resources": 50,
+      "jsBytes": 403778,
+      "bytes": 480389,
+      "navigationMs": 305,
+      "ageModules": [
+        "age-catalog.js",
+        "age-game.js",
+        "age-content.js",
+        "age-progress.js",
+        "age-questions.js",
+        "age-workspaces.js",
+        "age-visuals.js"
+      ],
+      "ageImages": []
+    }
+  },
+  "audit": [
+    {
+      "step": "moed-aage",
+      "violations": []
+    },
+    {
+      "step": "demens",
+      "violations": []
+    },
+    {
+      "step": "hjernen",
+      "violations": []
+    },
+    {
+      "step": "symptomer",
+      "violations": []
+    },
+    {
+      "step": "medicin",
+      "violations": []
+    },
+    {
+      "step": "komplikationer",
+      "violations": []
+    },
+    {
+      "step": "sygepleje",
+      "violations": []
+    },
+    {
+      "step": "test",
+      "violations": []
+    }
+  ]
+}

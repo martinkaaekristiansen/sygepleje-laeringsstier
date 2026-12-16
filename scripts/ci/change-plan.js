@@ -18,7 +18,7 @@ import { tasksFor } from './browser-tasks.js';
 const CORE =
   /^(?:public\/(?:app|model|storage|backup|data|content-version|builtin-baselines)\.js|package(?:-lock)?\.json|vendor-manifest\.json|server\.js|\.github\/|scripts\/)/;
 const PUBLISHED_GALLERY =
-  /^docs\/codex-naar-kroppen-svigter\/(?:visuel-opgradering|ux-guidet-gameplay|interaktiv-sygdomslaere)\/(?:galleri\.html|billeder\/[^/]+\.webp)$/;
+  /^docs\/(?:codex-naar-kroppen-svigter\/(?:visuel-opgradering|ux-guidet-gameplay|interaktiv-sygdomslaere)|codex-bag-sygdommen\/semester2-ux-optimering)\/(?:galleri\.html|billeder\/[^/]+\.webp)$/;
 const CONTENT =
   /^public\/(?:pharmacology|semester5|blood-routes|digestion-data|digestion-learning|digestion-question-pools|digestion-assessment|oxygen-data)\.js$/;
 const TEXT_KEYS = new Set([

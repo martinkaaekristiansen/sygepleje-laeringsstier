@@ -1,0 +1,86 @@
+{
+  "desktop": {
+    "moed-aage": {
+      "words": 121,
+      "controls": 4,
+      "disabled": 0
+    },
+    "demens": {
+      "words": 114,
+      "controls": 8,
+      "disabled": 0
+    },
+    "hjernen": {
+      "words": 118,
+      "controls": 10,
+      "disabled": 0
+    },
+    "symptomer": {
+      "words": 127,
+      "controls": 7,
+      "disabled": 0
+    },
+    "medicin": {
+      "words": 140,
+      "controls": 9,
+      "disabled": 0
+    },
+    "komplikationer": {
+      "words": 129,
+      "controls": 9,
+      "disabled": 0
+    },
+    "sygepleje": {
+      "words": 207,
+      "controls": 12,
+      "disabled": 0
+    },
+    "test": {
+      "words": 56,
+      "controls": 7,
+      "disabled": 0
+    }
+  },
+  "mobile": {
+    "moed-aage": {
+      "words": 121,
+      "controls": 4,
+      "disabled": 0
+    },
+    "demens": {
+      "words": 114,
+      "controls": 8,
+      "disabled": 0
+    },
+    "hjernen": {
+      "words": 118,
+      "controls": 10,
+      "disabled": 0
+    },
+    "symptomer": {
+      "words": 127,
+      "controls": 7,
+      "disabled": 0
+    },
+    "medicin": {
+      "words": 140,
+      "controls": 9,
+      "disabled": 0
+    },
+    "komplikationer": {
+      "words": 129,
+      "controls": 9,
+      "disabled": 0
+    },
+    "sygepleje": {
+      "words": 207,
+      "controls": 12,
+      "disabled": 0
+    },
+    "test": {
+      "words": 56,
+      "controls": 7,
+      "disabled": 0
+    }
+  }
+}
