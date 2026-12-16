@@ -168,10 +168,16 @@ async function journey(page, questions, mobile) {
 
   await measure('test');
   for (const [index, q] of questions.entries()) {
-    await page.getByRole('heading', { name: q.prompt, exact: true }).waitFor();
+    const heading = page.getByRole('heading', { name: q.prompt, exact: true });
+    await heading.waitFor();
+    if (index === 1) {
+      await page.reload();
+      await heading.waitFor();
+    }
     assert.equal(await page.locator('[data-age-answer]').count(), 4);
     const choice = index === 0 ? (q.correct + 1) % 4 : q.correct;
     await button(page, q.options[choice][0]).click();
+    await page.locator('[data-age-answer-feedback]').getByText(q.options[choice][1]).waitFor();
     assert.match(
       await page.locator('[data-age-answer-feedback]').innerText(),
       index === 0 ? /Ikke helt/ : /Korrekt/,

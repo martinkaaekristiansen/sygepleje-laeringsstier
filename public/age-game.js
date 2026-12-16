@@ -51,10 +51,12 @@ export function mountAge(root, { initialStep, detail, record, save }) {
   );
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let feedbackReady = false;
+  let responseVersion = 0;
+  let advancing = false;
   const query = (selector) => root.querySelector(selector);
   const persist = () => {
     record.updatedAt = Date.now();
-    save();
+    return save();
   };
   const course = exam ? (record.ageExam ??= {}) : null;
   const reviewing = exam && detail === 'repetition';
@@ -193,7 +195,7 @@ export function mountAge(root, { initialStep, detail, record, save }) {
   );
   root.addEventListener(
     'click',
-    (event) => {
+    async (event) => {
       const action = event.target.closest('button,a');
       if (!action) return;
       const d = action.dataset;
@@ -210,16 +212,21 @@ export function mountAge(root, { initialStep, detail, record, save }) {
         root.firstElementChild.classList.toggle('age-paused', paused);
         action.textContent = paused ? 'Afspil animation' : 'Sæt animation på pause';
       }
-      if ('ageAnswer' in d) {
+      if ('ageAnswer' in d && !advancing) {
         const question = bank[position];
         const inspected = Number(d.ageAnswer);
+        const version = ++responseVersion;
+        feedbackReady = false;
         recordAnswer(record, question, inspected, questions);
         if (review) review.choice = inspected;
+        await persist();
+        if (events.signal.aborted || version !== responseVersion) return;
         feedbackReady = true;
         drawFeedback(inspected);
-        persist();
       }
       if ('ageNext' in d && feedbackReady) {
+        advancing = true;
+        feedbackReady = false;
         position += 1;
         if (review) {
           review.index = position;
@@ -228,13 +235,14 @@ export function mountAge(root, { initialStep, detail, record, save }) {
         } else {
           course.index = position;
         }
+        await persist();
+        if (events.signal.aborted) return;
+        advancing = false;
         if (review && position === bank.length) {
-          persist();
           history.replaceState(null, '', route(test));
           query('[data-age-exam]').innerHTML = resultView();
           query('[data-age-exam-focus]').focus();
         } else {
-          persist();
           drawExam(true);
         }
       }
