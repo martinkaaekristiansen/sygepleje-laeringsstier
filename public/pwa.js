@@ -143,7 +143,7 @@ export function syncPwa() {
           errors.get(id) ||
           (entry.state === 'stale' ? 'Opdatering nødvendig' : 'Download til offlinebrug');
         markup = `<button class="text-button offline-action" type="button" data-pwa="download" data-id="${esc(id)}" aria-label="${esc(label + ' – ' + entry.title)}">${downloadIcon}${esc(label)}</button>
-          <small>${size(entry.bytes)}${external ? ' · Eksternt materiale kræver internet' : ''}</small>`;
+          <small>Op til ${size(entry.bytes)}${external ? ' · Eksternt materiale kræver internet' : ''}</small>`;
       }
     }
     write('[data-offline-card="' + CSS.escape(id) + '"]', markup);

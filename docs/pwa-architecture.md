@@ -37,3 +37,35 @@ Installerede apps og browserfaner kan bruge forskellige lagringsområder, især 
 - PWA-testen skriver skærmbilleder i `artifacts/browser/pwa/`. Standalone-visningen er simuleret i Chromium. Den fysiske installation via Safari på iPhone og iPad samt Chrome på Android, Edge på Windows og Safari på macOS skal verificeres på de respektive enheder. Afprøv også delt lagring, notch og rotation, virtuelt tastatur, WebGL og lyd efter genoptagelse på fysiske enheder.
 - Mangler et download, så åbn appen med internet, og se status på aktivitetskortet. Virker appen i en browser med blokeret lager, så brug en anden understøttet browser. Ved flytning af data bør der altid hentes en sikkerhedskopi først.
 - Tilbagerul en defekt udgivelse med en almindelig revert via PR og den eksisterende validerings- og Pages-workflow. Det genudgivne build skal indeholde en fungerende stabil worker. Appen behandler den som en ny ventende udgivelse, når den afviger fra den aktive. Kontroller produktionsmanifest, worker, ikoner og hash-links efter et rollback.
+
+## Verificering og ydelse for 0.16.0
+
+Baselinen på `ce5945ec` bestod 381 Node-tests og fem fælles browsertests. De samme kontroller bestod med PWA-ændringerne. Den isolerede test i Chromium og WebKit kontrollerede manifest, Pages-scope, frakoblet forside, gennemført quiz, refleksion og genindlæsning. Chromium åbnede alle ti aktiviteter offline og kontrollerede lagerkvote, ufuldstændig hentning, slettede cachefiler, fjerning af downloads, sikkerhedskopi og versionsskift med to faner. Under versionsskiftet indlæste et åbent spil en tidligere klargjort, dynamisk afhængighed fra sessionscachen, efter den gamle assetmappe var fjernet fra serveren. De eksisterende spiltests dækker komplette forløb og gameplay i almindelig browserbrug.
+
+Lokalt i Playwright Chromium måltes tiden, indtil semesterknapperne var i dokumentet. Tallene er medianen af fem besøg pr. profil med samme localhost-server og ingen netværksbegrænsning.
+
+| Måling | Desktop, før → efter | Mobilvisning, før → efter |
+| --- | ---: | ---: |
+| Første katalogvisning | 169 → 137 ms | 138 → 189 ms |
+| Gentaget katalogvisning | 206 → 85 ms | 142 → 112 ms |
+| Grundpakken klar efter første navigation | 540 ms | 465 ms |
+| Blodcellens rejse, software-WebGL | 0,9 → 1,3 billeder/s | 2,4 → 2,3 billeder/s |
+
+Software-WebGL i det delte testmiljø giver meget lave og svingende billedhastigheder. Tallene kan bruges til at sammenligne dette miljø med sig selv. GPU-ydelse, lyd og genoptagelse på fysiske mobilenheder kræver separat afprøvning.
+
+Målt ved serveren med `Cache-Control: no-store` steg de ukomprimerede svar under det første besøg fra 601 kB til 1.323 kB på desktop og fra 569 kB til 1.291 kB i mobilvisning. Det inkluderer baggrundsklargøring og worker-script. Ved gentaget besøg faldt det til ca. 174 kB i begge profiler. GitHub Pages kan genbruge HTTP-cache og komprimere tekst, så produktionsforbruget varierer med browser og netværk.
+
+Grundpakken er ca. **629 kB** fordelt på 63 filer. Hentning af alle valgfri aktiviteter fylder ca. **6,93 MB** efter deling af fælles filer, eksklusive browserens administrationsdata og midlertidige sessioner. Størrelserne nedenfor er, før eventuelle fælles filer er gemt.
+
+| Aktivitet | Ekstra download |
+| --- | ---: |
+| Medicinhåndtering og farmakologi | Indgår i grundpakken |
+| Akut og kritisk sygepleje | Indgår i grundpakken |
+| Blodcellens rejse | 906 kB |
+| Kan du finde vej gennem kredsløbet? | 72 kB |
+| Fordøjelsens vilde rejse | 1,07 MB |
+| Iltens rejse | 1,04 MB |
+| Dødelig dosis | 1,19 MB |
+| Medicinregning | 207 kB |
+| Når kroppen svigter | 4,07 MB |
+| Bag sygdommen | 395 kB |

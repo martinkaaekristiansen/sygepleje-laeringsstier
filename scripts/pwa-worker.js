@@ -131,16 +131,17 @@ async function status(cache) {
     for (const { sha256, bytes } of files) if (keys.has(blobKey(sha256))) stored.set(sha256, bytes);
   const items = Object.fromEntries(
     Object.entries(activities).map(([id, activity]) => {
-      const present = activity.files.every((file) => keys.has(blobKey(entries[file].sha256)));
+      const missing = activity.files.filter((file) => !keys.has(blobKey(entries[file].sha256)));
+      const remainingBytes = missing.reduce((sum, file) => sum + entries[file].bytes, 0);
       return [
         id,
         {
           title: activity.title,
-          bytes: activity.bytes,
+          bytes: remainingBytes,
           internet: activity.internet,
           selected: selected.has(id),
           state:
-            (selected.has(id) || !activity.files.length) && present
+            (selected.has(id) || !activity.files.length) && !missing.length
               ? 'ready'
               : selected.has(id)
                 ? 'stale'

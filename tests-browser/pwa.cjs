@@ -142,10 +142,13 @@ async function basicBrowser(browser, base, catalog, engine, disconnect) {
       await page.locator('[data-answer="' + index + ':' + question.correct + '"]').click();
     }
     await page.locator('[data-action="complete"]').click();
-    await page.waitForURL('**/' + quizPath.steps[1].id);
+    await page.waitForURL((value) =>
+      decodeURIComponent(value.hash).endsWith('/' + quizPath.steps[1].id),
+    );
     const reflectionPath = builtins.find((entry) => entry.semester === 5);
     const reflection = reflectionPath.steps.find((step) => step.type === 'reflection');
-    const reflectionUrl = base + '#/sti/' + reflectionPath.id + '/' + reflection.id;
+    const reflectionUrl =
+      base + '#/sti/' + reflectionPath.id + '/' + encodeURIComponent(reflection.id);
     await page.goto(reflectionUrl);
     await page.locator('#reflection').fill('Min faglige refleksion gemmes offline.');
     await page.getByRole('link', { name: 'Min læring' }).click();
@@ -325,10 +328,7 @@ async function updateRelease(browser, base, previous, root, work) {
         (await caches.keys()).find((name) => name.endsWith(':downloads')),
       );
       const key = (await cache.keys()).find((request) => request.url.endsWith(sha));
-      assertDeleted(await cache.delete(key));
-      function assertDeleted(success) {
-        if (!success) throw Error('Expected downloaded module');
-      }
+      if (!key || !(await cache.delete(key))) throw Error('Expected downloaded module');
     }, previous.entries[oldModule].sha256);
     const other = await context.newPage();
     await go(other, base, '#/?semester=2');
@@ -424,14 +424,15 @@ async function updateRelease(browser, base, previous, root, work) {
       if (!process.env.PWA_SKIP_WEBKIT) {
         const webkitServer = await startStaticServer({ root, prefix });
         const disconnect = () => new Promise((resolve) => webkitServer.close(resolve));
-        const safari = await webkit.launch();
+        let safari;
         try {
+          safari = await webkit.launch();
           // WebKit's setOffline can reject navigation before the worker gets
           // the request. Stop the origin and assert the document came from SW.
           await basicBrowser(safari, webkitServer.url, catalog, 'webkit', disconnect);
           console.log('WebKit: installationsvejledning, frakoblet server og quiz bestået');
         } finally {
-          await safari.close();
+          await safari?.close();
           if (webkitServer.listening) await disconnect();
         }
       }
