@@ -16,7 +16,7 @@ import { TEST_ONLY_PUBLIC_MODULES } from './production-policy.js';
 import { tasksFor } from './browser-tasks.js';
 
 const CORE =
-  /^(?:public\/(?:app|model|storage|backup|data|content-version|builtin-baselines)\.js|package(?:-lock)?\.json|vendor-manifest\.json|server\.js|\.github\/|scripts\/)/;
+  /^(?:public\/(?:app|model|storage|backup|data|content-version|builtin-baselines|activity-loader|activity-runtime|pwa)\.js|public\/(?:manifest\.webmanifest|app-icon[^/]*|pwa\.css)|package(?:-lock)?\.json|vendor-manifest\.json|server\.js|\.github\/|scripts\/)/;
 const PUBLISHED_GALLERY =
   /^docs\/(?:codex-naar-kroppen-svigter\/(?:visuel-opgradering|ux-guidet-gameplay|interaktiv-sygdomslaere)|codex-bag-sygdommen\/semester2-ux-optimering)\/(?:galleri\.html|billeder\/[^/]+\.webp)$/;
 const CONTENT =

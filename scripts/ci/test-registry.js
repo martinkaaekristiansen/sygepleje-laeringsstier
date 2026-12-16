@@ -1,6 +1,7 @@
 // Every existing browser entrypoint has an explicit role. Fixtures are listed
 // separately; adding a new test without classifying it fails the registry test.
 export const GROUPS = {
+  pwa: { domains: ['platform'], tags: ['offline', 'storage'], files: ['pwa'] },
   age: {
     domains: ['age'],
     tags: ['journey', 'layout', 'storage'],

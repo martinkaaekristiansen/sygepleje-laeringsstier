@@ -255,6 +255,7 @@ export function openKineticStore({ storage, locks, notify = () => {} } = {}) {
     },
     update,
     saveDraft,
+    settled: () => queue,
     reset: (module) =>
       write((data) => {
         const now = Date.now();

@@ -5,7 +5,9 @@ import { mountLazy } from './activity-loader.js';
 import { DIGESTION_ID } from './digestion-data.js';
 import { caseRegistry, DOSE_ID } from './dose-catalog.js';
 import { OXYGEN_ID } from './oxygen-data.js';
-import { backupFile, restoreFile } from './backup.js';
+import { backupFile, restoreFile, transferBackupStorage } from './backup.js';
+import { activityRuntime } from './activity-runtime.js';
+import { INTERNET_MESSAGE, keepActivitySession, pwaClick, startPwa, syncPwa } from './pwa.js';
 import { CIRCULATION_ID } from './circulation-data.js';
 import { BLOOD_PATH_ID, levelStepId } from './blood-routes.js';
 import { chooseAnswer, restartStep } from './quiz.js';
@@ -19,8 +21,12 @@ import { renderLearn } from './learner.js';
 import { esc, download } from './ui.js';
 import { openStorage } from './storage.js';
 import { emptyState, validateState } from './model.js';
-const sharedGameStyles = [new URL('./blood-game.css',import.meta.url).href,new URL('./journey-3d.css',import.meta.url).href,new URL('./blood-fullscreen.css',import.meta.url).href,new URL('./digestion.css',import.meta.url).href,new URL('./oxygen.css',import.meta.url).href];
-const medicationStyles=[new URL('./medication.css',import.meta.url).href];
+function mountActivity(id, root, exportedName, options) {
+  const { load, styles = [] } = activityRuntime[id];
+  return mountLazy(root, load, exportedName, options, styles.map(
+    (file) => new URL('./' + file, import.meta.url).href,
+  ), returnToCatalog(state.paths.find((path) => path.id === id)));
+}
 const $ = (selector) => document.querySelector(selector);
 const clone = (value) => structuredClone(value);
 let store,
@@ -34,7 +40,8 @@ let store,
   routeDetail,
   index = 0;
 let inspectedAnswers = {},
-  disposeGame = null;
+  disposeGame = null,
+  gameSave = Promise.resolve();
 let storageError = '',
   notice = '',
   queue = Promise.resolve(),
@@ -160,7 +167,8 @@ function learningView(path, stepIndex) {
   });
 }
 function render(focus) {
-  disposeGame?.();
+  const closing = disposeGame?.();
+  if (closing) gameSave = Promise.all([gameSave, closing]);
   disposeGame = null;
   window.speechSynthesis?.cancel();
   const path = view === 'learn' ? learningPaths.find((p) => p.id === current) : null;
@@ -176,10 +184,11 @@ function render(focus) {
     (path?.id === AGE_ID
       ? '<a class="skip-link" href="#main-content">Spring til indhold</a>'
       : header(homeHref)) +
-    `<div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content"${isCatalog ? ' class="catalog-page"' : ''} tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer class="site-footer"><a href="${esc(homeHref)}" data-home-link>Læringsstier</a><span>Ingen konto · Dine fremskridt gemmes på din enhed</span></footer>`;
+    `<aside id="pwa-update" class="pwa-panel" aria-live="polite" hidden></aside><div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content"${isCatalog ? ' class="catalog-page"' : ''} tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer class="site-footer"><a href="${esc(homeHref)}" data-home-link>Læringsstier</a><span>Ingen konto · Dine fremskridt gemmes på din enhed</span></footer>`;
+  syncPwa();
   if (view === 'learn' && current === BLOOD_PATH_ID) {
     const path = state.paths.find((p) => p.id === current);
-    disposeGame = mountLazy($('#blood-root'), () => import('./blood-game.js'), 'mountBloodGame', {
+    disposeGame = mountActivity(BLOOD_PATH_ID, $('#blood-root'), 'mountBloodGame', {
       record: recordFor(path),
       initialLevel: path.steps[index].id.replace('blood-', ''),
       resumeSaved: routeDetail === 'fortsaet',
@@ -189,11 +198,11 @@ function render(focus) {
         index = path.steps.findIndex((s) => s.id === levelStepId(level));
         history.replaceState(null, '', pathRoute(path, path.steps[index]));
       },
-    }, sharedGameStyles);
+    });
   }
   if (view === 'learn' && current === CIRCULATION_ID) {
     const path = state.paths.find((p) => p.id === current);
-    disposeGame = mountLazy($('#circulation-root'), () => import('./circulation-learning.js'), 'mountCirculation', {
+    disposeGame = mountActivity(CIRCULATION_ID, $('#circulation-root'), 'mountCirculation', {
       record: recordFor(path),
       initialActivity: path.steps[index].id.replace('circulation-', ''),
       save: () => persist(),
@@ -202,11 +211,11 @@ function render(focus) {
         recordFor(path).last = path.steps[index].id;
         history.replaceState(null, '', pathRoute(path, path.steps[index]) + '/' + level);
       },
-    }, sharedGameStyles);
+    });
   }
   if (view === 'learn' && current === DIGESTION_ID) {
     const path = state.paths.find((p) => p.id === current);
-    disposeGame = mountLazy($('#digestion-root'), () => import('./digestion-game.js'), 'mountDigestion', {
+    disposeGame = mountActivity(DIGESTION_ID, $('#digestion-root'), 'mountDigestion', {
       record: recordFor(path),
       initialCharacter: path.steps[index].id.replace('digestion-', ''),
       resumeSaved: routeDetail === 'fortsaet',
@@ -216,52 +225,44 @@ function render(focus) {
         recordFor(path).last = path.steps[index].id;
         history.replaceState(null, '', pathRoute(path, path.steps[index]));
       },
-    }, sharedGameStyles);
+    });
   }
   if (view === 'learn' && current === OXYGEN_ID) {
     const path = state.paths.find(p => p.id === current);
-    disposeGame = mountLazy($('#oxygen-root'), () => import('./oxygen-game.js'), 'mountOxygen', {
+    disposeGame = mountActivity(OXYGEN_ID, $('#oxygen-root'), 'mountOxygen', {
       record: recordFor(path), initialLevel: path.steps[index].id.replace('oxygen-', ''), resumeSaved: routeDetail === 'fortsaet', save: () => persist(),
       onLevel: level => { index = path.steps.findIndex(s => s.id === 'oxygen-' + level); recordFor(path).last = path.steps[index].id; history.replaceState(null, '', pathRoute(path, path.steps[index])); },
-    }, sharedGameStyles);
+    });
   }
   displayStorage();
   if (view === 'learn' && current === DOSE_ID) {
-    const root = $('#dose-root');
-    import('./dose-game.js').then(({ mountDose }) => {
-      if (!root.isConnected) return;
-      disposeGame = mountDose(root, { initialCase: routeDetail, onReset: () => {
-        const path = state.paths.find(p => p.id === DOSE_ID);
-        recordFor(path).done = [];
-        persist();
-      }, onComplete: () => {
-        const path = state.paths.find(p => p.id === DOSE_ID);
-        const record = recordFor(path);
-        record.done = path.steps.map(s => s.id);
-        record.updatedAt = Date.now();
-        persist();
-      } });
-    }).catch(error => {
-      if (root.isConnected) root.textContent = 'Spillet kunne ikke indlæses. Genindlæs siden. ' + error.message;
-    });
+    disposeGame = mountActivity(DOSE_ID, $('#dose-root'), 'mountDose', { initialCase: routeDetail, onReset: () => {
+      const path = state.paths.find(p => p.id === DOSE_ID);
+      recordFor(path).done = [];
+      persist();
+    }, onComplete: () => {
+      const path = state.paths.find(p => p.id === DOSE_ID);
+      const record = recordFor(path);
+      record.done = path.steps.map(s => s.id);
+      record.updatedAt = Date.now();
+      persist();
+    } });
   }
   if (path?.id === AGE_ID) {
-    disposeGame = mountLazy(
-      $('#age-root'), () => import('./age-game.js'), 'mountAge',
+    disposeGame = mountActivity(
+      AGE_ID, $('#age-root'), 'mountAge',
       { initialStep: path.steps[index].id, detail: routeDetail, record: recordFor(path), save: persist },
-      [new URL('./kinetic.css', import.meta.url).href, new URL('./age.css', import.meta.url).href],
     );
   }
   if (view === 'learn' && current === KINETIC_ID) {
-    disposeGame = mountLazy(
-      $('#kinetic-root'), () => import('./kinetic-game.js'), 'mountKinetic',
+    disposeGame = mountActivity(
+      KINETIC_ID, $('#kinetic-root'), 'mountKinetic',
       { initialModule: path.steps[index].id, detail: routeDetail },
-      [new URL('./kinetic.css', import.meta.url).href],
     );
   }
   if (view === 'learn' && current === MEDICATION_ID) {
     const path=state.paths.find(p=>p.id===MEDICATION_ID);
-    disposeGame=mountLazy($('#medication-root'),()=>import('./medication-game.js'),'mountMedication',{
+    disposeGame=mountActivity(MEDICATION_ID, $('#medication-root'), 'mountMedication',{
       openReview: routeDetail === 'repetition',
       onProgress:summary=>{
         const record=recordFor(path);
@@ -270,7 +271,7 @@ function render(focus) {
         record.updatedAt=Date.now();
         persist();
       }
-    },medicationStyles);
+    });
   }
   $('.step-navigation')?.addEventListener('toggle', (e) => {
     expanded = e.target.open;
@@ -291,6 +292,7 @@ function setFilters(number, filter) {
 function updateCatalog(focus) {
   const y = scrollY;
   $('#explore').outerHTML = renderCatalog(catalogState());
+  syncPwa();
   for (const link of document.querySelectorAll('[data-home-link]')) link.href = homeRoute();
   if (focus) $(focus)?.focus({ preventScroll: true });
   scrollTo(0, y);
@@ -314,6 +316,7 @@ async function route({ initial = false } = {}) {
   inspectedAnswers = {};
   routeDetail = undefined;
   const previousView = view;
+  const previousActivity = current;
   const isFilteredHome = location.hash.startsWith('#/?');
   let parts;
   try {
@@ -363,6 +366,8 @@ async function route({ initial = false } = {}) {
       return;
     }
   }
+  if (initial || previousView !== view || (view === 'learn' && previousActivity !== current))
+    keepActivitySession(view === 'learn' ? current : undefined);
   const returning = view === 'home' && (previousView === 'learn' || previousView === 'my-learning');
   render(initial ? undefined : returning ? '#catalog-title' : view === 'learn' ? '#lesson-heading' : 'main h1');
   if (returning) $('#explore')?.scrollIntoView();
@@ -373,6 +378,24 @@ window.addEventListener('hashchange', () => {
 });
 
 async function click(event) {
+  const pwa = event.target.closest('button[data-pwa]');
+  if (pwa) {
+    await pwaClick(pwa);
+    return;
+  }
+  const external = event.target.closest('a[href^="https://"],a[href^="http://"]');
+  if (external && !navigator.onLine) {
+    event.preventDefault();
+    let feedback = external.parentElement.querySelector('.internet-message');
+    if (!feedback) {
+      feedback = document.createElement('span');
+      feedback.className = 'internet-message';
+      feedback.setAttribute('role', 'status');
+      external.after(feedback);
+    }
+    feedback.textContent = INTERNET_MESSAGE;
+    return;
+  }
   const anchor = event.target.closest('a[href="#main-content"]');
   if (anchor) {
     event.preventDefault();
@@ -416,6 +439,14 @@ async function click(event) {
 }
 async function handle(d, a) {
   notice = '';
+  if (a === 'export-backup') {
+    await flushPending();
+    await gameSave;
+    if (dirty) return;
+    const latest = (await store.snapshot()).state;
+    download(backupFile(latest, localStorage), 'laeringsstier-sikkerhedskopi.json');
+    return;
+  }
   if (a === 'retry-save') {
     await persist({ retry: true });
     return;
@@ -511,6 +542,10 @@ async function handle(d, a) {
       const url = safeURL(s.media),
         yt = youtubeEmbed(url);
       if (!url) return;
+      if (!navigator.onLine) {
+        $('#media').textContent = INTERNET_MESSAGE;
+        return;
+      }
       if (yt)
         $('#media').innerHTML =
           `<iframe title="Video til læringstrinnet" src="${yt}" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
@@ -519,12 +554,33 @@ async function handle(d, a) {
       else if (/\.(mp4|webm)(\?|$)/i.test(url))
         $('#media').innerHTML = `<video controls src="${esc(url)}"></video>`;
       else window.open(url, '_blank', 'noopener,noreferrer');
+      $('#media audio, #media video')?.addEventListener('error', () => {
+        if ($('#media')) $('#media').textContent = INTERNET_MESSAGE;
+      }, { once: true });
     }
     return;
   }
 }
 $('#app').addEventListener('click', click);
-$('#app').addEventListener('error', replaceMissingCover, true);
+$('#app').addEventListener('error', (event) => {
+  replaceMissingCover(event);
+  if (event.target.matches?.('.lesson-image[src^="http"]')) {
+    const message = document.createElement('p');
+    message.textContent = INTERNET_MESSAGE;
+    event.target.replaceWith(message);
+  }
+}, true);
+$('#app').addEventListener('change', async (event) => {
+  if (event.target.id !== 'learning-backup-file') return;
+  try {
+    await importBackup(event.target.files[0]);
+  } catch (error) {
+    notice = error.message;
+    render();
+  } finally {
+    event.target.value = '';
+  }
+});
 $('#app').addEventListener('input', (e) => {
   if (e.target.id === 'reflection' && view === 'learn') {
     const p = state.paths.find((p) => p.id === current);
@@ -538,14 +594,15 @@ $('#app').addEventListener('input', (e) => {
 async function importBackup(file) {
   if (!file) return;
   if (file.size > 50 * 1024 * 1024) throw Error('Filen er for stor.');
-  const replacement = restoreFile(JSON.parse(await file.text()));
+  const data = JSON.parse(await file.text());
+  const replacement = restoreFile(data);
   if (!store) throw Error('Browserens lokale lagring skal være tilgængelig først.');
   if (
     confirm(
       'Gendan alle data fra sikkerhedskopien? Hent først dine aktuelle data, hvis du vil bevare begge udgaver.',
     )
   ) {
-    await store.save(replacement, { replace: true });
+    await transferBackupStorage(data, localStorage, () => store.save(replacement, { replace: true }));
     location.reload();
   }
 }
@@ -559,8 +616,10 @@ async function recovery(error) {
       backup = snapshot.backup;
     } catch {}
   }
+  let gameStorage;
+  try { gameStorage = window.localStorage; } catch {}
   const exportData = validateState(raw)
-    ? backupFile(raw)
+    ? backupFile(raw, gameStorage)
     : { format: 'laeringsstier-recovery', version: 1, raw: raw ?? null, backup: backup ?? null };
   const hasData = raw != null || backup != null;
   $('#app').innerHTML =
@@ -607,6 +666,14 @@ try {
   learningPaths = visibleLearningPaths(state.paths);
   revision = state.revision;
   await route({ initial: true });
+  startPwa({
+    inActivity: () => view === 'learn' || busy,
+    flush: async () => {
+      await flushPending();
+      await Promise.all([queue, gameSave]);
+      return !dirty;
+    },
+  });
 } catch (error) {
   await recovery(error);
 }

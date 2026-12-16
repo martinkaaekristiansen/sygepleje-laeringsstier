@@ -180,26 +180,30 @@ export function moduleGraph({ root = process.cwd(), ref = null, files = null } =
           line: source.slice(0, m.index).split('\n').length,
         })),
       };
-    const dependencies = [];
+    const edges = [];
     for (const item of info.references) {
       const target = resolve(file, item.value);
       if (target) {
-        dependencies.push(target);
+        edges.push({ target, kind: item.kind });
         if (!available.has(target)) missing.push({ from: file, target, ...item });
       }
     }
-    nodes[file] = { ...info, dependencies: [...new Set(dependencies)] };
+    nodes[file] = { ...info, edges, dependencies: [...new Set(edges.map((edge) => edge.target))] };
   }
   return { nodes, missing, files: names };
 }
-export function closure(graph, starts) {
+export function closure(graph, starts, follow = () => true) {
   const result = new Set(),
     todo = [...starts];
   while (todo.length) {
     const file = todo.pop();
     if (result.has(file)) continue;
     result.add(file);
-    todo.push(...(graph.nodes[file]?.dependencies || []));
+    todo.push(
+      ...(graph.nodes[file]?.edges || [])
+        .filter((edge) => follow(edge, file))
+        .map((edge) => edge.target),
+    );
   }
   return result;
 }

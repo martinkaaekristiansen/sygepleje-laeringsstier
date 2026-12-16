@@ -54,6 +54,7 @@ function activityCard(entry) {
       <p class="activity-meta">${esc(details.metric)}</p>
       ${progress(entry)}
       ${action(entry)}
+      <div data-offline-card="${esc(path.id)}" data-external="${path.steps.some((step) => step.media || /^https?:/.test(step.image || ''))}" hidden></div>
     </div>
   </article>`;
 }
@@ -186,7 +187,17 @@ export function renderHome({ paths, progress, semester, subject, storage, view, 
       <section aria-labelledby="completed-title"><h2 id="completed-title">Gennemført</h2>
         ${learningList(overview.complete, 'completed-title', 'Dine gennemførte aktiviteter vises her.')}
       </section>
+      <details class="pwa-panel">
+        <summary>Offlineindhold og sikkerhedskopi</summary>
+        <div id="pwa-downloads" hidden></div>
+        <h3>Sikkerhedskopi</h3>
+        <p>Hent en kopi af dine fremskridt, noter og spil. Du kan indlæse den i appen, hvis dine data ikke følger med fra browseren.</p>
+        <div class="backup-actions"><button type="button" class="secondary" data-action="export-backup">Hent sikkerhedskopi</button>
+        <label class="secondary file-button">Indlæs sikkerhedskopi<input type="file" id="learning-backup-file" accept="application/json"></label></div>
+        <h3>Brug appen uden net</h3>
+        <p>Vælg Download til offlinebrug på en aktivitet, mens du har internet. Brug Min læring til at fjerne downloads. Dine fremskridt bliver på enheden.</p>
+      </details>
     </div>`;
   }
-  return `${intro()}${resumeCard(overview.ongoing[0])}${renderCatalog({ paths, semester, subject, overview })}`;
+  return `${intro()}<section class="pwa-panel" id="pwa-install" hidden></section>${resumeCard(overview.ongoing[0])}${renderCatalog({ paths, semester, subject, overview })}`;
 }
