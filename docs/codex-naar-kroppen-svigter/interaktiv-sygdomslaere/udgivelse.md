@@ -24,9 +24,11 @@ Udviklingsbranchen er `naar-kroppen-svigter-interaktiv-sygdomslaere`. Arbejdet t
 | Tilgængelighed | Ved 320 px kørt axe på ti centrale visninger ved 100 og 200 % tekststørrelse uden rapporterede fund. Kontroller, alternativ genstandsliste og test afprøvet med tastatur. Reduced motion blev afprøvet. |
 | Build | Produktionsbuild med Pages-understi, billedgalleri, lokale moduler og WebP. |
 
+I første GitHub-kørsel kunne boligtesten vælge en genstand før skiftet til næste rum. Testen venter nu på det aktive rum, før den betjener en markering. Alle efterfølgende obligatoriske kontroller blev gennemført på den rettede revision. Berøringskontrol af alle fire skydere og tests samt en genoptagelsestest med to åbne browserfaner blev også gennemført.
+
 I første visuelle iteration viste mobilbillederne en konflikt mellem spillets overskrifter og webstedets fælles headerstile. Overskriftens bredde og placering blev rettet og afprøvet ved 390 og 1440 px. Næste gennemgang med 320 px og 200 % tekst viste behov for kortere ombrydning i knoglevippen og tydeligere markeringer. Begge dele blev rettet og kontrolleret igen. Ekstra gennemgang af vævsbillederne førte til særskilte signalspor og vævsmarkeringer ved dannelse, nedbrydning og mineralisering. [Skærmbilleder af den nye version](galleri.html)
 
-Browsergennemgangen er automatiseret. Den erstatter hverken brugertest med sygeplejestuderende, manuel test med en faktisk skærmlæser eller en klinisk fagfællebedømmelse. Anatomimodellerne viser kvalitative eksempler. Billeddiagnostiske billedmarkeringer og T-score-eksempler kan bruges til undervisning. De kan ikke bruges til en klinisk måling.
+Browsergennemgangen er automatiseret. Brugertest med sygeplejestuderende, manuel skærmlæsertest og klinisk fagfællebedømmelse indgik ikke. Anatomimodellerne viser kvalitative eksempler. Markeringer og T-scores er lavet til undervisning.
 
 ## Performance
 
@@ -34,15 +36,26 @@ Fem kolde indlæsninger pr. side i Chromium via en lokal produktionsbuild. Media
 
 | Visning | Mobil 390 px | Desktop 1440 px |
 |---|---:|---:|
-| Mød Inger | 720 ms · 637 kB | 428 ms · 637 kB |
-| Celler og væv | 542 ms · 649 kB | 485 ms · 649 kB |
-| Faldforebyggelse | 426 ms · 657 kB | 452 ms · 677 kB |
+| Mød Inger | 284 ms · 638 kB | 219 ms · 638 kB |
+| Celler og væv | 213 ms · 650 kB | 218 ms · 650 kB |
+| Faldforebyggelse | 220 ms · 658 kB | 210 ms · 678 kB |
 
 Øvrige patienters kursusdata og billeder fra de andre rum blev ikke hentet ved de målte visninger. Tallene er lokale og siger ikke, hvordan en mobilforbindelse vil opføre sig. Illustrationerne leveres fra samme websted. Der er ingen eksterne billedkald, nye afhængigheder eller løbende driftstjenester.
 
 ## Udgivelse
 
-Versions- og testoplysninger fra GitHub Actions og GitHub Pages tilføjes efter kontrol af den offentlige version.
+Offentlig udgivelse verificeret 2026-12-16 10:12 UTC. Browseren gennemførte alle fire patientforløb, den tidligere tværgående kliniske udfordring og kontroller af de eksisterende spil på både mobil og desktop. Medicinregning og Dødelig dosis blev også åbnet og afprøvet. Galleriet indlæste alle 41 billeder. Den offentlige produktionsbuild og patientmodulerne matchede de lokalt byggede filer.
+
+Under første Pages-kørsel ramte en eksisterende 3D-browsertest for Blodcellens rejse tidsgrænsen. Genkørslen på samme mergecommit bestod. Udgivelsen afventede den ordinære godkendelse af alle kontroller. Den første offentlige browsergennemgang ramte tidsgrænsen ved patientoversigten lige efter deploy. Genkørslen gennemførte alle forløb på samme build.
+
+| Udgivelsestrin | Resultat |
+|---|---|
+| Implementering | [4a269d9efa7a](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/commit/4a269d9efa7a1768379094e1e78c52ddf3fcdcf7) |
+| Seneste udviklingscommit | [0ed9a15b443a](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/commit/0ed9a15b443aedd6d59faa82b25945a551a0d138) |
+| Pull request | [#27](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/pull/27) |
+| Merge til main | [33f7002220b9](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/commit/33f7002220b99a49477265021f46820345080c3e) |
+| GitHub Actions før merge | 27 beståede jobs, inklusive fuld regression og den obligatoriske gate. [Kørsel](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/49765515765) |
+| GitHub Pages | 29 beståede jobs, inklusive regressionskontrol og deploy. [Kørsel](https://github.com/martinkaaekristiansen/sygepleje-laeringsstier/actions/runs/49768142577) |
 
 - [Åbn spillet](https://martinkaaekristiansen.github.io/sygepleje-laeringsstier/#/sti/naar-kroppen-svigter/oversigt)
 - [Se billedgalleriet](https://martinkaaekristiansen.github.io/sygepleje-laeringsstier/interaktiv-sygdomslaere/)
