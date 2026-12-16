@@ -109,12 +109,12 @@ async function examine(page, id, spec, stages, rooms) {
     } else if (section.kind === 'rooms') {
       for (const [i, room] of rooms.entries()) {
         await option(page, 'room', i).click();
-        await page.locator('.ks-room-stage').waitFor();
+        await page.locator(`[data-ks="room"][data-value="${i}"][aria-pressed="true"]`).waitFor();
+        await page.locator('.ks-room figcaption').getByText(room.name, { exact: true }).waitFor();
         await shot(page, id + '-' + room.id + '-before');
         for (const item of room.items) {
-          const pin = page.locator(`.ks-pin[data-value="${item.id}"]`);
-          await pin.focus();
-          await page.keyboard.press('Enter');
+          await page.locator(`.ks-pin[data-value="${item.id}"]`).press('Enter');
+          await page.locator(`.ks-pin[data-value="${item.id}"][aria-pressed="true"]`).waitFor();
           await button(page, item.next).click();
           await button(page, 'Fortryd ændringen').waitFor();
         }
