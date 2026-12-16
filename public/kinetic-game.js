@@ -1146,5 +1146,6 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     active = false;
     motionObserver?.disconnect();
     controller.abort();
+    return store.settled();
   };
 }

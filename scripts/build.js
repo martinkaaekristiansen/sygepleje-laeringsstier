@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { buildPwa, stablePwaFiles } from './build-pwa.js';
 import { checkSyntax } from './ci/check-syntax.js';
 import { moduleGraph, closure } from './ci/module-graph.js';
 import { TEST_ONLY_PUBLIC_MODULES } from './ci/production-policy.js';
@@ -47,10 +48,17 @@ const assets = `assets/${hash.digest('hex').slice(0, 12)}`;
 await rm('dist', { recursive: true, force: true });
 await mkdir(`dist/${assets}`, { recursive: true });
 for (const file of files)
-  if (file !== 'index.html') await cp(`public/${file}`, `dist/${assets}/${file}`);
+  if (file !== 'index.html') {
+    const target = stablePwaFiles.has(file) ? file : `${assets}/${file}`;
+    await cp(`public/${file}`, `dist/${target}`);
+  }
 await writeFile(
   'dist/index.html',
-  html.replace(/(src|href)="\.\/([^"#]+)"/g, `$1="./${assets}/$2"`),
+  html
+    .replace(/(src|href)="\.\/([^"#]+)"/g, (match, attr, file) =>
+      stablePwaFiles.has(file) ? match : `${attr}="./${assets}/${file}"`,
+    )
+    .replace('name="app-release" content=""', `name="app-release" content="${assets}"`),
 );
 await writeFile('dist/.nojekyll', '');
 
@@ -75,6 +83,7 @@ for (const [name, gallery] of [
     await cp(`${gallery}/billeder`, `dist/${name}/billeder`, { recursive: true });
   }
 }
+const pwa = await buildPwa({ graph, files, assets });
 await mkdir('artifacts', { recursive: true });
 await writeFile(
   'artifacts/build-manifest.json',
@@ -84,6 +93,7 @@ await writeFile(
       files,
       bytes,
       excluded,
+      pwa,
       conservativeCopyAll: uncertain,
       vendorVerified: Object.keys(vendor.sha256),
     },

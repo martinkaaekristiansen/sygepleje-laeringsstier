@@ -13,6 +13,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { stablePwaFiles } from '../scripts/build-pwa.js';
 function fixture(t) {
   const root = mkdtempSync(path.join(os.tmpdir(), 'build-contract-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -43,7 +44,9 @@ test('production build is deterministic, retains runtime bytes and vendor checks
   assert.equal(manifest.vendorVerified.length, 3);
   for (const file of manifest.files.filter((f) => f !== 'index.html'))
     assert.deepEqual(
-      readFileSync(path.join(f.root, 'dist', manifest.assets, file)),
+      readFileSync(
+        path.join(f.root, 'dist', stablePwaFiles.has(file) ? '' : manifest.assets, file),
+      ),
       readFileSync(path.join(f.root, 'public', file)),
     );
   assert.equal(f.build().status, 0);

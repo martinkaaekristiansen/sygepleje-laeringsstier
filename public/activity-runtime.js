@@ -1,0 +1,54 @@
+import { AGE_ID } from './age-catalog.js';
+import { KINETIC_ID } from './kinetic-catalog.js';
+import { MEDICATION_ID } from './medication-catalog.js';
+import { DIGESTION_ID } from './digestion-data.js';
+import { caseRegistry, DOSE_ID } from './dose-catalog.js';
+import { OXYGEN_ID } from './oxygen-data.js';
+import { CIRCULATION_ID } from './circulation-data.js';
+import { BLOOD_PATH_ID } from './blood-routes.js';
+
+const shared = [
+  'blood-game.css',
+  'journey-3d.css',
+  'blood-fullscreen.css',
+  'digestion.css',
+  'oxygen.css',
+];
+
+// The build follows each loader independently. Artwork globs describe URLs
+// assembled from game data at runtime, relative to public/.
+export const activityRuntime = {
+  [BLOOD_PATH_ID]: { load: () => import('./blood-game.js'), styles: shared },
+  [CIRCULATION_ID]: { load: () => import('./circulation-learning.js'), styles: shared },
+  [DIGESTION_ID]: { load: () => import('./digestion-game.js'), styles: shared },
+  [OXYGEN_ID]: { load: () => import('./oxygen-game.js'), styles: shared },
+  [DOSE_ID]: {
+    load: () => import('./dose-game.js'),
+    artwork: async () => {
+      const cases = await Promise.all(caseRegistry.map(({ load }) => load()));
+      return cases.flatMap((entry) =>
+        Object.values(entry.images).map(({ src }) => src.split('/').pop()),
+      );
+    },
+  },
+  [MEDICATION_ID]: { load: () => import('./medication-game.js'), styles: ['medication.css'] },
+  [KINETIC_ID]: {
+    load: () => import('./kinetic-game.js'),
+    styles: ['kinetic.css'],
+    artwork: ['kinetic-*.webp'],
+  },
+  [AGE_ID]: {
+    load: () => import('./age-game.js'),
+    styles: ['kinetic.css', 'age.css'],
+    artwork: async () => {
+      const { clinical } = await import('./age-content.js');
+      return [
+        'age-patient.webp',
+        'age-lateral.webp',
+        'age-coronal-normal.webp',
+        'age-coronal-atrofi.webp',
+        ...clinical.map(({ image }) => 'kinetic-course-' + image + '-small.webp'),
+      ];
+    },
+  },
+};

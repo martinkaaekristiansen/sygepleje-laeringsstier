@@ -1,5 +1,5 @@
 // Defer renderers and their styles; navigating away cancels a pending mount.
-export function mountLazy(root, load, exportedName, options, styles = []) {
+export function mountLazy(root, load, exportedName, options, styles = [], back = '#/') {
   let active = true,
     dispose;
   const links = styles.map((href) => {
@@ -21,13 +21,20 @@ export function mountLazy(root, load, exportedName, options, styles = []) {
     .then(([module]) => {
       if (active && root.isConnected) dispose = module[exportedName](root, options);
     })
-    .catch((error) => {
-      if (active && root.isConnected)
-        root.textContent = 'Aktiviteten kunne ikke indlæses. Genindlæs siden. ' + error.message;
+    .catch(() => {
+      if (!active || !root.isConnected) return;
+      root.textContent = navigator.onLine
+        ? 'Aktiviteten kunne ikke indlæses. Gå tilbage, og prøv igen.'
+        : 'Aktiviteten er ikke hentet til offlinebrug. Hent den fra kataloget, når du har internet.';
+      const link = document.createElement('a');
+      link.className = 'secondary activity-action';
+      link.href = back;
+      link.textContent = 'Tilbage til kataloget';
+      root.append(' ', link);
     });
   return () => {
     active = false;
-    dispose?.();
     links.forEach((link) => link.remove());
+    return dispose?.();
   };
 }

@@ -2,6 +2,18 @@
 
 Dansk, mobilvenlig læringsapp til sygeplejestuderende. Appen fungerer uden login, AI-API, analyseværktøjer eller betalte tjenester. Progression, svar og refleksioner gemmes lokalt i browseren.
 
+## Installér og brug offline
+
+Åbn [Læringsstier](https://martinkaaekristiansen.github.io/sygepleje-laeringsstier/) og vælg **Installér app** på forsiden.
+
+- **iPhone og iPad.** Åbn siden i Safari. Tryk på delingsikonet, vælg **Føj til hjemmeskærm**, slå **Åbn som webapp** til, hvis det vises, og tryk på **Tilføj**.
+- **Android.** Åbn siden i Chrome, og vælg **Installér app**. Du kan også vælge **Installér app** eller **Føj til startskærm** i browsermenuen.
+- **Windows og macOS.** Brug installationsikonet i adresselinjen eller menuen i Chrome eller Edge. I nyere Safari på Mac kan du bruge **Arkiv → Føj til Dock**.
+
+Efter den første klargøring med internet virker forsiden, semesterfiltrene og kataloget offline. Vælg **Download til offlinebrug** på de aktiviteter, du vil tage med. Eksterne medier kræver internet. Under **Min læring → Offlineindhold og sikkerhedskopi** kan du fjerne downloads og flytte progression mellem browseren og appen via en sikkerhedskopi. Det er især relevant ved installation på iPhone og iPad.
+
+[Arkitektur, build, test og rollback](docs/pwa-architecture.md)
+
 ## Indhold og funktioner
 
 - **1. semester: Fordøjelsens vilde rejse – fra første bid til sidste skyl**: Spilversion 3.0: Start uden for ansigtet, direkte 3D-valg, kig rundt, kropskort, synlige fordøjelsessekreter, tre næringsstofrejser, kort absorption og separat afsluttende test. [Arkitektur, faglige afgrænsninger og test](docs/fordoejelsens-vilde-rejse.md).

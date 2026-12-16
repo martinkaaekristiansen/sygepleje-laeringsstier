@@ -50,10 +50,15 @@ export async function runTask(task) {
   if (!files || !/^[\w-]+$/.test(task.id)) throw Error('Invalid browser task');
   const output = path.resolve('artifacts/browser', task.id);
   await mkdirAsync(output, { recursive: true });
-  const server = await startStaticServer({ root: 'dist', prefix: '/sygepleje-laeringsstier/' });
+  const server = await startStaticServer({
+    root: 'dist',
+    prefix: '/sygepleje-laeringsstier/',
+    pwa: task.group === 'pwa',
+  });
   const env = {
     ...process.env,
     APP_URL: server.url,
+    PWA_OUTPUT: output,
     CI_DEVICE: task.device || '',
     CI_LEVEL: task.level || '',
     CI_V2_SECTION: task.section || '',
@@ -88,9 +93,7 @@ export async function runTask(task) {
       } finally {
         result.seconds = (Date.now() - started) / 1000;
         results.push(result);
-        console.log(
-          'CI_TIMING ' + JSON.stringify({ task: task.id, ...result }),
-        );
+        console.log('CI_TIMING ' + JSON.stringify({ task: task.id, ...result }));
       }
     }
   } finally {
