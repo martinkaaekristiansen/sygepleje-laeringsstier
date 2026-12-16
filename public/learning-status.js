@@ -1,3 +1,4 @@
+import { AGE_ID, TEST as AGE_TEST } from './age-catalog.js';
 import { KINETIC_ID, kineticStatus } from './kinetic-catalog.js';
 import { getAssessmentProgress, getPathProgress, getReviewItems } from './progress.js';
 import { BLOOD_LEVELS, BLOOD_PATH_ID } from './blood-routes.js';
@@ -138,6 +139,16 @@ export function activityStatus(path, record = {}, storage) {
   const generic = getPathProgress(path, record);
   const step = path.steps[generic.lastIndex];
   const isGame = [BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id);
+  if (path.id === AGE_ID) {
+    const repetitions = Number.isInteger(record.ageReviewCount) ? record.ageReviewCount : 0;
+    return {
+      ...generic,
+      step: generic.complete ? path.steps.find(({ id }) => id === AGE_TEST) : step,
+      label: `${generic.completed} af ${generic.total} dele gennemført`,
+      context: generic.complete ? '' : step.title,
+      repetitions,
+    };
+  }
   if (path.id === KINETIC_ID) return kineticStatus(storage, path);
   if (path.id === MEDICATION_ID) return { ...medicationStatus(storage), step };
   if (path.id === DOSE_ID) return { ...doseStatus(storage), step };
@@ -187,10 +198,14 @@ export function learningOverview(paths, progress, storage) {
       review.push({
         pathId: path.id,
         pathTitle: path.title,
-        stepId: path.id === KINETIC_ID ? 'oversigt' : entry.step.id,
+        stepId: path.id === KINETIC_ID ? 'oversigt' : path.id === AGE_ID ? AGE_TEST : entry.step.id,
         level: 'repetition',
         title: `${entry.repetitions} ${entry.repetitions === 1 ? 'opgave' : 'opgaver'} klar til repetition`,
-        reason: path.id === KINETIC_ID ? 'Genbesøg svære eller markerede aktiviteter' : 'Træn dine fejl i Medicinregning',
+        reason: ({
+          [KINETIC_ID]: 'Genbesøg svære eller markerede aktiviteter',
+          [AGE_ID]: 'Genbesøg spørgsmål fra sluttesten',
+          [MEDICATION_ID]: 'Træn dine fejl i Medicinregning',
+        })[path.id],
       });
     }
     if (entry.practice) {

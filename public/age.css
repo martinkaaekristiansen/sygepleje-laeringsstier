@@ -1,0 +1,326 @@
+.age-game {
+  max-width: 62rem;
+}
+#app:has(.age-game) > .skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+.age-game .age-top {
+  height: auto;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0 1rem;
+}
+.age-top > div {
+  flex: 1 1 15rem;
+}
+.age-top p {
+  margin: 0;
+}
+.age-top progress {
+  width: min(100%, 14rem);
+  height: 0.55rem;
+  accent-color: var(--ks-accent);
+}
+.age-top a,
+.age-top summary,
+.age-more summary {
+  padding: 0.6rem 0.1rem;
+}
+.age-optional-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.age-more {
+  margin-top: 0.6rem;
+}
+.age-more summary {
+  width: fit-content;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 650;
+  color: #07515a;
+}
+.age-top .age-more {
+  margin: 0;
+}
+.age-top .age-more[open] {
+  flex-basis: 100%;
+}
+.age-top ol,
+.age-result-actions ol {
+  margin: 0;
+  padding-inline-start: 2rem;
+}
+.age-top li a,
+.age-result-actions li a {
+  display: inline-block;
+  padding-block: 0.45rem;
+}
+.age-game [aria-current='step'] {
+  font-weight: 750;
+}
+.age-game .ks-intro > figure {
+  min-width: 0;
+}
+.age-game .ks-intro .kin-patient-image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  border-radius: 0.65rem;
+}
+.age-game .ks-intro figcaption {
+  font-size: 0.88rem;
+}
+.age-game .ks-intro .primary {
+  margin-block: 0.4rem;
+}
+.age-note textarea,
+.age-select select {
+  display: block;
+  width: min(100%, 28rem);
+  min-height: 44px;
+  border: 1px solid #6c929a;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #123942;
+  padding: 0.5rem;
+  font: inherit;
+  margin-top: 0.25rem;
+}
+.age-select {
+  display: block;
+  font-weight: 700;
+  margin-block: 0.65rem;
+}
+.age-game textarea:focus-visible,
+.age-game select:focus-visible {
+  outline: 3px solid #126778;
+  outline-offset: 3px;
+}
+.age-game .age-figure {
+  max-width: 36rem;
+  margin: 0.6rem 0;
+}
+.age-figure svg,
+.age-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.age-game .age-figure figcaption {
+  font-size: 0.9rem;
+}
+.age-game .age-brain {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 18rem);
+  background: #fff;
+  border-radius: 0.7rem;
+}
+.age-game .age-brain-wide {
+  width: min(100%, 24rem);
+}
+.age-brain > img {
+  width: 100%;
+}
+.age-brain > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.age-marker {
+  stroke: #f7ffff;
+  stroke-width: 2;
+  fill: #09535f;
+}
+.age-mark-number {
+  fill: #fff;
+  font:
+    700 13px system-ui,
+    sans-serif;
+}
+.age-timeline {
+  background: #edf5f6;
+  border-radius: 0.65rem;
+}
+.age-synapse {
+  background: #122831 url('./kinetic-proces-synapse.webp') center / 100% auto no-repeat;
+  border-radius: 0.7rem;
+}
+.age-synapse svg {
+  width: 100%;
+}
+.age-receptor {
+  stroke: #adf1e7;
+  stroke-width: 4;
+  fill: none;
+}
+.age-chemical {
+  animation: age-signal 3s var(--delay, 0s) infinite linear;
+}
+.state-2 .age-chemical {
+  animation-duration: 5.2s;
+}
+.age-impulse {
+  animation: age-impulse 2.8s infinite ease-out;
+}
+.age-transport {
+  animation: age-transport 4s infinite linear;
+}
+.age-cell:has(path[stroke='#ffcf85']) .age-transport {
+  animation-duration: 8s;
+}
+.age-swallow {
+  background: #f6f7f8;
+  border-radius: 0.65rem;
+}
+.age-bolus {
+  offset-path: var(--route);
+  animation: age-swallow 4s infinite linear;
+}
+.age-game :is(.age-chemical, .age-impulse, .age-transport, .age-bolus) {
+  animation-play-state: paused;
+}
+.age-game:not(.age-paused, .age-background)
+  .age-visible
+  :is(.age-chemical, .age-impulse, .age-transport, .age-bolus) {
+  animation-play-state: running;
+}
+@keyframes age-signal {
+  0% {
+    opacity: 0.35;
+    transform: translate(-8px, -22px);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.2;
+    transform: translate(18px, 34px);
+  }
+}
+@keyframes age-impulse {
+  0%,
+  85%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes age-transport {
+  to {
+    transform: translateX(275px);
+  }
+}
+@keyframes age-swallow {
+  0% {
+    offset-distance: 0%;
+  }
+  85%,
+  100% {
+    offset-distance: 100%;
+  }
+}
+.age-motion {
+  font-size: 0.9rem;
+}
+.age-process {
+  font-weight: 750;
+}
+.age-case {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.age-case img {
+  border-radius: 0.65rem;
+}
+.age-answers {
+  display: grid;
+  gap: 0.5rem;
+}
+.age-answers .ks-control[aria-pressed='true']::before {
+  content: '✓';
+  align-self: flex-start;
+}
+.age-game [hidden] {
+  display: none;
+}
+.age-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem 1.15rem;
+}
+@media (max-width: 599px) {
+  .age-game .ks-intro .kin-patient-image {
+    max-height: 10rem;
+    object-position: center 38%;
+  }
+  .age-game .ks-lesson,
+  .age-game .ks-intro {
+    padding: 0.8rem;
+  }
+  .age-case {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .age-case img {
+    width: 100%;
+    max-height: 10rem;
+    object-fit: cover;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .age-game :is(.age-chemical, .age-impulse, .age-transport, .age-bolus) {
+    animation: none;
+  }
+  .age-motion {
+    display: none;
+  }
+  .age-bolus {
+    offset-path: none;
+  }
+}
+
+.age-exhibit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(0.5rem, 3vw, 1.6rem);
+  align-items: start;
+}
+.age-exhibit .age-figure {
+  margin: 0.6rem 0 0;
+}
+.age-exhibit .ks-explanation {
+  background: #f3f8f8;
+}
+.age-risk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  min-height: 6rem;
+  padding: 0.8rem;
+  background: #edf5f6;
+  border-radius: 0.65rem;
+}
+.age-risk > span {
+  font-size: 1.6rem;
+}
+.age-cell svg {
+  background: #152e3b url('./kinetic-proces-synapse.webp') center / cover no-repeat;
+  border-radius: 0.65rem;
+}
+@media (max-width: 700px) {
+  .age-exhibit {
+    display: block;
+  }
+}

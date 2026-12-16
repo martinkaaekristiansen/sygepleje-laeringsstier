@@ -1,6 +1,11 @@
 // Every existing browser entrypoint has an explicit role. Fixtures are listed
 // separately; adding a new test without classifying it fails the registry test.
 export const GROUPS = {
+  age: {
+    domains: ['age'],
+    tags: ['journey', 'layout', 'storage'],
+    files: ['age'],
+  },
   kinetic: {
     domains: ['kinetic'],
     tags: ['journey', 'layout', 'storage'],

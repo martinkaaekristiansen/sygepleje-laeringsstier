@@ -79,6 +79,7 @@ jobs:
             docs/codex-naar-kroppen-svigter/visuel-opgradering
             docs/codex-naar-kroppen-svigter/ux-guidet-gameplay
             docs/codex-naar-kroppen-svigter/interaktiv-sygdomslaere
+            docs/codex-bag-sygdommen/semester2-ux-optimering
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'

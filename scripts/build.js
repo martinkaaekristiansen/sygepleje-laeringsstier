@@ -55,8 +55,13 @@ await writeFile(
 await writeFile('dist/.nojekyll', '');
 
 // Publish the walkthroughs independently of the fingerprinted game assets.
-for (const name of ['visuel-opgradering', 'ux-guidet-gameplay', 'interaktiv-sygdomslaere']) {
-  const gallery = `docs/codex-naar-kroppen-svigter/${name}`;
+for (const [name, gallery] of [
+  ...['visuel-opgradering', 'ux-guidet-gameplay', 'interaktiv-sygdomslaere'].map((name) => [
+    name,
+    `docs/codex-naar-kroppen-svigter/${name}`,
+  ]),
+  ['bag-sygdommen-galleri', 'docs/codex-bag-sygdommen/semester2-ux-optimering'],
+]) {
   const ready = await stat(`${gallery}/galleri.html`).then(
     (entry) => entry.isFile(),
     (error) => {

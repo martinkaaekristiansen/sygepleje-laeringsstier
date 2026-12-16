@@ -204,6 +204,7 @@ export function closure(graph, starts) {
   return result;
 }
 export const GAME_ROOTS = {
+  age: ['public/age-game.js', 'public/age-catalog.js'],
   kinetic: ['public/kinetic-game.js', 'public/kinetic-catalog.js'],
   medication: ['public/medication-game.js', 'public/medication-catalog.js'],
   dose: ['public/dose-game.js', 'public/dose-catalog.js'],
