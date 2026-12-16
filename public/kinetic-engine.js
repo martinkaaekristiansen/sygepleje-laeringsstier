@@ -141,6 +141,9 @@ function readSnapshot(storage, checkpoints = []) {
             ...(data.mission && typeof data.mission === 'object' && !Array.isArray(data.mission)
               ? { mission: { ...data.mission, nodes: asObject(data.mission.nodes) } }
               : {}),
+            ...(data.course && typeof data.course === 'object' && !Array.isArray(data.course)
+              ? { course: data.course }
+              : {}),
             position: typeof data.position === 'string' ? data.position : undefined,
             note: typeof data.note === 'string' ? data.note : '',
             noteAt: Number(data.noteAt) || 0,

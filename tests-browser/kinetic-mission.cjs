@@ -473,7 +473,7 @@ async function migration(browser) {
     [key, old],
   );
   try {
-    await page.goto(base + game + 'osteoporose/');
+    await page.goto(base + game + 'osteoporose/mission-samtale');
     await stage(page, 'osteoporose', 'mission-samtale');
     await page.locator('.km-menu summary').click();
     await page.getByRole('button', { name: 'Notesbog', exact: true }).click();

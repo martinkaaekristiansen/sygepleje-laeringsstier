@@ -131,7 +131,7 @@ async function solve(page, a) {
       ),
     );
     await page
-      .getByRole('link', { name: 'Start · Hjælp Inger på benene igen', exact: true })
+      .getByRole('link', { name: 'Start patientforløbet · Hjælp Inger på benene igen', exact: true })
       .waitFor();
     await go(page, 'osteoporose', 'osteoporose-inger');
     await page.getByRole('heading', { name: 'Inger efter faldet' }).waitFor();

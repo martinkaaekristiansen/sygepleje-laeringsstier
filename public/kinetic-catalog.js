@@ -86,9 +86,17 @@ export function readKinetic(storage) {
 
 export function kineticStatus(storage, path) {
   const saved = readKinetic(storage);
-  const completed = MODULES.filter(({ id }) => saved?.modules[id]?.complete === true).length;
+  const hasCourse = MODULES.some(({ id }) => Boolean(saved?.modules[id]?.course));
+  const advanced = MODULES.slice(0, 4).filter(
+    ({ id }) => saved?.modules[id]?.course?.complete === true,
+  ).length;
+  const legacyCompleted = MODULES.filter(({ id }) => saved?.modules[id]?.complete === true).length;
   const last = MODULES.find(({ id }) => id === saved?.last);
   const step = path.steps.find(({ id }) => id === last?.id) || path.steps[0];
+  const courseReviews = MODULES.slice(0, 4).reduce(
+    (total, { id }) => total + (Number(saved?.modules[id]?.course?.reviewCount) || 0),
+    0,
+  );
   const repetitions = MODULES.reduce(
     (total, { id }) =>
       total +
@@ -99,12 +107,16 @@ export function kineticStatus(storage, path) {
   );
   return {
     step,
-    started: Boolean(last || completed || repetitions),
-    detail: last ? saved.modules[last.id]?.mission?.position || undefined : undefined,
-    complete: completed === MODULES.length,
-    label: `${completed} af ${MODULES.length} missioner gennemført`,
+    started: Boolean(last || legacyCompleted || repetitions),
+    detail: last
+      ? saved.modules[last.id]?.course?.position || saved.modules[last.id]?.mission?.position
+      : undefined,
+    complete: hasCourse ? advanced === 4 : legacyCompleted === MODULES.length,
+    label: hasCourse
+      ? `${advanced} af 4 patientforløb gennemført`
+      : `${legacyCompleted} af ${MODULES.length} missioner gennemført`,
     context: last?.mission,
-    repetitions,
+    repetitions: repetitions + courseReviews,
     updatedAt: Number(saved?.updatedAt) || 0,
   };
 }

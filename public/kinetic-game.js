@@ -37,22 +37,36 @@ const moduleFor = (id) => MODULES.find((item) => item.id === id);
 const required = (list) => list.filter((item) => !item.optional);
 const patientByModule = (module) => module.patient.split(',')[0];
 
+function patientRoute(mod, data) {
+  return route(
+    mod.id,
+    mod.id === 'udfordring' ? data?.mission?.position : data?.course?.position || 'laer-patient',
+  );
+}
+
 function overview(snapshot) {
   return `<div class="kin-hero"><div class="kin-hero-copy">
     <p class="kin-kicker">Sygdomslære · Bevægeapparatets sygdomme</p>
     <h1 id="lesson-heading" tabindex="-1">Når kroppen svigter</h1>
     <p>Fire patienter har brug for din hjælp. Gå på opdagelse i deres kroppe, find årsagen til deres symptomer, og brug din viden til at hjælpe dem.</p>
-    ${snapshot.last ? link(route(snapshot.last, snapshot.modules[snapshot.last]?.mission?.position), 'Fortsæt hos ' + (snapshot.last === 'udfordring' ? 'de nye patienter' : patientByModule(moduleFor(snapshot.last))), 'primary') : ''}
+    ${snapshot.last ? link(patientRoute(moduleFor(snapshot.last), snapshot.modules[snapshot.last]), 'Fortsæt hos ' + (snapshot.last === 'udfordring' ? 'de nye patienter' : patientByModule(moduleFor(snapshot.last))), 'primary') : ''}
     </div>${overviewArt()}</div>
-    <section aria-labelledby="kin-modules"><h2 id="kin-modules">Vælg din mission</h2>
+    <section aria-labelledby="kin-modules"><h2 id="kin-modules">Vælg et patientforløb</h2>
       <div class="kin-cardgrid">${MODULES.map((module, i) => {
         const data = snapshot.modules[module.id];
-        const underway = Boolean(data?.mission?.position || data?.position);
+        const clinical = module.id === 'udfordring';
+        const underway = clinical ? data?.mission?.position : data?.course?.position;
+        const complete = clinical ? data?.mission?.complete : data?.course?.complete;
+        const caption = complete
+          ? 'Se dit forløb'
+          : underway
+            ? 'Fortsæt hos ' + patientByModule(module)
+            : 'Start ' + (clinical ? 'udfordringen' : 'patientforløbet');
         return `<article class="kin-card ${i === 4 ? 'kin-challenge' : ''}"><div class="kin-card-art">${cardArt(module.image)}</div>
           <div class="kin-card-body"><p class="kin-kicker">${esc(module.patient)}${i < 4 ? ' · ' + esc(module.name) : ''}</p><h3>${esc(module.mission)}</h3>
           <p>${esc(module.hook)}</p>
-          ${data?.mission?.complete ? '<p class="kin-module-progress">Mission gennemført</p>' : underway ? '<p class="kin-module-progress">Du har arbejdet med dette forløb</p>' : ''}
-          ${link(route(module.id, data?.mission?.position), data?.mission?.complete ? 'Se afslutning' : underway ? 'Fortsæt missionen' : 'Start missionen', 'primary', `aria-label="${data?.mission?.complete ? 'Se afslutning' : underway ? 'Fortsæt' : 'Start'} · ${esc(module.mission)}"`)}
+          ${complete ? '<p class="kin-module-progress">Forløbet er gennemført</p>' : underway ? '<p class="kin-module-progress">Du har arbejdet med dette forløb</p>' : ''}
+          ${link(patientRoute(module, data), caption, 'primary', `aria-label="${esc(caption + ' · ' + module.mission)}"`)}
           </div></article>`;
       }).join('')}</div></section>
     <p class="kin-simulation">Undervisningssimulation med fiktive patienter. Kliniske situationer kræver lokal vejledning og faglig vurdering.</p>`;
@@ -85,6 +99,7 @@ function learningMarkup(snapshot, all, definition) {
       const spec = definition.missions[mod.id];
       const saved = snapshot.modules[mod.id];
       const mission = saved?.mission;
+      const course = saved?.course;
       const nodes = mission?.nodes || {};
       const completed = Object.values(nodes).filter(({ done }) => done);
       const done = spec
@@ -97,10 +112,19 @@ function learningMarkup(snapshot, all, definition) {
             })
             .join('')
         : `<li>${mission?.complete ? 'Klinisk udfordring gennemført' : completed.length ? 'Klinisk udfordring i gang' : 'Klinisk udfordring klar til at starte'}</li>`;
-      return `<article class="kin-panel"><h2>${esc(mod.mission)}</h2><ul>${done}</ul>
+      return `<article class="kin-panel"><h2>${esc(mod.mission)}</h2>
+        ${
+          spec
+            ? `<p>${course?.complete ? 'Afsluttende test gennemført.' : course?.position ? 'Patientforløbet er i gang.' : 'Patientforløbet er klar.'}</p>
+          ${link(patientRoute(mod, saved), 'Åbn patientforløbet')}
+          <details class="km-detail"><summary>Tidligere mission og øvelser</summary>`
+            : ''
+        }
+        <ul>${done}</ul>
         ${completed.some(({ method }) => method === 'vejledt') ? '<p>Du brugte hjælp undervejs.</p>' : ''}
         ${saved?.complete && !mission?.complete ? '<p>Dit tidligere forløb er gemt som gennemført.</p>' : ''}
-        ${link(route(mod.id, mission?.position), mission?.complete ? 'Se afslutning' : 'Åbn missionen')}
+        ${link(route(mod.id, mission?.position || 'mission-samtale'), mission?.complete ? 'Se afslutning' : 'Åbn missionen')}
+        ${spec ? '</details>' : ''}
       </article>`;
     }).join('')}</div>
     <p>${link(route('oversigt', 'repetition'), 'Åbn repetition')}</p>
@@ -126,13 +150,18 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
   } catch {}
   let usable = Boolean(storage);
   const mod = moduleFor(initialModule);
-  let page = mod
-    ? !detail || detail.startsWith(missionPrefix)
-      ? 'mission'
-      : 'activity'
-    : ['repetition', 'sammenlign', 'laering'].includes(detail)
-      ? detail
-      : 'home';
+  const coursePage = Boolean(
+    mod && mod.id !== 'udfordring' && (!detail || detail === 'laer' || detail.startsWith('laer-')),
+  );
+  let page = coursePage
+    ? 'course'
+    : mod
+      ? !detail || detail.startsWith(missionPrefix)
+        ? 'mission'
+        : 'activity'
+      : ['repetition', 'sammenlign', 'laering'].includes(detail)
+        ? detail
+        : 'home';
   let missionSpec,
     missionList,
     missionStep,
@@ -219,6 +248,7 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       ${link(route('oversigt', 'repetition'), 'Repetition')}${link(route('oversigt', 'laering'), 'Læringsoversigt')}
       ${link(route('oversigt', 'sammenlign'), 'Sammenlign sygdommene')}
       ${mod ? link(route(mod.id, 'fordybelse'), 'Alle faglige øvelser') : ''}
+      ${page === 'course' ? link(route(mod.id, missionState()?.position || 'mission-samtale'), 'Tidligere patientmission') : ''}
       ${page === 'mission' && missionStep?.kind !== 'end' ? button('mission-context', 'Faglig fordybelse og kilder') : ''}
       ${page === 'activity' && mod ? link(route(mod.id, missionState()?.position), 'Tilbage til missionen') : ''}
       ${page === 'mission' && missionStep?.kind !== 'end' && !practice ? button('m-mark', missionNode.manual ? 'Fjern fra repetition' : 'Gem trinnet til repetition') : ''}</div></details>`;
@@ -324,6 +354,13 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     if (!current)
       return `<h1 id="lesson-heading" tabindex="-1">Repetition</h1>
       <p>Vælg et trin, du vil øve igen.</p>
+      ${MODULES.slice(0, 4)
+        .filter(({ id }) => store.value.modules[id]?.course?.reviewCount)
+        .map(
+          (mod) =>
+            `<p>${link(route(mod.id, 'laer-repetition'), 'Gennemgå spørgsmål hos ' + patientByModule(mod))}</p>`,
+        )
+        .join('')}
       ${missionReview.length ? `<ul class="kin-review-list">${missionReview.map(({ mod, id, name, manual }) => `<li><div><strong>${esc(name)}</strong><p>${esc(mod.mission)} · ${manual ? 'Din markering' : 'Brug for hjælp eller flere forsøg'}</p></div>${link(route(mod.id, practicePrefix + id.slice(missionPrefix.length)), 'Øv igen', 'kin-control', `aria-label="Øv ${esc(name)} igen"`)}</li>`).join('')}</ul>` : ''}
       ${
         queue.length
@@ -358,26 +395,28 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       top() +
       (page === 'home'
         ? overview(store.value)
-        : page === 'activity'
-          ? activeLayout(current)
-          : page === 'mission'
-            ? missionView.missionPage({
-                mod,
-                spec: missionSpec,
-                step: missionStep,
-                steps: missionList,
-                mission: missionState(),
-                node: missionNode,
-                route,
-                practice,
-              })
-            : page === 'exercises'
-              ? exercises()
-              : page === 'sammenlign'
-                ? compareMarkup(comparison, compareSelection)
-                : page === 'repetition'
-                  ? reviewMarkup()
-                  : learningMarkup(store.value, all, learningDefinition)) +
+        : page === 'course'
+          ? '<section id="kin-course" class="ks-course"></section>'
+          : page === 'activity'
+            ? activeLayout(current)
+            : page === 'mission'
+              ? missionView.missionPage({
+                  mod,
+                  spec: missionSpec,
+                  step: missionStep,
+                  steps: missionList,
+                  mission: missionState(),
+                  node: missionNode,
+                  route,
+                  practice,
+                })
+              : page === 'exercises'
+                ? exercises()
+                : page === 'sammenlign'
+                  ? compareMarkup(comparison, compareSelection)
+                  : page === 'repetition'
+                    ? reviewMarkup()
+                    : learningMarkup(store.value, all, learningDefinition)) +
       `<dialog id="kin-dialog" class="kin-dialog" aria-labelledby="kin-dialog-title"></dialog>`;
     const oldWorkspace = page === 'mission' && find('.km-workspace');
     if (oldWorkspace) {
@@ -444,6 +483,37 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
       window.scrollTo(0, y);
   }
   async function ready() {
+    if (coursePage) {
+      const courseLoaders = {
+        osteoporose: () => import('./kinetic-course-osteoporose.js'),
+        slidgigt: () => import('./kinetic-course-slidgigt.js'),
+        leddegigt: () => import('./kinetic-course-leddegigt.js'),
+        diskusprolaps: () => import('./kinetic-course-diskusprolaps.js'),
+      };
+      const [course, { mountCourse }, { stages }] = await Promise.all([
+        courseLoaders[mod.id](),
+        import('./kinetic-course-view.js'),
+        import('./kinetic-course-model.js'),
+      ]);
+      if (!active) return;
+      const requested = detail?.startsWith('laer-') ? detail : data()?.course?.position;
+      const review = detail === 'laer-repetition';
+      const stage = review ? 6 : Math.max(0, stages.indexOf(requested?.slice(5)));
+      const address = 'laer-' + stages[stage];
+      if (detail !== address) history.replaceState(null, '', route(mod.id, address));
+      render();
+      await mountCourse(find('#kin-course'), {
+        spec: course[mod.id],
+        mod,
+        stage,
+        route,
+        store,
+        signal: options.signal,
+        review,
+      });
+      if (active) find('#lesson-heading')?.focus({ preventScroll: true });
+      return;
+    }
     if (page === 'mission') {
       const [definition, view] = await Promise.all([
         import('./kinetic-mission-data.js'),
@@ -1061,7 +1131,12 @@ export function mountKinetic(root, { initialModule, detail } = {}) {
     (event) => {
       if (event.key !== KINETIC_KEY && event.key !== null) return;
       store.refresh();
-      if (!['activity', 'mission'].includes(page) && !current && !openPanel && !pendingDraft)
+      if (
+        !['activity', 'mission', 'course'].includes(page) &&
+        !current &&
+        !openPanel &&
+        !pendingDraft
+      )
         render();
     },
     options,
