@@ -4,7 +4,7 @@ export const GROUPS = {
   kinetic: {
     domains: ['kinetic'],
     tags: ['journey', 'layout', 'storage'],
-    files: ['kinetic', 'kinetic-mission'],
+    files: ['kinetic', 'kinetic-mission', 'kinetic-course'],
   },
   'medication-training': {
     domains: ['medication'],

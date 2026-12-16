@@ -594,6 +594,10 @@ function anatomicalOverlays(id, condition, overlays) {
     return ['M130 213Q152 198 174 163', 'M316 124Q340 155 319 193']
       .map((path) => `<path pathLength="100" class="kin-immune-signal" d="${path}"/>`)
       .join('');
+  if (overlays.includes('aldring')) {
+    if (id === 'ryg') return cue('M175 223Q211 217 239 223', 'mechanical');
+    if (id === 'aksial') return cue('M171 116Q224 86 279 119Q245 144 186 134Z', 'mechanical');
+  }
   if (id === 'aksial') {
     const paths = [];
     if (overlays.includes('inflammation'))

@@ -1623,3 +1623,256 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Patientforløb */
+.ks-course {
+  --ks-ink: #123942;
+  --ks-accent: #006471;
+  --ks-line: #b7d0d5;
+  color: var(--ks-ink);
+  max-width: 70rem;
+  margin: 0.8rem auto 2rem;
+  overflow-wrap: anywhere;
+}
+.ks-course h1,
+.ks-course h2,
+.ks-course h3 {
+  margin: 0 0 0.5rem;
+  color: var(--ks-ink);
+}
+.ks-course h1 { font-size: clamp(1.7rem, 3.8vw, 3rem); }
+.ks-course p { max-width: 70ch; }
+.ks-course .primary { min-height: 46px; }
+.ks-eyebrow { font-weight: 750; color: #35636d; font-size: 0.9rem; margin: 0 0 0.5rem; }
+.ks-intro,
+.ks-lesson {
+  padding: clamp(0.9rem, 3vw, 2rem);
+  border: 1px solid var(--ks-line);
+  border-radius: 1rem;
+  background: #fff;
+}
+.ks-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+.ks-intro .kin-patient-image { width: 100%; max-height: 28rem; object-fit: cover; }
+.ks-intro blockquote {
+  border-inline-start: 3px solid var(--ks-accent);
+  margin: 1rem 0;
+  padding: 0.25rem 0.9rem;
+  font-size: 1.06rem;
+}
+.ks-heading { margin-bottom: 0.85rem; }
+.ks-heading progress {
+  display: block;
+  width: min(100%, 14rem);
+  height: 0.45rem;
+  accent-color: var(--ks-accent);
+  margin-block: 0.5rem 1rem;
+}
+.ks-course a:focus-visible,
+.ks-course button:focus-visible,
+.ks-course input:focus-visible,
+.ks-course summary:focus-visible {
+  outline: 3px solid #126778;
+  outline-offset: 3px;
+}
+.ks-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(0.8rem, 2.5vw, 1.6rem);
+}
+.ks-plates { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+.ks-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ks-course figure { margin: 0; min-width: 0; }
+.ks-plates:not(.ks-pair) figure { max-width: 48rem; width: 100%; }
+.ks-course figure > svg.kin-diagram,
+.ks-cell-plate > svg.kin-diagram,
+.ks-care-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.65rem;
+}
+.ks-course figcaption { margin-top: 0.45rem; color: #285763; }
+.ks-range { display: block; font-weight: 700; margin-block: 0.65rem 0; max-width: 48rem; }
+.ks-range input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--ks-accent);
+}
+.ks-range-labels, .ks-scale-labels { display: flex; justify-content: space-between; gap: .75rem; max-width: 48rem; font-size: 0.85rem; }
+.ks-options { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
+.ks-control {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .35rem;
+  border: 1px solid #86aeb6;
+  border-radius: .55rem;
+  padding: .5rem .75rem;
+  color: #114750;
+  background: #f9fcfc;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+}
+.ks-control[aria-pressed='true'] { background: #dceff0; border-color: #126778; box-shadow: inset 0 0 0 1px #126778; }
+.ks-factors button span:first-child { font-weight: 800; min-width: 1rem; text-align: center; }
+.ks-control:hover { background: #edf5f5; }
+.ks-explanation { margin-block: .7rem; border-inline-start: 3px solid #4e8d95; padding: .55rem .85rem; background: #edf5f6; border-radius: 0 .45rem .45rem 0; }
+.ks-explanation p { margin: .35rem 0; }
+.ks-balance { padding: .8rem 1rem 1rem; background: #edf5f6; border-radius: .6rem; }
+.ks-lever {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: .55rem;
+  min-height: 5rem;
+  margin: 1rem .75rem 0;
+  padding: 0 .5rem .4rem;
+  border-bottom: 6px solid #18535f;
+  transform-origin: 50% 100%;
+  transition: transform 450ms ease;
+}
+.ks-lever span { text-align: center; font-weight: 750; }
+.ks-lever small { display: block; font-size: .79em; font-weight: 550; }
+.ks-balance[data-tilt='op'] .ks-lever { transform: rotate(-7deg); }
+.ks-balance[data-tilt='ned'] .ks-lever { transform: rotate(7deg); }
+.ks-fulcrum { margin: auto; width: 0; border: 2rem solid transparent; border-bottom-color: #648e96; border-top: 0; }
+.ks-cell-plate, .ks-scan-art, .ks-room-stage { position: relative; }
+.ks-cell-signal { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ks-flow { stroke: #f8d393; stroke-width: 4; fill: none; opacity: .9; stroke-dasharray: 4 5; stroke-linecap: round; }
+.ks-flow-op { stroke: #8de8d4; }
+.ks-flow-mineral { stroke: #fff2c0; }
+.ks-flow-belastning { stroke: #bbedff; }
+.ks-bone-change { transform-box: fill-box; transform-origin: left center; opacity: .8; }
+.ks-resorb { fill: #173a40; }
+.ks-matrix { fill: #67b4a1; }
+.ks-mineral { fill: none; stroke: #fff2c0; stroke-width: 3; stroke-dasharray: 1 4; stroke-linecap: round; }
+.ks-strain { fill: none; stroke: #bbedff; stroke-dasharray: 3 7; opacity: .75; }
+@media (prefers-reduced-motion: no-preference) {
+  .ks-cells.ks-visible:not(.is-paused) .ks-bone-change { animation: ks-cell-change 3.8s ease-in-out infinite; }
+}
+@keyframes ks-cell-change {
+  0%, 12% { transform: scaleX(.24); opacity: .25; }
+  75%, 100% { transform: none; opacity: .8; }
+}
+.ks-cells.ks-visible:not(.is-paused) .ks-flow { animation: ks-cell-flow 2.4s linear infinite; }
+@keyframes ks-cell-flow { to { stroke-dashoffset: -44; } }
+.ks-more { margin-block: .65rem; }
+.ks-more summary { padding: .45rem 0; min-height: 36px; cursor: pointer; color: #07515a; font-weight: 700; }
+.ks-more .kin-diagram { display: block; width: min(100%, 34rem); }
+.ks-scan-art > img, .ks-room-base { display: block; width: 100%; height: auto; border-radius: .6rem; }
+.ks-scan { max-width: 24rem !important; }
+.ks-scan-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #faffb1; stroke-width: .4px; pointer-events: none; }
+.ks-scan-art > .ks-control { margin-top: .5rem; }
+.ks-score strong { font-size: 1.25em; }
+.ks-dxa { height: 8px; border-radius: .5rem; position: relative; background: linear-gradient(90deg, #a56660 40%, #bd9e63 40% 70%, #527f76 70%); }
+.ks-dxa span { width: 4px; height: 17px; background: #11252c; position: absolute; left: var(--mark); top: -4px; }
+.ks-room-stage { isolation: isolate; overflow: hidden; border-radius: .6rem; }
+.ks-room-stage.is-lit .ks-room-base { filter: brightness(1.2) saturate(.92); }
+.ks-prop, .ks-pin { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+.ks-prop { width: var(--size); height: auto; pointer-events: none; filter: drop-shadow(1px 3px 2px rgb(23 24 16 / 32%)); }
+.ks-pin {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 34px;
+  border: 2px solid #123942;
+  border-radius: 50%;
+  font: 750 .9rem/1 system-ui, sans-serif;
+  color: #123942;
+  background: #fff;
+  cursor: pointer;
+}
+.ks-pin[aria-pressed='true'] { background: #dceff0; outline: 3px solid #1e6570; z-index: 1; }
+.ks-pin:focus-visible { z-index: 2; }
+.ks-alert { padding: .75rem 1rem; background: #fff0e8; border-inline-start: 3px solid #9d4533; }
+.ks-navigation { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.2rem; }
+.ks-navigation > a:first-child { color: #07515a; }
+.ks-course fieldset { margin: .8rem 0; padding: 0; border: 0; min-width: 0; }
+.ks-sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.ks-radio {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  border: 1px solid #b7d0d5;
+  border-radius: .55rem;
+  margin-block: .4rem;
+  padding: .55rem .7rem;
+  min-height: 46px;
+  max-width: 50rem;
+  cursor: pointer;
+}
+.ks-radio:has(input:checked) { border-color: var(--ks-accent); background: #e7f2f3; }
+.ks-radio input { width: 1.15rem; height: 1.15rem; accent-color: var(--ks-accent); flex: none; }
+.ks-result strong { display: block; font-size: 1.8rem; }
+@media (max-width: 700px) {
+  .ks-intro, .ks-lab { grid-template-columns: minmax(0, 1fr); }
+  .ks-intro .kin-patient-image { max-height: 13.5rem; }
+  .ks-pin { min-height: 27px; min-width: 27px; font-size: .75rem; }
+  .ks-pin::after { content: ''; position: absolute; inset: -5px; }
+  .ks-scan .ks-pin { min-height: 31px; min-width: 31px; }
+}
+@media (max-width: 450px) {
+  .ks-room-stage .ks-pin { transform: translate(-50%, -50%); }
+  .ks-pair:has(.ks-scan) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ks-lever { transition: none; }
+  .ks-cells.ks-visible:not(.is-paused) .ks-flow { animation: none; }
+}
+.ks-course .ks-heading {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  padding: 0;
+  border: 0;
+}
+.ks-course .primary { background: var(--ks-accent); border-color: var(--ks-accent); color: #fff; }
+.ks-course .primary:hover { background: #084b56; }
+@media (max-width: 700px) {
+  .ks-pair:has(.ks-room) { grid-template-columns: minmax(0, 1fr); }
+  .ks-room-stage .ks-pin { min-height: 31px; min-width: 31px; }
+}
+.ks-factors .is-active { border-color: #1b6070; background: #e6f4f1; }
+.ks-bone-cell {
+  display: block;
+  width: 3.5rem;
+  height: 2.5rem;
+  margin: 0 auto .25rem;
+  border-radius: .4rem;
+  background: #153945 url('./kinetic-atlas-knoglecelle.webp') no-repeat;
+  background-size: 15rem auto;
+}
+.ks-osteoblast { background-position: 79% 49%; }
+.ks-osteoclast { background-position: 33% 48%; }
+.ks-alert .kin-diagram { display: block; width: min(100%, 24rem); }
+.ks-scan-art > svg .ks-scan-mark { stroke-width: 1.15px; stroke-linecap: round; }
+.ks-balance { overflow: hidden; }
+.ks-lever { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; padding-inline: 0; }
+.ks-lever span { min-width: 0; overflow-wrap: anywhere; }
+.ks-bone-cell { max-width: 100%; }
+.ks-anchor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ks-anchor line { stroke: #395860; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+@media (max-width: 450px) {
+  .ks-balance[data-tilt='op'] .ks-lever { transform: rotate(-4deg); }
+  .ks-balance[data-tilt='ned'] .ks-lever { transform: rotate(4deg); }
+}
+
+.ks-height-guide {
+  position: absolute;
+  left: 55%;
+  top: 47%;
+  width: 41%;
+  border-top: 3px dashed #08736d;
+  filter: drop-shadow(0 1px 2px #fff);
+  pointer-events: none;
+}

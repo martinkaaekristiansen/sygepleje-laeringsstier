@@ -87,7 +87,7 @@ test('only runtime documentation and published gallery files deploy', (t) => {
   assert.equal(make(['docs/old/report.md']).validate, false);
   assert.equal(make(['docs/help.html']).deploy, true);
   assert.equal(make(['docs/help.html']).full, true);
-  for (const name of ['visuel-opgradering', 'ux-guidet-gameplay']) {
+  for (const name of ['visuel-opgradering', 'ux-guidet-gameplay', 'interaktiv-sygdomslaere']) {
     const gallery = `docs/codex-naar-kroppen-svigter/${name}/`;
     assert.equal(make([gallery + 'galleri.html']).deploy, true);
     assert.equal(make([gallery + 'billeder/desktop-after-hero.webp']).deploy, true);
