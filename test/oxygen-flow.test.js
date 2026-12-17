@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import * as T from '../public/three.module.min.js';
 import { createOxygenNetwork, alveolarLandmarks } from '../public/oxygen-network.js';
 import { buildAirwayPart } from '../public/oxygen-anatomy.js';
-import { buildBloodStream, buildCounterDiffusion } from '../public/oxygen-flow.js';
+import {
+  buildBloodStream,
+  buildCounterDiffusion,
+  gasPosition,
+  buildAirCurrent,
+} from '../public/oxygen-flow.js';
 import { cellGeometry } from '../public/journey-3d-geometry.js';
 import { nasalClearancePart, mucusParticleAt } from '../public/oxygen-mucociliary.js';
 import { gasMolecule, buildHemoglobin } from '../public/oxygen-molecules.js';
@@ -46,7 +51,7 @@ test('biconcave RBC LOD preserves outline with fewer triangles and shares the ex
   stream.update(5, camera);
   assert(stream.snapshot().biconcave);
 });
-test('alveolar background diffusion always carries O2 to blood and CO2 to air', () => {
+test('net alveolar background diffusion carries O2 to blood and CO2 to air', () => {
   for (const side of ['left', 'right']) {
     const c = buildCounterDiffusion(alveolarLandmarks(side));
     c.update(3);
@@ -90,4 +95,52 @@ test('minor CO2 transport binds globin rather than heme iron, with most illustra
     f.group.children.reduce((n, m) => n + m.count, 0),
     49,
   );
+});
+test('thermal motion, bidirectional crossings and opposite net gas fluxes', () => {
+  for (const [kind, count, direction] of [
+    ['oxygen', 12, 1],
+    ['carbon', 8, -1],
+  ]) {
+    let outward = 0;
+    for (let i = 0; i < count; i++) {
+      const start = (1 - i / count) / 0.14;
+      const sample = (u) => gasPosition(kind, i, start + u / 0.14);
+      const a = sample(0.08),
+        b = sample(0.92);
+      assert(a.x * b.x < 0);
+      if (a.x < b.x) outward++;
+      assert.notEqual(sample(0.2).y, sample(0.4).y);
+      assert.equal(gasPosition(kind, i, start, true).y, gasPosition(kind, i, start + 0.2, true).y);
+    }
+    assert(outward > 0 && outward < count);
+    assert.equal(Math.sign(2 * outward - count), direction);
+  }
+});
+test('flow markers reverse on expiration and respect reduced motion', () => {
+  const { marks, update } = buildAirCurrent(),
+    part = n.parts.get('trachea');
+  const getY = (expiration) => {
+    update(part, 0.5, expiration, false);
+    const m = new T.Matrix4();
+    marks.getMatrixAt(0, m);
+    return m.elements[13];
+  };
+  assert(getY(false) > getY(true));
+  update(part, 0.6, false, true);
+  assert(!marks.visible);
+  update(null, 0.7, false, false);
+  assert(!marks.visible);
+});
+test('the first latitude of every alveolar bud joins the airway wall exactly', () => {
+  for (const side of ['left', 'right'])
+    for (const kind of ['respiratory', 'duct', 'sac']) {
+      const { group, wall } = buildAirwayPart(n.parts.get(side + ':' + kind));
+      const vertices = new Set();
+      const point = (p, i) => [p.getX(i), p.getY(i), p.getZ(i)].join(',');
+      for (const i of wall.geometry.index.array)
+        vertices.add(point(wall.geometry.attributes.position, i));
+      for (const { geometry } of group.getObjectByName('open-alveolar-buds-' + kind).children)
+        for (let i = 0; i <= geometry.parameters.widthSegments; i++)
+          assert(vertices.has(point(geometry.attributes.position, i)));
+    }
 });

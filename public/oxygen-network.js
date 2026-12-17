@@ -165,6 +165,13 @@ export function createOxygenNetwork() {
       parts.set(p.id, p);
       air.set(side + ':' + id, p);
     }
+    for (let i = 1; i < defs.length; i++) {
+      const prior = air.get(side + ':' + defs[i - 1][0]),
+        next = air.get(side + ':' + defs[i][0]);
+      const normal = next.path.getTangentAt(0);
+      if (next.kind !== 'alveolus') normal.add(prior.path.getTangentAt(1)).normalize();
+      prior.exitNormal = next.entryNormal = normal;
+    }
     const cap = add(
       side + ':pulmonary-capillary',
       [P(34.6, 42, 2.2), a.cell, P(34.6, 42, 7.5)],

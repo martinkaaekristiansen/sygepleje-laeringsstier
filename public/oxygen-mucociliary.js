@@ -99,6 +99,7 @@ export function buildMucociliaryField(part) {
  float angle=u<.28?.7-1.4*f:-.7+1.4*f;
  float bend=clamp(position.y/${height.toFixed(5)},0.,1.);
  transformed.z+=sin(angle)*position.y*bend;
+ transformed.x+=.12*position.y*bend*sin(ciliaryPhase*91.);
  transformed.y*=1.-.22*abs(sin(angle))*bend;`,
     );
   };
@@ -112,11 +113,14 @@ export function buildMucociliaryField(part) {
       center = part.path.getPointAt(uMid),
       root = new T.Group();
     root.position.copy(center);
-    const nearGeo = new T.CylinderGeometry(height * 0.035, height * 0.06, height, 5, 1).translate(
-        0,
-        height / 2,
-        0,
-      ),
+    const nearGeo = new T.CylinderGeometry(
+        height * 0.026,
+        height * 0.055,
+        height,
+        4,
+        2,
+        true,
+      ).translate(0, height / 2, 0),
       farGeo = new T.PlaneGeometry(height * 0.075, height).translate(0, height / 2, 0),
       phases = [];
     const near = new T.InstancedMesh(nearGeo, material, n),
@@ -125,8 +129,8 @@ export function buildMucociliaryField(part) {
       for (let col = 0; col < cols; col++) {
         const k = (row - start) * cols + col,
           range = part.ciliaRange || [0.025, 0.975],
-          u = range[0] + (range[1] - range[0]) * ((row + 0.5) / rows),
-          a = (col / cols) * Math.PI * 2 + (row % 2) * 0.07,
+          u = range[0] + (range[1] - range[0]) * ((row + 0.5 + 0.24 * Math.sin(k * 373.28)) / rows),
+          a = (col / cols) * Math.PI * 2 + (row % 2) * 0.07 + 0.044 * Math.cos(k * 48.1),
           j = Math.round(u * 80),
           out = frames.normals[j]
             .clone()
@@ -137,6 +141,7 @@ export function buildMucociliaryField(part) {
           x = inward.clone().cross(tangent).normalize();
         basis.makeBasis(x, inward, tangent);
         dummy.quaternion.setFromRotationMatrix(basis);
+        dummy.scale.set(1, 0.93 + 0.09 * Math.sin(k * 76.5), 1);
         dummy.position
           .copy(part.path.getPointAt(u))
           .addScaledVector(out, airwayRadius(part, u) - 0.008)
@@ -159,6 +164,7 @@ export function buildMucociliaryField(part) {
     group.add(root);
     sections.push({ root, near, far, center, count: n });
   }
+  dummy.scale.setScalar(1);
   const range = part.mucusRange || [0, 1],
     gelPath = new T.CatmullRomCurve3(
       Array.from({ length: 81 }, (_, i) =>
@@ -208,7 +214,8 @@ export function buildMucociliaryField(part) {
     shader.fragmentShader =
       'varying vec2 mucusUv;\n' + shader.fragmentShader.replace('vMapUv.x', 'mucusUv.x');
   })(gelMaterial.onBeforeCompile);
-  gelMaterial.customProgramCacheKey = () => 'oxygen-mucus-proximal-'+(range[1]-range[0]).toFixed(5);
+  gelMaterial.customProgramCacheKey = () =>
+    'oxygen-mucus-proximal-' + (range[1] - range[0]).toFixed(5);
   const gel = new T.Mesh(gelGeo, gelMaterial);
   group.add(gel);
   const liquidGeo = gelGeo.clone(),

@@ -573,3 +573,85 @@
     height: 3px;
   }
 }
+
+.oxygen-game:has(.oxygen-menu) {
+  background:
+    linear-gradient(110deg, #170f20ef, #39192c99),
+    url('./cover-oxygen.webp') center / cover;
+}
+.oxygen-game:has(.oxygen-menu) > canvas {
+  visibility: hidden;
+}
+.oxygen-game .oxygen-menu {
+  background: linear-gradient(125deg, #2c1726f7, #211522f5);
+  box-shadow: 0 18px 64px #0e061878;
+}
+.oxygen-game [data-oxygen='start'],
+.oxygen-game [data-oxygen='resume'] {
+  background: #f6d29a;
+  color: #351729;
+  font-weight: 700;
+}
+.oxygen-game .digest-hud {
+  text-shadow:
+    0 1px 5px #1c0915,
+    0 0 12px #280c1b;
+}
+.oxygen-game .digest-hud strong,
+.oxygen-game .oxygen-eyebrow {
+  color: #ffdfaa;
+}
+.oxygen-game .digest-learning {
+  border-inline-start: 3px solid #efbe82;
+  box-shadow: 0 5px 15px #1c0c182e;
+}
+.oxygen-game .digest-choices button:hover,
+.oxygen-game .oxygen-levels button[aria-pressed='true'] {
+  background: #613346;
+  border-color: #ffd799;
+}
+.oxygen-gradient {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 3px;
+  font-weight: 600;
+}
+.oxygen-gradient span {
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #583345;
+  border-bottom: 3px solid #f6b580;
+}
+.oxygen-gradient span + span {
+  background: #193943;
+  border-color: #77d6cf;
+}
+.oxygen-repeat {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  z-index: 4;
+}
+@media (max-height: 650px) {
+  .oxygen-gradient {
+    flex-wrap: wrap;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .oxygen-gradient span {
+    padding: 2px 4px;
+  }
+}
+.oxygen-game:has(.oxygen-menu) .digest-anatomy-labels {
+  display: none;
+}
+@media (min-width: 730px) and (min-height: 501px) {
+  .oxygen-game .digest-learning {
+    width: min(430px, 39%);
+  }
+}
+@media (max-height: 700px) {
+  .oxygen-game .digest-learning:has(.oxygen-gradient) .oxygen-gas-icon {
+    display: none;
+  }
+}

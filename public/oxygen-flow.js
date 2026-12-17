@@ -1,3 +1,4 @@
+import { airwayRadius } from './oxygen-mucociliary.js';
 import * as T from './three.module.min.js';
 import { cellGeometry } from './journey-3d-geometry.js';
 import { bloodFlowParameter, valveOpening } from './journey-physiology.js';
@@ -55,7 +56,7 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
         dummy.position.copy(point);
         dummy.quaternion.setFromUnitVectors(V(0, 0, 1), path.getTangentAt(u));
         dummy.rotateZ(reduced ? i : time * 0.12 + i);
-        const distant = lod && point.distanceTo(eye) > 4;
+        const distant = lod && point.distanceTo(eye) > (cap ? 1.15 : 4);
         if (visible) {
           dummy.scale.setScalar(size);
           dummy.updateMatrix();
@@ -77,6 +78,25 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
   };
 }
 // Background molecules cross the same thin barrier in opposite directions.
+// A reproducible illustration, not a kinetic simulation. Superimpose
+// irregular thermal motion on crossings in both directions. Counts illustrate
+// the sign of the net flux only, not a ratio of O2 to CO2 exchange.
+export function gasPosition(kind, i, time, reduced = false) {
+  const count = kind === 'oxygen' ? 12 : 8;
+  const phase = (time * 0.14 + i / count) % 1;
+  const forward = (kind === 'oxygen') !== (i % 4 === 0);
+  const amplitude = reduced ? 0 : Math.sin(Math.PI * phase);
+  const noise = (k) =>
+    amplitude *
+    (0.037 * Math.sin(time * (4.7 + k) + i * 13 + k) +
+      0.018 * Math.cos(time * (13.9 + k) + i * 3 + k));
+  return {
+    x: -0.35 + 0.7 * (forward ? phase : 1 - phase) + noise(0),
+    y: Math.sin(i * 2.399 + count) * (0.23 + 0.03 * (i % 5)) + noise(2),
+    z: Math.cos(i * 2.399 + count) * (0.23 + 0.03 * (i % 5)) + noise(4),
+    scale: Math.min(1, phase * 10, (1 - phase) * 10),
+  };
+}
 // Each O2 is a pair of O atoms; each CO2 has one C and two O atoms.
 export function buildCounterDiffusion(landmarks) {
   const group = new T.Group(),
@@ -98,7 +118,7 @@ export function buildCounterDiffusion(landmarks) {
   let last = -Infinity;
   return {
     group,
-    update(time) {
+    update(time, reduced = false) {
       if (time - last < 0.05 && time >= last) return;
       last = time;
       for (const [kind, count] of [
@@ -106,13 +126,11 @@ export function buildCounterDiffusion(landmarks) {
         ['carbon', 8],
       ])
         for (let i = 0; i < count; i++) {
-          const phase = (time * 0.14 + i / count) % 1,
-            u = kind === 'oxygen' ? phase : 1 - phase,
-            point = landmarks.epithelium
-              .clone()
-              .addScaledVector(landmarks.outward, -0.35 + u * 0.7)
-              .add(V(0, Math.sin(i * 2.399) * 0.33, Math.cos(i * 2.399) * 0.33)),
-            scale = Math.min(1, phase * 10, (1 - phase) * 10);
+          const { x, y, z, scale } = gasPosition(kind, i, time, reduced);
+          const point = landmarks.epithelium
+            .clone()
+            .addScaledVector(landmarks.outward, x)
+            .add(V(0, y, z));
           for (let j = 0; j < 2; j++) {
             d.position.copy(point).add(V(0, (j - 0.5) * (kind === 'oxygen' ? 0.048 : 0.11), 0));
             d.scale.setScalar(scale);
@@ -133,5 +151,59 @@ export function buildCounterDiffusion(landmarks) {
       oxygenMolecules: 12,
       carbonDioxideMolecules: 8,
     }),
+  };
+}
+// Short, translucent flow tracers in the conducting airways. These are
+// visual cues, not dust. Mucus particles retain their own wall coordinates.
+export function buildAirCurrent() {
+  const marks = new T.InstancedMesh(
+    new T.SphereGeometry(1, 6, 4),
+    new T.MeshBasicMaterial({ transparent: true, opacity: 0.46, depthWrite: false }),
+    38,
+  );
+  marks.frustumCulled = false;
+  marks.name = 'inspired-air';
+  const pose = new T.Object3D(),
+    cold = new T.Color(0x99deff),
+    warm = new T.Color(0xffdbaa),
+    color = new T.Color();
+  let active,
+    priorExpiration,
+    frames,
+    last = -Infinity;
+  return {
+    marks,
+    update(part, time, expiration, reduced) {
+      marks.visible = !!part && !reduced;
+      if (!marks.visible) return;
+      if (active !== part) {
+        active = part;
+        frames = part.path.computeFrenetFrames(80, false);
+      } else if (priorExpiration === expiration && time >= last && time - last < 0.04) return;
+      priorExpiration = expiration;
+      last = time;
+      const nasal = part.kind === 'nose';
+      for (let i = 0; i < marks.count; i++) {
+        const phase = (time * 0.23 + i * 0.618) % 1;
+        const u = expiration ? 1 - phase : phase;
+        const j = Math.round(u * 80),
+          angle = i * 2.39 + u * 0.85;
+        const r = airwayRadius(part, u) * (0.35 + 0.065 * (i % 4));
+        pose.position
+          .copy(part.path.getPointAt(u))
+          .addScaledVector(frames.normals[j], r * Math.cos(angle))
+          .addScaledVector(frames.binormals[j], r * Math.sin(angle));
+        pose.quaternion.setFromUnitVectors(V(0, 0, 1), frames.tangents[j]);
+        const size = Math.sin(Math.PI * u) * 0.008;
+        pose.scale.set(size, size, size * 5);
+        pose.updateMatrix();
+        marks.setMatrixAt(i, pose.matrix);
+        marks.setColorAt(
+          i,
+          color.copy(cold).lerp(warm, nasal && !expiration ? Math.min(u * 1.6, 1) : 1),
+        );
+      }
+      marks.instanceMatrix.needsUpdate = marks.instanceColor.needsUpdate = true;
+    },
   };
 }

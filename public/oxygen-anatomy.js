@@ -76,6 +76,31 @@ export function buildHead(network) {
   const face = buildExternalFace({ nasalOpenings: true });
   face.group.position.copy(ORAL_ORIGIN);
   group.add(face.group);
+  // Add contour shading without moving the open mouth or nostrils.
+  const skin = face.skin.geometry.attributes.position,
+    colors = [];
+  for (let i = 0; i < skin.count; i++) {
+    const x = skin.getX(i),
+      y = skin.getY(i);
+    const shade = 1 - 0.39 * (x / 7.6) ** 2 - 0.25 * ((y - 3.2) / 10) ** 2;
+    const blush = Math.exp(-((Math.abs(x) - 4) ** 2 + (y - 2.4) ** 2) / 3);
+    colors.push(shade, shade * (1 - 0.38 * blush), shade * (1 - 0.33 * blush));
+  }
+  face.skin.geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  face.skin.material.vertexColors = true;
+  const lips = new T.Mesh(new T.TorusGeometry(1, 0.086, 10, 56), material(0x9e445a));
+  lips.scale.set(3.32, 2.32, 2.8);
+  lips.position.z = 3.02;
+  face.group.add(lips);
+  for (const sign of [-1, 1]) {
+    const ear = new T.Mesh(new T.SphereGeometry(1, 14, 10), material(0xba826c));
+    ear.position.set(sign * 7.12, 3, 2.18);
+    ear.scale.set(0.73, 1.66, 0.47);
+    face.group.add(ear);
+    const glint = new T.Mesh(new T.SphereGeometry(0.081, 8, 6), material(0xffffff));
+    glint.position.set(sign * 2.65 - 0.076, 7.23, 3.32);
+    face.group.add(glint);
+  }
   const oral = buildChewingAnatomy();
   oral.group.position.copy(ORAL_ORIGIN);
   oral.update(0, false);
@@ -88,14 +113,16 @@ export function buildHead(network) {
   swallow.group.position.copy(HEAD_ORIGIN);
   swallow.update(0, false);
   group.add(swallow.group);
-  const septum = new T.Mesh(new T.BoxGeometry(0.065, 2.7, 4.6), material(0xc78a8b));
+  const nasalMaterial = material(0xcc797e, { map: tissueMap(), roughness: 0.4 });
+  const septum = new T.Mesh(new T.BoxGeometry(0.065, 2.7, 4.6), nasalMaterial);
   septum.position.set(0, 95.7, -0.25);
   group.add(septum);
   septum.add(anatomicalLabel('Septum nasi', [0.04, 0, 0.8], 1.3, { priority: 65, target: septum }));
   for (const side of [-1, 1])
     for (let i = 0; i < 3; i++) {
-      const fold = new T.Mesh(new T.SphereGeometry(1, 20, 12), material(0xc18187));
-      fold.scale.set(0.22, 0.19, 1.5);
+      const fold = new T.Mesh(new T.SphereGeometry(1, 20, 12), nasalMaterial);
+      fold.scale.set(0.24 + 0.025 * (2 - i), 0.19 + 0.03 * (2 - i), 1.65 - 0.22 * i);
+      fold.rotation.x = 0.1;
       fold.position.set(side * 0.95, 94.85 + i * 0.72, -0.4 - i * 0.12);
       group.add(fold);
       if (side === 1 && i === 1)
@@ -126,6 +153,7 @@ export function buildHead(network) {
     0xb26b7a,
   ).then((m) => {
     wall = m;
+    m.material.map = tissueMap();
     group.add(m);
     return m;
   });
@@ -149,60 +177,86 @@ export function buildHead(network) {
     },
   };
 }
-// Open, rounded alveolar outpocketings begin only in the respiratory zone.
+// Cut non-overlapping patches from the tube grid. The first latitude
+// of each open pouch reuses its exact perimeter, including across the UV
+// seam. This keeps the lining closed even at grazing camera angles.
 function addAlveolarBuds(part, wall) {
   const count = { respiratory: 4, duct: 8, sac: 6 }[part.kind];
   if (!count) return null;
   const group = new T.Group(),
-    holes = [],
-    frames = part.path.computeFrenetFrames(80, false);
+    p = wall.attributes.position,
+    cuts = new Set();
+  const lining = material(0xd58c88, { side: T.DoubleSide, map: tissueMap(), roughness: 0.48 });
+  const wrap = (i) => (i + 24) % 24;
   for (let i = 0; i < count; i++) {
-    const u = 0.15 + (0.7 * (i + 0.5)) / count,
-      j = Math.round(u * 80),
-      angle = i * 2.399,
-      out = frames.normals[j]
+    const row = Math.round(10 + (44 * (i + 0.5)) / count),
+      col = wrap(i * 9);
+    const half = part.kind === 'respiratory' ? 3 : 7;
+    const edge = [],
+      edgeIndices = [];
+    function point(j, k) {
+      edgeIndices.push(j * 25 + wrap(k));
+      return V().fromBufferAttribute(p, j * 25 + wrap(k));
+    }
+    for (let j = row - half; j < row + half; j++) {
+      edge.push(point(j, col - 2));
+      for (let k = col - 2; k < col + 2; k++) cuts.add(j * 24 + wrap(k));
+    }
+    for (let k = col - 2; k < col + 2; k++) edge.push(point(row + half, k));
+    for (let j = row + half; j > row - half; j--) edge.push(point(j, col + 2));
+    for (let k = col + 2; k > col - 2; k--) edge.push(point(row - half, k));
+    const base = V().fromBufferAttribute(p, row * 25 + col),
+      axis = base
         .clone()
-        .multiplyScalar(Math.cos(angle))
-        .addScaledVector(frames.binormals[j], Math.sin(angle)),
-      r = airwayRadius(part, u),
-      b = r * 0.55,
-      opening = part.path.getPointAt(u).addScaledVector(out, r),
-      center = opening.clone().addScaledVector(out, b * 0.55);
+        .sub(part.path.getPointAt(row / 64))
+        .normalize();
+    // Round the mouth by pulling corner samples towards the centre.
+    for (const rim of edge) {
+      const offset = rim.clone().sub(base);
+      const u =
+        offset.dot(part.path.getTangentAt(row / 64)) / ((part.path.getLength() * half) / 64);
+      const v =
+        offset.dot(V().crossVectors(axis, part.path.getTangentAt(row / 64))) /
+        (0.5 * airwayRadius(part, row / 64));
+      rim.copy(base).addScaledVector(offset, 1 / Math.max(1, Math.hypot(u, v)));
+    }
+    edge.forEach((v, k) => {
+      const index = edgeIndices[k];
+      p.setXYZ(index, v.x, v.y, v.z);
+      if (index % 25 === 0) p.setXYZ(index + 24, v.x, v.y, v.z);
+    });
+    const radius = airwayRadius(part, row / 64) * 0.52;
     const geo = new T.SphereGeometry(
-        b,
-        20,
-        14,
-        0,
-        Math.PI * 2,
-        Math.acos(0.55),
-        Math.PI - Math.acos(0.55),
-      ),
-      mesh = new T.Mesh(geo, material(0xd1a19f, { side: T.DoubleSide }));
-    mesh.position.copy(center);
-    mesh.quaternion.setFromUnitVectors(V(0, 1, 0), out.clone().negate());
-    group.add(mesh);
-    holes.push({ point: opening, outward: out, radius: b * Math.sqrt(1 - 0.55 * 0.55) });
+      radius,
+      edge.length,
+      10,
+      0,
+      Math.PI * 2,
+      Math.PI / 3,
+      (Math.PI * 2) / 3,
+    );
+    const pos = geo.attributes.position;
+    for (let k = 0; k <= edge.length; k++) {
+      const rim = edge[k % edge.length],
+        dir = rim.clone().sub(base);
+      dir.addScaledVector(axis, -dir.dot(axis)).normalize();
+      for (let j = 0; j <= 10; j++) {
+        const t = j / 10,
+          theta = (Math.PI * (1 + 2 * t)) / 3;
+        const v = base
+          .clone()
+          .addScaledVector(axis, radius * (0.5 - Math.cos(theta)))
+          .addScaledVector(dir, radius * Math.sin(theta))
+          .lerp(rim, (1 - t) ** 8);
+        pos.setXYZ(j * (edge.length + 1) + k, v.x, v.y, v.z);
+      }
+    }
+    geo.computeVertexNormals();
+    group.add(new T.Mesh(geo, lining));
   }
-  const p = wall.attributes.position,
-    index = wall.index,
-    kept = [],
-    c = V();
-  for (let i = 0; i < index.count; i += 3) {
-    c.set(0, 0, 0);
-    for (let j = 0; j < 3; j++) c.add(V().fromBufferAttribute(p, index.getX(i + j)));
-    c.multiplyScalar(1 / 3);
-    if (
-      holes.some((h) => {
-        const v = c.clone().sub(h.point);
-        return (
-          Math.abs(v.dot(h.outward)) < h.radius &&
-          v.addScaledVector(h.outward, -v.dot(h.outward)).length() < h.radius
-        );
-      })
-    )
-      continue;
-    kept.push(index.getX(i), index.getX(i + 1), index.getX(i + 2));
-  }
+  const kept = [];
+  for (let k = 0; k < wall.index.count; k++)
+    if (!cuts.has(Math.floor(k / 6))) kept.push(wall.index.getX(k));
   wall.setIndex(kept);
   group.name = 'open-alveolar-buds-' + part.kind;
   return group;
@@ -218,50 +272,86 @@ export function buildAirwayPart(part) {
     const u = j / 64,
       c = part.path.getPointAt(u),
       r = airwayRadius(part, u);
+    // Match the cross-section planes on both sides of each curved join.
+    const tangent = part.path.getTangentAt(u),
+      target = j < 32 ? part.entryNormal : part.exitNormal;
+    const rotation = new T.Quaternion();
+    if (target)
+      rotation.setFromUnitVectors(
+        tangent,
+        tangent
+          .clone()
+          .lerp(target, Math.max(0, 1 - Math.min(j, 64 - j) / 8))
+          .normalize(),
+      );
     for (let i = 0; i <= 24; i++) {
       const k = j * 25 + i,
         a = (i / 24) * Math.PI * 2,
         relief =
-          part.kind === 'trachea' && a < Math.PI * 1.65
-            ? 0.012 * Math.cos(u * part.path.getLength() * Math.PI * 1.6)
-            : 0;
-      p.setXYZ(
-        k,
-        c.x + n.getX(k) * (r + relief),
-        c.y + n.getY(k) * (r + relief),
-        c.z + n.getZ(k) * (r + relief),
-      );
+          Math.sin(u * Math.PI) *
+            r *
+            (0.014 * Math.cos(a * 6 + Math.sin(u * 11)) + 0.009 * Math.sin(4 * a - u * 15)) +
+          (part.kind === 'trachea' && n.getZ(k) > -0.8
+            ? -0.022 * Math.cos(((u - 0.03) * Math.PI * 2) / 0.06)
+            : 0);
+      const v = V()
+        .fromBufferAttribute(n, k)
+        .applyQuaternion(rotation)
+        .multiplyScalar(r + relief)
+        .add(c);
+      p.setXYZ(k, v.x, v.y, v.z);
     }
   }
   const buds = addAlveolarBuds(part, g);
   g.computeVertexNormals();
+  // Smooth the UV seam while keeping the two texture coordinates distinct.
+  for (let j = 0; j <= 64; j++) {
+    const k = j * 25,
+      normal = V()
+        .fromBufferAttribute(n, k)
+        .add(V().fromBufferAttribute(n, k + 24))
+        .normalize();
+    for (const i of [k, k + 24]) n.setXYZ(i, normal.x, normal.y, normal.z);
+  }
   const translucent = ['trachea', 'bronchus'].includes(part.kind),
     wall = new T.Mesh(
       g,
-      material(0xb66f7e, {
-        side: T.BackSide,
-        transparent: translucent,
-        opacity: translucent ? 0.86 : 1,
-        depthWrite: !translucent,
-      }),
+      material(
+        { trachea: 0xbf7987, bronchus: 0xc07478, bronchiole: 0xcb8384, terminal: 0xd08b82 }[
+          part.kind
+        ] || 0xe4a695,
+        {
+          map: tissueMap(Math.max(1, Math.round(part.path.getLength() / part.radius / 5))),
+          roughness: 0.41,
+          side: T.BackSide,
+          transparent: translucent,
+          opacity: translucent ? 0.78 : 1,
+          depthWrite: !translucent,
+        },
+      ),
     );
   group.add(wall);
   if (buds) group.add(buds);
   const extras = new T.Group();
   group.add(extras);
-  if (part.kind === 'trachea')
+  if (part.kind === 'trachea') {
+    const rings = new T.InstancedMesh(
+      new T.TorusGeometry(0.586, 0.038, 7, 40, Math.PI * 1.63),
+      material(0xf2c4ac, { transparent: true, opacity: 0.46, depthWrite: false }),
+      16,
+    );
+    const pose = new T.Object3D();
     for (let i = 0; i < 16; i++) {
-      const u = 0.03 + i * 0.06,
-        r = airwayRadius(part, u),
-        ring = new T.Mesh(
-          new T.TorusGeometry(r + 0.018, 0.035, 6, 32, Math.PI * 1.63),
-          material(0xd5b6a8, { transparent: true, opacity: 0.32, depthWrite: false }),
-        );
-      ring.position.copy(part.path.getPointAt(u));
-      ring.quaternion.setFromUnitVectors(V(0, 0, 1), part.path.getTangentAt(u));
-      ring.rotateZ(-0.315 * Math.PI);
-      extras.add(ring);
+      const u = 0.03 + i * 0.06;
+      pose.position.copy(part.path.getPointAt(u));
+      pose.quaternion.setFromUnitVectors(V(0, 0, 1), part.path.getTangentAt(u));
+      pose.rotateZ(-0.315 * Math.PI);
+      pose.scale.z = 2.8;
+      pose.updateMatrix();
+      rings.setMatrixAt(i, pose.matrix);
     }
+    extras.add(rings);
+  }
   if (part.kind === 'trachea') {
     const positions = [],
       indices = [];
@@ -390,6 +480,122 @@ export function buildAirwayPart(part) {
   }
   return { group, wall, field, part };
 }
+// A small periodic, jittered cell field. Generate pixels once, never on a frame.
+// The same pattern is stretched longitudinally on airway folds and more evenly
+// across the gas exchange surface.
+let epithelium;
+function tissueMap(length = 1, girth = 1) {
+  const size = 256;
+  if (!epithelium) {
+    epithelium = new Uint8Array(size * size * 4);
+    const cells = 12;
+    const jitter = (x, y) =>
+      Math.sin(((x + cells) % cells) * 91 + ((y + cells) % cells) * 17) * 0.32;
+    for (let i = 0; i < size * size; i++) {
+      const x = ((i % size) * cells) / size,
+        y = (Math.floor(i / size) * cells) / size;
+      let first = 10,
+        second = 10;
+      for (let u = Math.floor(x) - 1; u <= Math.floor(x) + 1; u++)
+        for (let v = Math.floor(y) - 1; v <= Math.floor(y) + 1; v++) {
+          const d = (x - u - 0.5 - jitter(u, v)) ** 2 + (y - v - 0.5 - jitter(v, u + 3)) ** 2;
+          if (d < first) {
+            second = first;
+            first = d;
+          } else if (d < second) second = d;
+        }
+      const border = Math.exp(-22 * (second - first)),
+        nucleus = Math.exp(-46 * first);
+      const folds = Math.sin(
+        y * Math.PI + Math.sin((x * Math.PI) / 3) + 0.5 * Math.sin(y * Math.PI * 2),
+      );
+      const value = 213 + 22 * folds - 38 * border - 46 * nucleus + 8 * Math.sin(i * 17);
+      epithelium.set([232 + value * 0.09, value, value * 0.92 + 18, 255], i * 4);
+    }
+  }
+  const texture = new T.DataTexture(epithelium, size, size);
+  texture.wrapS = texture.wrapT = T.RepeatWrapping;
+  texture.repeat.set(length, girth);
+  texture.generateMipmaps = true;
+  texture.minFilter = T.LinearMipmapLinearFilter;
+  texture.magFilter = T.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+// Branches join neighbouring loops around the exchange window, leaving both
+// poles clear. Only the larger vessels carry individually modelled red cells.
+function capillaryPlexus(a, sign, network, streams) {
+  const mat = material(0xad385b, {
+    transparent: true,
+    opacity: 0.65,
+    depthWrite: false,
+    side: T.BackSide,
+  });
+  const polar = (row, t) => {
+    const theta = 0.39 + row * 0.43 + 0.052 * Math.sin(6 * t + row) + 0.043 * Math.cos(3 * t - row);
+    const r = 2.69;
+    return a.center
+      .clone()
+      .add(
+        V(
+          sign * r * Math.cos(theta),
+          r * Math.sin(theta) * Math.cos(t),
+          r * Math.sin(theta) * Math.sin(t),
+        ),
+      );
+  };
+  const links = [];
+  for (let row = 0; row < 6; row++) {
+    const points = Array.from({ length: 48 }, (_, k) => polar(row, (k * Math.PI) / 24));
+    const path = new T.CatmullRomCurve3(points, true);
+    network.add(new T.Mesh(new T.TubeGeometry(path, 64, 0.082, 7, true), mat));
+    const stream = buildBloodStream(path, 0.082, {
+      kind: 'capillary',
+      count: row === 0 || row === 5 ? 4 : 7,
+    });
+    network.add(stream.group);
+    streams.push(stream);
+    if (row === 5) continue;
+    for (let k = 0; k < 11; k++) {
+      const angle = ((k + row * 0.43) * Math.PI * 2) / 11;
+      const branch = new T.CatmullRomCurve3(
+        Array.from({ length: 6 }, (_, j) =>
+          polar(row + j / 5, angle + 0.09 * Math.sin(j + row + k)),
+        ),
+      );
+      // Batch the thin anastomoses into one static draw.
+      const geo = new T.TubeGeometry(branch, 8, 0.044, 5);
+      const p = geo.attributes.position;
+      for (const index of geo.index.array) links.push(p.getX(index), p.getY(index), p.getZ(index));
+    }
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(links, 3));
+  geometry.computeVertexNormals();
+  network.add(new T.Mesh(geometry, mat));
+}
+
+function alveolarMacrophage(a, sign) {
+  const geo = new T.SphereGeometry(0.205, 28, 18),
+    p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const v = V().fromBufferAttribute(p, i);
+    v.multiplyScalar(
+      1 + 0.12 * Math.sin(v.x * 50) * Math.sin(v.z * 40) + 0.11 * Math.cos(v.y * 42),
+    );
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  const cell = new T.Mesh(geo, material(0x61b7aa, { roughness: 0.36 }));
+  const normal = V(1.95 * sign, -0.92, 1.08).normalize();
+  cell.position.copy(a.center).addScaledVector(normal, 2.4);
+  cell.add(
+    anatomicalLabel('Makrofag · optager støv', [0, 0.27, 0], 1.6, { target: cell, priority: 75 }),
+  );
+  return cell;
+}
+
 export function buildAlveolus(side) {
   const a = alveolarLandmarks(side),
     sign = sideSign(side),
@@ -408,17 +614,43 @@ export function buildAlveolus(side) {
     );
   geometry.rotateZ((sign * Math.PI) / 2);
   const p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const v = V().fromBufferAttribute(p, i);
+    const w = T.MathUtils.smoothstep(2.42 - Math.abs(v.x), 0, 0.55);
+    v.multiplyScalar(
+      1 + w * (0.023 * Math.sin(4 * v.y + v.x) * Math.cos(3 * v.z) + 0.012 * Math.cos(7 * v.x)),
+    );
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geometry.computeVertexNormals();
   const wall = new T.Mesh(
     geometry,
-    material(0xd2aaa8, { side: T.DoubleSide, transparent: true, opacity: 0.38, depthWrite: false }),
+    material(0xe4a695, {
+      map: tissueMap(2, 1),
+      roughness: 0.38,
+      side: T.BackSide,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+    }),
   );
   wall.position.copy(a.center);
   group.add(wall);
+  // The sac ends 2.2 units from the centre; bridge to the spherical inlet.
+  const neck = new T.Mesh(
+    new T.CylinderGeometry(0.8, 0.8, Math.sqrt(2.6 ** 2 - 0.8 ** 2) - 2.2, 24, 1, true),
+    material(0xcd8783, { side: T.BackSide, map: wall.material.map }),
+  );
+  neck.rotation.z = Math.PI / 2;
+  neck.position
+    .copy(a.center)
+    .addScaledVector(a.outward, -(2.2 + Math.sqrt(2.6 ** 2 - 0.8 ** 2)) / 2);
+  group.add(neck);
   const rest = p.array.slice();
   const layers = [
-      ['Alveoleepitel · type I', a.epithelium, 0xe0b6ae],
-      ['Tynd fælles basalregion', a.basal, 0xe4d9b9],
-      ['Kapillærendotel', a.endothelium, 0xb78194],
+      ['Alveoleepitel · type I', a.epithelium, 0xffad78],
+      ['Tynd fælles basalregion', a.basal, 0xffe6a1],
+      ['Kapillærendotel', a.endothelium, 0x68dad8],
     ],
     membranes = [];
   for (const [name, point, color] of layers) {
@@ -426,6 +658,11 @@ export function buildAlveolus(side) {
       new T.CircleGeometry(Math.sqrt(0.51), 48),
       material(color, { transparent: true, opacity: 0.18, side: T.DoubleSide, depthWrite: false }),
     );
+    const rim = new T.Mesh(
+      new T.TorusGeometry(Math.sqrt(0.51), 0.012, 5, 48),
+      material(color, { emissive: color, emissiveIntensity: 0.24 }),
+    );
+    m.add(rim);
     m.position.copy(point);
     m.rotation.y = Math.PI / 2;
     group.add(m);
@@ -435,7 +672,7 @@ export function buildAlveolus(side) {
   const pneumoII = new T.InstancedMesh(new T.SphereGeometry(0.15, 12, 8), material(0xc89cce), 8),
     d = new T.Object3D();
   for (let i = 0; i < 8; i++) {
-    const angle = i * 2.399,
+    const angle = i * 2.399 + 0.63,
       u = (i + 0.5) / 8,
       y = 2 * u - 1,
       normal = V(Math.sqrt(1 - y * y) * Math.cos(angle), y, Math.sqrt(1 - y * y) * Math.sin(angle));
@@ -464,40 +701,19 @@ export function buildAlveolus(side) {
   const counterDiffusion = buildCounterDiffusion(a);
   group.add(counterDiffusion.group);
   const capillaryStreams = [];
-  const capillaryMat = material(0xb97687, {
-    side: T.BackSide,
-    transparent: true,
-    opacity: 0.4,
-    depthWrite: false,
-  });
-  const network = new T.Group();
-  group.add(network);
-  for (let i = 0; i < 7; i++) {
-    const angle = (i * Math.PI) / 7,
-      points = [];
-    for (let j = 0; j <= 40; j++) {
-      const t = (j / 40) * Math.PI * 1.65 - Math.PI * 0.82;
-      points.push(
-        a.center
-          .clone()
-          .add(
-            V(
-              sign * Math.cos(t) * 2.7,
-              Math.sin(t) * Math.cos(angle) * 2.7,
-              Math.sin(t) * Math.sin(angle) * 2.7,
-            ),
-          ),
-      );
-    }
-    const path = new T.CatmullRomCurve3(points);
-    network.add(new T.Mesh(tube(path, 0.1, 40), capillaryMat));
-    const stream = buildBloodStream(path, 0.1, { kind: 'capillary', count: 7 });
-    network.add(stream.group);
-    capillaryStreams.push(stream);
-  }
+  const network = new T.Group(),
+    macrophage = alveolarMacrophage(a, sign);
+  group.add(network, macrophage);
+  capillaryPlexus(a, sign, network, capillaryStreams);
   const neighbors = new T.InstancedMesh(
     new T.SphereGeometry(0.7, 14, 10),
-    material(0xc39a9b, { transparent: true, opacity: 0.45, side: T.DoubleSide, depthWrite: false }),
+    material(0xab637c, {
+      map: wall.material.map,
+      transparent: true,
+      opacity: 0.33,
+      side: T.DoubleSide,
+      depthWrite: false,
+    }),
     16,
   );
   for (let i = 0; i < 16; i++) {
@@ -519,16 +735,20 @@ export function buildAlveolus(side) {
     counterDiffusion,
     capillaryStreams,
     update(time, expiration = false, { camera, lod = true, reduced = false, volume = null } = {}) {
-      counterDiffusion.update(time);
+      counterDiffusion.update(time, reduced);
       if (camera)
         for (const stream of capillaryStreams) stream.update(time, camera, { lod, reduced });
       if (time - last < 0.08 && time >= last) return;
       last = time;
       const breath = volume ?? respiratoryCycle(time).volume,
         amount = 0.035 * (breath - 0.5);
+      const v = V();
+      macrophage.position
+        .copy(a.center)
+        .addScaledVector(V(sign * 1.95, -0.92, 1.08).normalize(), 2.4 * (1 + amount));
       for (let i = 0; i < p.count; i++) {
-        const v = V().fromArray(rest, i * 3),
-          weight = T.MathUtils.smoothstep(2.4 - Math.abs(v.x), 0, 0.6);
+        v.fromArray(rest, i * 3);
+        const weight = T.MathUtils.smoothstep(2.4 - Math.abs(v.x), 0, 0.6);
         v.multiplyScalar(1 + amount * weight);
         p.setXYZ(i, v.x, v.y, v.z);
       }
