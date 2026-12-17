@@ -42,8 +42,55 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
       const carbon = await i.checkpoint({ stage: 'tissue-carbon' }),
         bicarb = await i.checkpoint({ stage: 'venules' }),
         backCarbon = await i.checkpoint({ stage: 'co2-diffusion' });
+      // At vessel scale the cell we follow shares both surface and geometry
+      // with the stream. Its cutaway belongs only in the molecular views.
+      await i.checkpoint({ stage: 'arteries' });
+      const cell = w.scene.getObjectByName('circulating-erythrocyte');
+      const stream = w.scene
+        .getObjectByName('arteries')
+        .getObjectByName('reused-erythrocyte-stream');
+      const sameCell =
+        cell.visible &&
+        cell.parent.visible &&
+        stream.children[0].material === cell.material &&
+        cell.geometry === stream.children[0].geometry &&
+        !cell.material.transparent;
+      const lighting = () => ({
+        lights: w.scene.children
+          .filter((c) => c.isPointLight)
+          .map((l) => [
+            l.distance,
+            l.intensity,
+            ...l.position.toArray().map((n) => Number(n.toFixed(8))),
+          ]),
+        background: w.scene.background.getHex(),
+        oxygen: w.scene
+          .getObjectByName('same-player-O2')
+          .children.filter((c) => c.userData.element === 'O')
+          .map((c) => [
+            c.material.color.getHex(),
+            c.material.emissive.getHex(),
+            c.material.emissiveIntensity,
+          ]),
+      });
+      const transitions = [];
+      for (const [stage, key] of [
+        ['outside', 'mouth'],
+        ['alveolus', null],
+        ['oxygen-diffusion', '0'],
+      ]) {
+        await i.checkpoint({ stage });
+        const before = lighting();
+        if (key) i.engine.answerOxygen(i.run, key);
+        else i.engine.advanceOxygen(i.run, i.run.duration);
+        await w.prepare(i.run);
+        w.renderAt(i.run);
+        transitions.push({ stage, before, after: lighting() });
+      }
       const alveolar = [...w.scene.children].find((o) => o.name === 'right-alveolar-exchange');
       return {
+        sameCell,
+        transitions,
         playerY,
         bacteriaY,
         identity,
@@ -63,6 +110,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
         actualTime: t,
       };
     });
+    assert(result.sameCell);
+    for (const transition of result.transitions) {
+      assert.equal(transition.before.oxygen.length, 2);
+      assert.deepEqual(transition.before, transition.after, transition.stage);
+    }
     assert(result.playerY[1] < result.playerY[0]);
     assert(result.bacteriaY[1] > result.bacteriaY[0]);
     assert(

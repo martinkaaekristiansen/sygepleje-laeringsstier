@@ -60,6 +60,9 @@ for (const level of Object.keys(OXYGEN_LEVELS))
           assert.equal(run.side, side);
           assert.equal(run.lives, 2);
           assert.equal(run.errors, 0);
+          assert.equal(run.answered.length, { easy: 8, medium: 9, hard: 10 }[level]);
+          assert(!run.answered.includes('tissue-carbon'));
+          assert(!run.answered.includes('tissue-oxygen'));
           assert.deepEqual(
             run.visited,
             oxygenRoute(run).map((s) => s.id),
@@ -136,7 +139,8 @@ test('wrong answers consume two lives; retry preserves earned points; duplicate 
   answerOxygen(run, 'mouth');
   assert(!answerOxygen(run, 'mouth').accepted);
   advanceOxygen(run, 4);
-  answerOxygen(run, 'next');
+  assert.equal(run.phase, 'observe');
+  advanceOxygen(run, run.duration);
   advanceOxygen(run, 4);
   assert.equal(oxygenRoute(run)[run.index].id, 'pharynx');
   const wrong = oxygenQuestion(run).options.find((o) => !o.correct);

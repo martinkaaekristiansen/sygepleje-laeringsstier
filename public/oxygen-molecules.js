@@ -194,7 +194,7 @@ export function buildFocusErythrocyte() {
   hb.group.scale.setScalar(0.28);
   group.add(hb.group);
   group.scale.setScalar(0.43);
-  return { group, membrane, hb, geometry };
+  return { group, membrane, rim, hb, geometry };
 }
 export function buildCarbonCarrier() {
   const molecule = gasMolecule('bicarbonate'),

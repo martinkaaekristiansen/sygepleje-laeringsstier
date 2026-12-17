@@ -138,3 +138,12 @@ test('the opened nostril and face do not intersect the camera on nasal entry', a
   }
   assert(minimum > 0.008, 'nasal camera must clear face and nose surface: ' + minimum);
 });
+
+test('pharynx, glottis and trachea stay in the median plane down to the carina', () => {
+  for (const id of ['pharynx', 'larynx', 'trachea']) {
+    const points = n.parts.get(id).path.getSpacedPoints(80);
+    for (const point of points) assert(Math.abs(point.x) < 1e-8, id);
+    for (let i = 1; i < points.length; i++) assert(points[i].y < points[i - 1].y, id);
+  }
+  assert(n.parts.get('trachea').path.getPointAt(1).equals(n.junction.parent.getPointAt(0)));
+});

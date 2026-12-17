@@ -1,6 +1,5 @@
 import * as T from './three.module.min.js';
 import { buildExternalFace } from './digestion-face.js';
-import { buildChewingAnatomy } from './digestion-chewing.js';
 import { buildSwallowAnatomy } from './digestion-swallow.js';
 import { anatomicalLabel } from './digestion-anatomy-labels.js';
 import { vesselGeometry, wallMaterial, cellGeometry } from './journey-3d-geometry.js';
@@ -70,6 +69,153 @@ async function unionWall(parent, branches, radii, radius, color) {
   openPorts(g, ports);
   return new T.Mesh(g, material(color, { side: T.BackSide }));
 }
+// The lips open into the vestibule outside the dental arches. The roof and
+// cheeks taper only behind the molars, at the passage into the oropharynx.
+function oralCavity() {
+  const group = new T.Group(),
+    lining = material(0xc76676, { map: tissueMap(2, 1), side: T.DoubleSide, roughness: 0.46 }),
+    gums = material(0xbf5364, { roughness: 0.41 }),
+    enamel = material(0xffefd7, { roughness: 0.26 }),
+    sphere = new T.SphereGeometry(1, 28, 18);
+  group.name = 'oral-cavity';
+  function add(geometry, surface, position = [0, 0, 0], scale = [1, 1, 1]) {
+    const mesh = new T.Mesh(geometry, surface);
+    mesh.position.fromArray(position);
+    mesh.scale.fromArray(scale);
+    group.add(mesh);
+    return mesh;
+  }
+  function ridge(points, radius, surface) {
+    return add(
+      new T.TubeGeometry(new T.CatmullRomCurve3(points.map((p) => V(...p))), 32, radius, 10),
+      surface,
+    );
+  }
+  // depth, cheek width, vault height. Use broad flattened dental surfaces.
+  const profile = [
+    [3.06, 3.32, 2.32],
+    [2, 3.26, 2.35],
+    [1, 3.18, 2.27],
+    [-0.4, 3.06, 2.14],
+    [-1.7, 2.88, 1.98],
+    [-2.25, 2.44, 1.85],
+    [-2.88, 1.65, 1.54],
+    [-3.63, 1.15, 1.1],
+  ];
+  const shell = new T.PlaneGeometry(1, 1, 64, profile.length - 1);
+  const pos = shell.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const [z, w, h] = profile[Math.floor(i / 65)],
+      angle = ((i % 65) * Math.PI) / 32;
+    pos.setXYZ(i, w * Math.cos(angle), h * Math.sin(angle), z);
+  }
+  shell.computeVertexNormals();
+  const palate = add(shell, lining);
+  // A rounded, slightly tapered crown shared by incisors, canines and molars.
+  const crown = new T.BoxGeometry(2, 2, 2, 6, 6, 6);
+  const v = crown.attributes.position;
+  for (let i = 0; i < v.count; i++) {
+    const p = V().fromBufferAttribute(v, i),
+      inner = p.clone().clampScalar(-0.66, 0.66);
+    p.sub(inner).normalize().multiplyScalar(0.34).add(inner);
+    v.setXYZ(i, p.x * (1 - 0.09 * p.y), p.y, p.z);
+  }
+  crown.computeVertexNormals();
+  const teeth = new T.InstancedMesh(crown, enamel, 28),
+    dummy = new T.Object3D();
+  let index = 0;
+  for (const jaw of [-1, 1]) {
+    const row = [];
+    for (const side of [-1, 1]) {
+      const arc = [];
+      const centers = [
+        [0.37, 0.81, 0.378, 0.14],
+        [1.05, 0.61, 0.33, 0.41],
+        [1.62, 0.24, 0.32, 0.75],
+        [2.02, -0.27, 0.31, 1.1],
+        [2.21, -0.86, 0.3, 1.39],
+        [2.25, -1.47, 0.32, 1.62],
+        [2.15, -2.08, 0.3, 1.78],
+      ];
+      for (const [j, [x, z, w, angle]] of centers.entries()) {
+        const y = 1.36 - 0.08 * j;
+        arc.push([side * x, jaw * y, z]);
+        dummy.position.set(side * x, jaw * (y - 0.24), z);
+        dummy.scale.set(w * 0.98, j < 3 ? 0.48 : 0.31, j < 3 ? 0.22 : 0.34);
+        dummy.rotation.set(0, side * angle, jaw < 0 ? Math.PI : 0);
+        dummy.updateMatrix();
+        teeth.setMatrixAt(index++, dummy.matrix);
+      }
+      row.push(...(side < 0 ? arc.reverse() : arc));
+    }
+    ridge(row, 0.45, gums);
+    // Blend the gingiva into the maxilla and the floor of the mouth.
+    ridge(
+      row.map(([x, y, z]) => [x * 0.94, y * 1.17, z - 0.18]),
+      0.55,
+      gums,
+    );
+    add(sphere, lining, [0, jaw * 1.98, -0.36], [2.67, 0.55, 1.66]);
+  }
+  teeth.name = 'dental-arches';
+  group.add(teeth);
+  const tongueShape = new T.SphereGeometry(1, 64, 40),
+    points = tongueShape.attributes.position;
+  function groove(x, z) {
+    return 0.095 * Math.exp(-x * x * 170) * (1 - z * z);
+  }
+  for (let i = 0; i < points.count; i++) {
+    const y = points.getY(i);
+    if (y > 0) points.setY(i, y - groove(points.getX(i), points.getZ(i)) * y);
+  }
+  tongueShape.computeVertexNormals();
+  const tongue = add(
+    tongueShape,
+    material(0xd86979, { map: tissueMap(4, 3), roughness: 0.39 }),
+    [0, -1.22, -1.08],
+    [2.03, 0.93, 2.39],
+  );
+  tongue.name = 'tongue';
+  const buds = new T.InstancedMesh(new T.SphereGeometry(1, 6, 4), material(0xec8e94), 240);
+  for (let i = 0; i < buds.count; i++) {
+    const r = 0.93 * Math.sqrt((i + 0.5) / buds.count),
+      x = r * Math.cos(i * 2.4),
+      z = r * Math.sin(i * 2.4);
+    dummy.rotation.set(0, 0, 0);
+    dummy.position.set(x, Math.sqrt(1 - r * r) * (1 - groove(x, z)), z);
+    dummy.scale.set(0.008, 0.016, 0.009);
+    dummy.updateMatrix();
+    buds.setMatrixAt(i, dummy.matrix);
+  }
+  tongue.add(buds);
+  const soft = material(0xd77982, { map: tissueMap(), roughness: 0.48 });
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++)
+      ridge(
+        [
+          [0, 1.95, -i * 0.31],
+          [side * 0.64, 1.88, -i * 0.31 - 0.15],
+          [side * 1.52, 1.45, -i * 0.31 - 0.13],
+        ],
+        0.09,
+        soft,
+      );
+    ridge(
+      [
+        [0, 1.42, -2.44],
+        [side * 0.79, 1.28, -2.47],
+        [side * 1.38, 0.68, -2.55],
+        [side * 1.5, -0.65, -2.56],
+      ],
+      0.24,
+      soft,
+    );
+    add(sphere, gums, [side * 1.29, 0.02, -2.81], [0.31, 0.55, 0.36]);
+  }
+  add(sphere, soft, [0, 1.77, -2.37], [1.66, 0.56, 0.8]);
+  add(sphere, gums, [0, 0.99, -2.39], [0.2, 0.58, 0.24]).name = 'uvula';
+  return { group, tongue, palate };
+}
 export function buildHead(network) {
   const group = new T.Group();
   group.name = 'reused-face-mouth-pharynx';
@@ -101,18 +247,64 @@ export function buildHead(network) {
     glint.position.set(sign * 2.65 - 0.076, 7.23, 3.32);
     face.group.add(glint);
   }
-  const oral = buildChewingAnatomy();
+  // Silhouette and temples sit behind the eye and nasal openings.
+  const hair = material(0x513039);
+  const contour = new T.Mesh(
+    new T.SphereGeometry(1, 36, 12, 0, Math.PI * 2, 0, Math.PI * 0.54),
+    hair,
+  );
+  contour.scale.set(7.85, 8.05, 1.52);
+  contour.position.set(0, 5.75, 0.42);
+  // A fringe only. The back of the head must leave the entire airway clear.
+  face.group.add(contour);
+  for (const sign of [-1, 1]) {
+    const fringe = new T.Mesh(new T.SphereGeometry(1, 28, 14), hair);
+    fringe.position.set(sign * 3, 11.02, 2.7);
+    fringe.rotation.z = -sign * 0.35;
+    fringe.scale.set(4.36, sign < 0 ? 2.23 : 1.75, 0.71);
+    face.group.add(fringe);
+    const temple = new T.Mesh(new T.SphereGeometry(1, 20, 12), hair);
+    temple.position.set(sign * 6.37, 7.7, 2.6);
+    temple.rotation.z = sign * 0.36;
+    temple.scale.set(0.7, 3.8, 0.59);
+    face.group.add(temple);
+  }
+  const oral = oralCavity();
   oral.group.position.copy(ORAL_ORIGIN);
-  oral.update(0, false);
   group.add(oral.group);
-  const palate = new T.Mesh(new T.SphereGeometry(1, 24, 16), material(0xb96a7c));
-  palate.position.copy(ORAL_ORIGIN).add(V(0, 2.8, -1));
-  palate.scale.set(2.6, 0.3, 2);
-  group.add(palate);
   const swallow = buildSwallowAnatomy({ continuous: true, labels: true });
   swallow.group.position.copy(HEAD_ORIGIN);
   swallow.update(0, false);
   group.add(swallow.group);
+  // The cut edge of the implicit pharyngeal wall is irregular. Overlap it
+  // with the laryngeal inlet so a wide vertical field of view cannot see
+  // through the seam. The central lumen remains completely open.
+  const inlet = new T.Mesh(
+    new T.LatheGeometry(
+      [
+        [0.76, -0.48],
+        [0.73, -0.22],
+        [0.73, 0.02],
+        [0.77, 0.23],
+        [0.88, 0.44],
+        [1.16, 0.78],
+      ].map(([radius, height]) => new T.Vector2(radius, height)),
+      48,
+    ),
+    material(0xc7828d, { side: T.DoubleSide, map: tissueMap() }),
+  );
+  swallow.larynx.add(inlet);
+  // Vocal folds meet anteriorly and diverge posteriorly during inspiration.
+  for (const fold of swallow.vocalFolds) {
+    const side = Math.sign(fold.position.x);
+    fold.rotation.y = -side * 0.29;
+    fold.scale.x = 0.09;
+    const ventricle = new T.Mesh(new T.SphereGeometry(1, 24, 16), material(0xc97484));
+    ventricle.position.set(side * 0.46, -0.34, 0.08);
+    ventricle.scale.set(0.22, 0.12, 0.66);
+    ventricle.rotation.y = -side * 0.28;
+    swallow.larynx.add(ventricle);
+  }
   const nasalMaterial = material(0xcc797e, { map: tissueMap(), roughness: 0.4 });
   const septum = new T.Mesh(new T.BoxGeometry(0.065, 2.7, 4.6), nasalMaterial);
   septum.position.set(0, 95.7, -0.25);
@@ -136,7 +328,7 @@ export function buildHead(network) {
       ...network.parts.get('pharynx').path.getSpacedPoints(45).reverse(),
     ],
     parent = new T.CatmullRomCurve3(parentPoints),
-    mouth = sliced(network.parts.get('mouth').path, 1, 0.17),
+    mouth = sliced(network.parts.get('mouth').path, 1, 0.84),
     nose = sliced(network.parts.get('nose').path, 1, 0.17),
     other = nose.clone();
   other.points = other.points.map((p) => V(-p.x, p.y, p.z));
@@ -145,7 +337,7 @@ export function buildHead(network) {
     [mouth, nose, other],
     [
       [0.78, 1.2],
-      [1.2, 1.8],
+      [1.2, 1.24],
       [1.2, 0.26],
       [1.2, 0.26],
     ],
@@ -166,7 +358,7 @@ export function buildHead(network) {
     occluders: [
       face.skin,
       face.nose,
-      palate,
+      oral.palate,
       oral.tongue,
       swallow.tongue,
       swallow.epiglottis,
@@ -857,6 +1049,17 @@ export async function buildCarina(network) {
     group = new T.Group();
   group.add(wall);
   group.name = 'open-carina-both-main-bronchi';
+  // Occlusion deepens along each branch while the central ridge stays lit.
+  const positions = wall.geometry.attributes.position,
+    shading = [];
+  const junction = j.parent.getPointAt(1);
+  for (let i = 0; i < positions.count; i++) {
+    const depth = T.MathUtils.smoothstep(junction.y - positions.getY(i), 0.38, 1.97);
+    shading.push(1 - 0.91 * depth, 1 - 0.96 * depth, 1 - 0.94 * depth);
+  }
+  wall.geometry.setAttribute('color', new T.Float32BufferAttribute(shading, 3));
+  wall.material.vertexColors = true;
+  wall.material.map = tissueMap();
   group.add(
     anatomicalLabel('Carina tracheae', j.parent.getPointAt(0.92).toArray(), 1.6, {
       target: wall,
