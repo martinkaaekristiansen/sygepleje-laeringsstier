@@ -344,6 +344,7 @@
   color: #ebd5c8;
 }
 .oxygen-game .oxygen-loading {
+  animation: oxygen-wait 300ms step-end;
   position: absolute;
   bottom: 30px;
   left: 50%;
@@ -356,6 +357,10 @@
   border-radius: 9px;
   color: #f5d7af;
   pointer-events: none;
+}
+@keyframes oxygen-wait {
+  from { visibility: hidden; }
+  to { visibility: visible; }
 }
 .oxygen-game .oxygen-loading[hidden] {
   display: none;

@@ -352,9 +352,8 @@ export function mountOxygen(
     const token = ++preparing;
     loading = true;
     sync();
-    const notice = setTimeout(() => {
-      if (token === preparing && !disposed) $('.oxygen-loading').hidden = false;
-    }, 300);
+    // Signal preparation immediately. Only the visual notice is delayed.
+    $('.oxygen-loading').hidden = false;
     try {
       await world?.prepare(run);
       if (disposed || token !== preparing) return;
@@ -369,7 +368,6 @@ export function mountOxygen(
     } catch (e) {
       showError(e);
     } finally {
-      clearTimeout(notice);
       if (token === preparing && !disposed) {
         loading = false;
         $('.oxygen-loading').hidden = true;
