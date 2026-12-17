@@ -1,5 +1,6 @@
 import {
   OXYGEN_LEVELS,
+  TASKS,
   OXYGEN_QUESTION_POOLS,
   oxygenRoute,
   oxygenQuestion,
@@ -38,6 +39,39 @@ export function newOxygenRun(level = 'easy') {
     started: new Date().toISOString(),
   };
 }
+// Keep the full question bank available to saved runs. New journeys only
+// stop for route choices and a few physiological decisions.
+function stopsForChoice(stage, level) {
+  return (
+    [
+      'outside',
+      'pharynx',
+      'mucus',
+      'mainbronchus',
+      'oxygen-diffusion',
+      'hb-binding',
+      'co2-diffusion',
+      'out_pharynx',
+    ].includes(stage.id) ||
+    (level !== 'easy' && stage.id === 'la') ||
+    (level === 'hard' && stage.id === 'ra')
+  );
+}
+export const observations = {
+  mouth: 'Luften passerer over tungen, under ganen og forbi drøblen til svælget.',
+  nose: 'Slimhinden varmer og fugter luften. Støv bliver fanget i slimen.',
+  larynx: 'Luften passerer mellem de to lyse stemmelæber.',
+  bronchiole: 'Her er ingen brusk. Glat muskulatur kan ændre luftvejens diameter.',
+  alveolus:
+    'De små blodkar ligger tæt op ad alveolens tynde væg. Surfaktant mindsker overfladespændingen.',
+  'pcap-oxygen':
+    'Vi følger nu den røde blodcelle. Det meste ilt er bundet til hæmoglobin. Lidt er opløst i plasma.',
+  pv: 'Lungevenerne fører iltrigt blod til venstre forkammer.',
+  lv: 'Venstre hjertekammer pumper blodet ud i aorta og videre til kroppen.',
+  veins: 'Blodet har afgivet ilt og optaget CO₂ i musklen.',
+  rv: 'Højre hjertekammer pumper det iltfattige blod mod lungerne.',
+  out_trachea: 'Luften vender retning. Cilierne fører stadig slim op mod svælget.',
+};
 function enter(run) {
   const s = oxygenRoute(run)[run.index];
   run.age = 0;
@@ -57,12 +91,17 @@ function enter(run) {
     run.phase = 'animation';
     run.mode = s.automatic;
     run.duration = s.seconds;
-  } else if (oxygenQuestion(run)) {
+  } else if (stopsForChoice(s, run.level)) {
     run.phase = 'question';
     run.duration = 0;
+  } else if (s.task) {
+    run.phase = 'animation';
+    run.mode = TASKS[s.task].animation;
+    run.duration = TASKS[s.task].seconds;
   } else {
     run.phase = 'observe';
-    run.duration = Math.max(3, Math.min(8, s.note.split(/\s+/).length / 3));
+    const note = observations[s.id];
+    run.duration = note ? Math.max(3.5, note.split(/\s+/).length / 3) : 0.65;
   }
 }
 function next(run) {
@@ -79,7 +118,8 @@ function next(run) {
   run.phase = 'travel';
   run.mode = 'travel';
   run.age = 0;
-  run.duration = 2.8;
+  // Pull away from the haemoglobin close-up before picking up speed.
+  run.duration = route[run.index].id === 'pcap-oxygen' ? 4.4 : 2.8;
   const id = route[run.fromIndex].id;
   if (['mitral', 'tricuspid', 'aorticValve', 'pulmonaryValve'].includes(id)) {
     const transit = valveTransit(

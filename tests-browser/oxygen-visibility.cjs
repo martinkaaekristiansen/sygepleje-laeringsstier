@@ -17,6 +17,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
     ]) {
       await p.setViewportSize(viewport);
       await p.waitForTimeout(100);
+      const canvas = await p.locator('canvas').boundingBox();
+      assert.equal(canvas.width, viewport.width);
+      assert.equal(canvas.height, viewport.height);
       for (const side of ['left', 'right'])
         for (const [stage, animation, age, name] of [
           ['hb-binding', false, 0, 'same-player-O2'],

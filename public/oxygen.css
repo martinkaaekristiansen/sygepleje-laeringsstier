@@ -98,18 +98,9 @@
   margin: 4px 0 5px;
   color: #fff1df;
 }
-.oxygen-game .digest-hud span:not(.oxygen-lives) {
-  font-size: 12px;
-  color: #f0d8cc;
-}
 .oxygen-game .oxygen-progress {
   flex: 0 0 110px;
   text-align: right;
-}
-.oxygen-game .oxygen-lives {
-  font-size: 23px;
-  color: #f1b3ab;
-  letter-spacing: 4px;
 }
 .oxygen-game .blood-progress {
   position: static;
@@ -152,12 +143,6 @@
   margin: 0 0 3px;
   font-size: 13px;
   color: #f5dac1;
-}
-.oxygen-game .oxygen-gas-icon {
-  font-size: 18px;
-  color: #f2c88e;
-  white-space: nowrap;
-  line-height: 1.4;
 }
 .oxygen-game .oxygen-feedback {
   border-color: #eea99b;
@@ -212,7 +197,8 @@
   min-height: 44px;
   padding: 8px 10px;
   overflow-wrap: anywhere;
-  text-align: left;
+  text-align: center;
+  justify-content: center;
 }
 .oxygen-game .digest-choices > button > strong {
   min-width: 0;
@@ -263,12 +249,13 @@
   position: absolute;
   left: 10px;
   bottom: calc(var(--oxygen-controls-height, 0px) + 22px);
-  width: 102px;
+  width: 58px;
   margin: 0;
-  padding: 7px;
-  border-radius: 11px;
-  border: 1px solid #7aa5a3;
-  background: #203a43e8;
+  padding: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px #160918aa);
+  border: 0;
+  background: transparent;
   color: #f5ede0;
   z-index: 3;
   text-align: center;
@@ -277,12 +264,6 @@
 }
 .oxygen-game .digest-map[hidden] {
   display: none;
-}
-.oxygen-game .digest-map strong,
-.oxygen-game .digest-map small {
-  display: block;
-  font-size: 10px;
-  line-height: 1.2;
 }
 .oxygen-game .digest-map svg {
   display: block;
@@ -344,7 +325,7 @@
   color: #ebd5c8;
 }
 .oxygen-game .oxygen-loading {
-  animation: oxygen-wait 300ms step-end;
+  animation: oxygen-wait 950ms step-end;
   position: absolute;
   bottom: 30px;
   left: 50%;
@@ -359,22 +340,26 @@
   pointer-events: none;
 }
 @keyframes oxygen-wait {
-  from { visibility: hidden; }
-  to { visibility: visible; }
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
 }
 .oxygen-game .oxygen-loading[hidden] {
   display: none;
 }
 .oxygen-game .oxygen-announcement {
   position: absolute;
-  top: 50%;
+  bottom: 18px;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(660px, calc(100% - 30px));
+  transform: translateX(-50%);
+  width: min(540px, calc(100% - 30px));
   background: #25151ff2;
   border: 1px solid #e8c99a;
   border-radius: 15px;
-  padding: 22px;
+  padding: 14px;
   z-index: 6;
   pointer-events: none;
   box-shadow: 0 10px 50px #14091380;
@@ -383,12 +368,12 @@
   display: none;
 }
 .oxygen-game .oxygen-announcement h2 {
-  font: 600 25px/1.2 system-ui;
+  font: 600 18px/1.2 system-ui;
   margin: 0 0 10px;
 }
 .oxygen-game .oxygen-announcement p {
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.45;
   margin: 0;
 }
 .oxygen-game .digest-result {
@@ -461,7 +446,7 @@
     font-size: 11px;
   }
   .oxygen-game .digest-map {
-    width: 82px;
+    width: 50px;
   }
   .oxygen-game .oxygen-announcement {
     padding: 15px;
@@ -489,7 +474,7 @@
     min-height: 40px;
   }
   .oxygen-game .digest-hud {
-    left: 105px;
+    left: 76px;
     top: calc(var(--oxygen-toolbar, 58px) + 5px);
   }
   .oxygen-game .digest-hud h1 {
@@ -497,14 +482,14 @@
     margin: 2px 0;
   }
   .oxygen-game .digest-learning {
-    left: 105px;
+    left: 76px;
     width: min(560px, calc(100% - 117px));
     font-size: 12px;
     padding: 7px;
     max-height: 25%;
   }
   .oxygen-game .digest-panel {
-    left: 105px;
+    left: 76px;
     right: 10px;
     bottom: 8px;
     max-height: min(36%, max(0px, calc(100% - var(--oxygen-info-end, 160px) - 8px)));
@@ -522,7 +507,7 @@
   .oxygen-game .digest-map {
     bottom: 12px;
     max-height: 140px !important;
-    width: 85px;
+    width: 54px;
   }
   .oxygen-game .digest-map svg {
     max-height: 95px;
@@ -533,11 +518,11 @@
   .oxygen-game .oxygen-announcement {
     max-height: calc(100% - var(--oxygen-toolbar, 58px) - 20px);
     overflow: auto;
-    top: calc(50% + 20px);
+    bottom: 10px;
   }
 }
 
-/* Keep the complete silhouette and caption within the measured map space. */
+/* Keep the silhouette within the measured map space. */
 .oxygen-game .digest-map:not([hidden]) {
   display: flex;
   flex-direction: column;
@@ -556,20 +541,12 @@
   .oxygen-game .digest-learning {
     width: min(300px, calc((100% - 117px) * 0.46));
   }
-  .oxygen-game .digest-learning .digest-point-title,
-  .oxygen-game .digest-learning .oxygen-gas-icon {
-    display: none;
-  }
   .oxygen-game .oxygen-progress {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 4px 6px;
     flex-wrap: wrap;
-  }
-  .oxygen-game .oxygen-lives {
-    font-size: 20px;
-    letter-spacing: 2px;
   }
   .oxygen-game .blood-progress {
     order: 3;
@@ -607,8 +584,9 @@
   color: #ffdfaa;
 }
 .oxygen-game .digest-learning {
-  border-inline-start: 3px solid #efbe82;
-  box-shadow: 0 5px 15px #1c0c182e;
+  background: #25151fdb;
+  border: 0;
+  border-inline-start: 2px solid #efbe82;
 }
 .oxygen-game .digest-choices button:hover,
 .oxygen-game .oxygen-levels button[aria-pressed='true'] {
@@ -655,8 +633,41 @@
     width: min(430px, 39%);
   }
 }
-@media (max-height: 700px) {
-  .oxygen-game .digest-learning:has(.oxygen-gradient) .oxygen-gas-icon {
-    display: none;
+.oxygen-game .digest-hud[hidden],
+.oxygen-game [data-oxygen='pause'][hidden] {
+  display: none;
+}
+.oxygen-game:has(.oxygen-announcement:not([hidden])) .digest-map {
+  visibility: hidden;
+}
+.oxygen-game .digest-compact h2 {
+  text-align: center;
+}
+.oxygen-game .digest-compact .digest-choices button {
+  justify-content: center;
+  text-align: center;
+}
+.oxygen-game > canvas {
+  cursor: grab;
+}
+.oxygen-game > canvas:active {
+  cursor: grabbing;
+}
+@media (min-height: 501px) {
+  .oxygen-game .digest-panel.digest-compact {
+    inset: auto 0 12px;
+    margin-inline: auto;
+    width: min(660px, calc(100% - 24px));
+  }
+}
+@media (max-width: 389px) {
+  .oxygen-game .blood-game-bar {
+    gap: 3px;
+    padding: 4px;
+  }
+  .oxygen-game .blood-game-bar button,
+  .oxygen-game .blood-game-bar .back {
+    padding: 5px;
+    font-size: 12px;
   }
 }

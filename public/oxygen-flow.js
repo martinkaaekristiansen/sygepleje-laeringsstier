@@ -14,6 +14,7 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
     dummy = new T.Object3D(),
     frames = path.computeFrenetFrames(80, false),
     cap = kind === 'capillary',
+    size = cap ? 0.078 : stage ? 0.3 : Math.min(0.3, radius * 0.28),
     plan = stage ? chamberPlan(stage) : null;
   group.name = 'reused-erythrocyte-stream';
   group.add(near, far);
@@ -23,6 +24,7 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
     group,
     near,
     far,
+    size,
     update(time, camera, { lod = true, reduced = false } = {}) {
       if (time - last < 0.06 && time >= last) return;
       last = time;
@@ -41,7 +43,6 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
           if (valve && valveOpening(valve, time) < 0.8 && u > start && u < end) u = wait;
         const point = path.getPointAt(u),
           j = Math.round(u * 80),
-          size = cap ? 0.078 : stage ? 0.3 : Math.min(0.3, radius * 0.28),
           offset = cap ? 0 : Math.max(0, radius * 0.55 - size);
         point
           .addScaledVector(frames.normals[j], Math.cos(i * 2.399) * offset)
@@ -52,10 +53,11 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
         const visible =
           !outside &&
           point.distanceTo(eye) >
-            (camera.userData.oxygenTeachingFocus ? Math.max(0.75, size * 3) : size * 3);
+            (camera.userData.oxygenTeachingFocus ? Math.max(0.75, size * 5) : size * 5);
         dummy.position.copy(point);
         dummy.quaternion.setFromUnitVectors(V(0, 0, 1), path.getTangentAt(u));
         dummy.rotateZ(reduced ? i : time * 0.12 + i);
+        dummy.rotateY(0.55 * Math.sin(i * 3.8 + (reduced ? 0 : time * 0.25)));
         const distant = lod && point.distanceTo(eye) > (cap ? 1.15 : 4);
         if (visible) {
           dummy.scale.setScalar(size);

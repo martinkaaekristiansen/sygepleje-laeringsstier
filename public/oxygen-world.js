@@ -72,7 +72,7 @@ export function createOxygenWorld(
     pending = new Map(),
     alveoli = new Map(),
     budget = renderBudget(globalThis.devicePixelRatio || 1);
-  scene.background = new T.Color(0x26111c);
+  scene.background = new T.Color(0x291e32);
   scene.fog = new T.FogExp2(0x351321, 0.008);
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -94,6 +94,11 @@ export function createOxygenWorld(
     carbon = buildCarbonCarrier(),
     cell = buildFocusErythrocyte(),
     transportForms = buildCarbonTransportForms();
+  // Reuse the local stream's geometry and material in the macroscopic view.
+  // Keep the translucent cross section for molecular close-ups only.
+  const travelling = new T.Mesh(cell.geometry, cell.membrane.material);
+  travelling.name = 'circulating-erythrocyte';
+  cell.group.add(travelling);
   const tissueBinding = cell.hb.sites[0].position
     .clone()
     .multiply(cell.hb.group.scale)
@@ -117,20 +122,98 @@ export function createOxygenWorld(
   );
   const chest = new T.Group();
   chest.name = 'enlarged-respiratory-overview';
+  // The final zoom shows a continuous conducting tree inside the chest.
+  const cartilage = new T.MeshStandardMaterial({ color: 0xeac9b4, roughness: 0.6 });
+  const branch = (points, radius) => {
+    const line = new T.CatmullRomCurve3(points.map((p) => V(...p)));
+    chest.add(new T.Mesh(new T.TubeGeometry(line, 18, radius, 10), cartilage));
+  };
+  const neck = new T.Mesh(
+    new T.CylinderGeometry(4.5, 6.6, 18, 24, 1, true),
+    new T.MeshStandardMaterial({
+      color: 0xc38a72,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    }),
+  );
+  neck.position.set(0, 79, -1.7);
+  chest.add(neck);
+  branch(
+    [
+      [0, 88, -2],
+      [0, 76, -2],
+      [0, 64, -2],
+    ],
+    1.37,
+  );
+  const band = new T.TorusGeometry(1.38, 0.135, 5, 20, Math.PI * 1.65);
+  const ivory = new T.MeshLambertMaterial({ color: 0xffe6d5 });
+  for (let i = 0; i < 14; i++) {
+    const ring = new T.Mesh(band, ivory);
+    ring.rotation.set(Math.PI / 2, 0, -0.31 * Math.PI);
+    ring.position.set(0, 84 - i * 1.4, -2);
+    chest.add(ring);
+  }
+  for (const s of [-1, 1]) {
+    branch(
+      [
+        [0, 64, -2],
+        [s * 7, 58 + s * 1.3, 1],
+        [s * 13, 49, 3],
+        [s * 18, 36, 2],
+      ],
+      1.12,
+    );
+    for (const [x, y, dx, dy] of [
+      [7, 58, 9, 7],
+      [10, 54, 15, 0],
+      [13, 49, 13, -4],
+      [15, 43, 9, -8],
+      [16, 41, -5, -9],
+    ]) {
+      const X = x + dx,
+        Y = y + dy;
+      branch(
+        [
+          [s * x, y, 2],
+          [s * (x + dx * 0.52), y + dy * 0.6, 2],
+          [s * X, Y, 3],
+        ],
+        0.64,
+      );
+      for (const sign of [-1, 1])
+        branch(
+          [
+            [s * X, Y, 3],
+            [s * (X + 2), Y + sign * 2, 3],
+            [s * (X + 4), Y + sign * 4, 2],
+          ],
+          0.3,
+        );
+    }
+  }
   const lungs = [];
   for (const sign of [-1, 1]) {
     const lung = new T.Mesh(
       new T.SphereGeometry(1, 28, 20),
       new T.MeshStandardMaterial({
-        color: 0xc68f9d,
+        color: 0xc4697c,
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.37,
         depthWrite: false,
         side: T.DoubleSide,
         roughness: 0.7,
       }),
     );
-    lung.position.set(sign * 18, 48, -1);
+    const p = lung.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i);
+      p.setX(i, p.getX(i) * (0.86 - y * 0.27) - sign * 0.17 * y);
+      if (y < -0.56) p.setY(i, -0.56 + (y + 0.56) * 0.46);
+    }
+    lung.geometry.computeVertexNormals();
+    lung.position.set(sign * 18, 46, -1);
     lung.scale.set(20, 25, 13);
     chest.add(lung);
     lungs.push(lung);
@@ -176,6 +259,7 @@ export function createOxygenWorld(
     desiredDirection = V(0, 0, -1),
     cameraStarted = false,
     drag = null,
+    returnDelay = 0,
     mucusState = null,
     hbState = null,
     carbonState = null,
@@ -192,9 +276,7 @@ export function createOxygenWorld(
     lastHeight = r.height;
     camera.aspect = r.width / r.height;
     camera.fov = digestionFieldOfView(camera.aspect);
-    if (r.height <= 500 && r.width >= 500)
-      camera.setViewOffset(r.width, r.height, -r.width * 0.25, 0, r.width, r.height);
-    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
     const ratio =
       quality === 'low'
         ? 0.8
@@ -298,21 +380,29 @@ export function createOxygenWorld(
       eye = V(0, 95, 24);
       look = V(0, 95, 1.4);
     }
-    if (stage.id === 'exterior') {
+    if (stage.id === 'alveolus' && r.phase !== 'travel')
+      look = oxygenCrossing(alveolarLandmarks(r.side), 0);
+    if (stage.id === 'exterior' && r.phase === 'travel') {
+      // As CO₂ leaves the mouth or nose, orbit to see the face from outside.
+      const turn = smooth(r.age / r.duration, 0.12, 1);
+      const angle = Math.PI * turn;
+      look = eye.clone().add(V(Math.sin(angle), 0, Math.cos(angle)));
+    }
+    if (stage.id === 'exterior' && r.phase !== 'travel') {
       const u = ['exam', 'won'].includes(r.phase)
         ? 1
         : r.phase === 'animation'
           ? smooth(r.age / (r.duration || 1))
           : 0;
-      eye = V(0, 95, 24).lerp(V(0, 65, 112), u);
-      look = V(0, 95, 1.4).lerp(V(0, 58, -1), u);
+      eye = V(0, 95, 24).lerp(V(0, 65, 81), u);
+      look = V(0, 95, 1.4).lerp(V(0, 63, -1), u);
     }
     const stationaryTravel =
       r.phase === 'travel' &&
       Math.abs(path.stations[oxygenRoute(r)[r.fromIndex].id].end - path.stations[stage.id].start) <
         1e-6;
     if (r.phase !== 'travel' || stationaryTravel) {
-      if (!stage.expiration && id === 'pharynx') look = V(0, 90.8, -3.85);
+      if (!stage.expiration && id === 'pharynx') look = V(0, 89.73, -4.7);
       if (!stage.expiration && id === 'larynx') look = V(0, 89.4, -4.7);
       if (['oxygen-diffusion', 'hb-binding', 'bicarbonate-return', 'co2-diffusion'].includes(id)) {
         const a = alveolarLandmarks(r.side);
@@ -376,6 +466,10 @@ export function createOxygenWorld(
         .add(V(0.15, 0.08, 0.32))
         .lerp(eye, smooth(r.age / 0.75));
     }
+    // Stay centred through the steep descent. Looking ahead to a selected
+    // bronchus here would turn the camera before the bifurcation is visible.
+    if (eye.y <= 91.6 && eye.y >= 64.65 && Math.abs(eye.x) < 0.001 && Math.abs(eye.z + 4.7) < 0.12)
+      look = eye.clone().add(stage.expiration ? V(0, 1, 0.04) : V(0, -1, -0.04));
     return { eye, look };
   }
   function setVisibility(stage, r) {
@@ -390,6 +484,8 @@ export function createOxygenWorld(
     }
     if (['trachea', 'mucus', 'mainbronchus'].includes(stage.anatomy || stage.id)) {
       keys.add('carina');
+      keys.add('left:bronchus');
+      keys.add('right:bronchus');
       keys.add('trachea');
     }
     if (
@@ -409,7 +505,9 @@ export function createOxygenWorld(
       )
     )
       keys.add('systemic-capillary');
-    const overview = ['outside', 'exterior'].includes(stage.id);
+    const overview =
+      ['outside', 'exterior'].includes(stage.id) ||
+      (r.phase === 'travel' && r.fromIndex === 0 && camera.position.z >= 3);
     for (const [key, core] of cores)
       core.group.visible = !cull || keys.has(key) || (overview && key === 'head');
     chest.visible = overview;
@@ -435,21 +533,42 @@ export function createOxygenWorld(
     const atValve =
       ['mitral', 'tricuspid', 'aorticValve', 'pulmonaryValve'].includes(id) ||
       (r.phase === 'travel' && r.valveDuration > 0);
-    let cellPoint = path.at(Math.min(path.length, distance + (atValve ? 0 : 0.65)));
+    const core = cores.get(coreKey(stage, r));
+    const stream = core?.stream || core?.capillary?.stream;
+    const inFlow = Boolean(stage.blood);
+    const size = stream ? stream.size * (core.definition?.scale || 1) : 0.2;
+    travelling.visible = inFlow && !!stream;
+    if (travelling.visible) {
+      travelling.geometry = stream.near.geometry;
+      travelling.material = stream.near.material;
+      travelling.scale.setScalar(size / cell.group.scale.x);
+    }
+    cell.hb.group.visible = cell.rim.visible = cell.membrane.visible = !inFlow;
+    // Keep the valve plane clear while waiting for the leaflets to open.
+    const lead = inFlow ? size * 7 : 0.65;
+    let cellPoint = path.at(distance + lead);
+    if (inFlow) {
+      const along = cellPoint.clone().sub(path.at(distance));
+      if (atValve || along.length() < size * 4.5) cell.group.visible = false;
+      const right = along.normalize().cross(V(0, 1, 0));
+      if (right.lengthSq() < 0.01) right.set(1, 0, 0);
+      cellPoint.addScaledVector(right.normalize(), size * 1.15);
+    }
     if (['oxygen-diffusion', 'hb-binding', 'bicarbonate-return', 'co2-diffusion'].includes(id))
       cellPoint = a.cell.clone();
     if (['tissue-oxygen', 'metabolism', 'perspective', 'tissue-carbon', 'bicarbonate'].includes(id))
       cellPoint = network.tissue.capillary.clone();
     cell.group.position.copy(cellPoint);
     cell.hb.hemeLabel.visible = id === 'hb-binding' || id === 'tissue-oxygen';
-    if (stage.blood && !['pcap-oxygen', 'pcap-carbon'].includes(id)) {
+    if (inFlow) {
       const tangent = path
         .at(Math.min(path.length, distance + 0.1))
         .sub(path.at(Math.max(0, distance - 0.1)))
         .normalize();
       if (tangent.lengthSq() > 0.5) cell.group.quaternion.setFromUnitVectors(V(0, 0, 1), tangent);
+      cell.group.rotateY(0.52);
     }
-    transportForms.group.visible = cell.group.visible && r.gas !== 'oxygen';
+    transportForms.group.visible = !inFlow && cell.group.visible && r.gas !== 'oxygen';
     transportForms.group.position.copy(cellPoint);
     transportForms.group.quaternion.copy(cell.group.quaternion);
     let bound = r.carrier === 'hemoglobin' ? 1 : 0,
@@ -489,6 +608,7 @@ export function createOxygenWorld(
       o = network.tissue.mitochondrion.clone();
       scale = 0.6;
     }
+    if (id === 'alveolus' && r.phase !== 'travel') o = oxygenCrossing(a, 0);
     if (id === 'oxygen-diffusion') {
       o = oxygenCrossing(a, fraction);
       scale = T.MathUtils.lerp(0.6, 0.195, fraction) + 0.23 * Math.sin(fraction * Math.PI);
@@ -502,16 +622,21 @@ export function createOxygenWorld(
       scale = T.MathUtils.lerp(0.195, 0.6, mode === 'tissue-oxygen' ? fraction : 0);
     }
     if (['larynx', 'pharynx', 'out_larynx', 'out_pharynx'].includes(id)) scale = 0.5;
+    if (r.phase === 'travel' && r.fromIndex === 0) {
+      const u = smooth(r.age / r.duration);
+      const gap = T.MathUtils.lerp(8, 0.55, u);
+      o = path.at(distance + gap);
+      o.x -= 3 * (1 - u);
+      o.y = T.MathUtils.lerp(94.7, o.y, smooth(u, 0, 0.22));
+      scale = T.MathUtils.lerp(3, scale, u);
+    }
     oxygen.group.visible =
+      !inFlow &&
       r.gas === 'oxygen' &&
       !r.oxygenUsed &&
       !(mode === 'metabolism' && fraction > 0.7) &&
       !(mode === 'perspective' && fraction > 0.35);
     oxygen.group.position.copy(o);
-    for (const atom of oxygen.atoms) {
-      atom.material.emissive.set(id === 'oxygen-diffusion' ? 0xff591e : 0x39080e);
-      atom.material.emissiveIntensity = id === 'oxygen-diffusion' ? 0.7 : 0.3;
-    }
     oxygen.group.scale.setScalar(scale);
     oxygen.group.quaternion.copy(camera.quaternion);
     let carbonVisible = r.gas !== 'oxygen' || (mode === 'perspective' && fraction > 0.5),
@@ -570,7 +695,7 @@ export function createOxygenWorld(
       );
       carbonScale = 1.5;
     }
-    carbon.group.visible = carbonVisible;
+    carbon.group.visible = !inFlow && carbonVisible;
     carbon.group.position.copy(carbonPoint);
     carbon.group.scale.setScalar(carbonScale);
     carbon.group.quaternion.copy(camera.quaternion);
@@ -584,7 +709,7 @@ export function createOxygenWorld(
       path = network.routeFor(run),
       { distance } = path.position(run),
       pose = cameraPose(run, path, distance, stage),
-      view = anatomicalLook(pose.eye, pose.look, run.yaw, run.pitch);
+      view = anatomicalLook(pose.eye, pose.look);
     camera.userData.oxygenTeachingFocus = ['hb-binding', 'oxygen-diffusion'].includes(stage.id);
     camera.position.copy(pose.eye);
     const target = view.look.clone().sub(pose.eye).normalize();
@@ -598,24 +723,18 @@ export function createOxygenWorld(
     );
     camera.up.copy(corrected.up);
     camera.lookAt(corrected.look);
+    // Rotate in the local view, including when looking straight down the
+    // trachea. Pointer deltas must never change the underlying path frame.
+    camera.rotateY(run.yaw);
+    camera.rotateX(run.pitch);
     camera.updateMatrixWorld(true);
-    scene.background.set(stage.id === 'outside' || stage.id === 'exterior' ? 0x291e32 : 0x26111c);
-    const airway = [
-      'nose',
-      'mouth',
-      'trachea',
-      'mucus',
-      'bronchus',
-      'bronchiole',
-      'terminal',
-      'respiratory',
-      'duct',
-      'sac',
-      'mainbronchus',
-    ].includes(stage.anatomy || stage.id);
-    light.distance = airway ? 3 : 80;
-    fill.distance = airway ? 4 : 90;
-    light.position.copy(camera.position).add(airway ? V(0.08, 0.14, 0.12) : V(0, 1, 0.4));
+    // Lighting follows the eye through the airway, independent of answers.
+    const outside = smooth(camera.position.z, 3, 10);
+    const zoom = smooth(camera.position.z, 24, 67);
+    scene.fog.density = T.MathUtils.lerp(0.008, 0.003, zoom);
+    light.distance = 80 + zoom * 110;
+    fill.distance = 90 + zoom * 110;
+    light.position.copy(camera.position).add(V(0.08, 0.14, 0.12).lerp(V(0, 1, 0.4), outside));
     fill.position.copy(camera.position).add(V(2, -1, 1));
     setVisibility(stage, run);
     const time = run.worldTime;
@@ -662,6 +781,17 @@ export function createOxygenWorld(
         });
         if (trachea) mucusState = state;
       }
+      // Look through the capillary only when observing gas exchange from
+      // outside. While following the bloodstream the lumen must stay visible.
+      const cap = core.capillary || (core.part?.kind === 'capillary' ? core : null);
+      if (cap) {
+        let lumen = stage.blood ? 1 : 0;
+        if (run.phase === 'travel') {
+          const from = route[run.fromIndex].blood ? 1 : 0;
+          lumen = T.MathUtils.lerp(from, lumen, smooth(run.age / run.duration));
+        }
+        cap.wall.material.opacity = 0.16 + 0.84 * lumen;
+      }
       if (core.definition) core.update(time, false);
       if (core.stream) core.stream.update(time, camera, { lod, reduced: run.motion === false });
       if (core.capillary?.stream)
@@ -703,15 +833,12 @@ export function createOxygenWorld(
     if (key !== lastLabelKey) {
       lastLabelKey = key;
       const anchors = collectLabels(scene);
+      const cue = {
+        trachea: 'Bakterie i slimlaget',
+        'hb-binding': 'Hæm · Fe²⁺',
+      }[stage.id];
       labels.setAnchors(
-        anchors.filter((anchor) => {
-          const text = anchor.userData.anatomicalLabel;
-          if (stage.id === 'outside') return text === 'O₂';
-          if (stage.id === 'trachea')
-            return ['O₂', 'Bakterie i slimlaget', 'Bægerceller · slim'].includes(text);
-          if (stage.id === 'oxygen-diffusion') return text === 'O₂';
-          return true;
-        }),
+        cue ? anchors.filter((a) => a.userData.anatomicalLabel === cue).slice(0, 1) : [],
       );
     }
     labels.update(
@@ -725,7 +852,7 @@ export function createOxygenWorld(
           ...(c.occluders || []),
         ]),
       performance.now(),
-      run.phase !== 'exam' && run.phase !== 'won' && ready,
+      run.phase === 'animation' && ready,
       [oxygen.group.visible ? oxygen.group : carbon.group]
         .filter((g) => g.visible)
         .map((g) => {
@@ -746,7 +873,7 @@ export function createOxygenWorld(
       canvas.dataset.worldTime = String(time);
       canvas.dataset.camera = JSON.stringify({
         position: camera.position.toArray(),
-        look: corrected.look.toArray(),
+        look: camera.position.clone().add(f).toArray(),
         up: up.toArray(),
         roll,
         fov: camera.fov,
@@ -786,7 +913,19 @@ export function createOxygenWorld(
       dt = Math.min(1, ms / 1000);
     last = now;
     try {
-      if (!paused && ready) onStep(dt);
+      if (!paused && ready && !drag) {
+        if (returnDelay > 0) returnDelay -= dt;
+        else if (run && (run.yaw || run.pitch)) {
+          const decay = Math.exp(-dt / 0.24);
+          run.yaw *= decay;
+          run.pitch *= decay;
+          if (Math.abs(run.yaw) + Math.abs(run.pitch) < 0.002) {
+            run.yaw = run.pitch = 0;
+            onLook();
+          }
+        }
+        onStep(dt);
+      }
       if (!paused || dirty) {
         dirty = false;
         render(dt);
@@ -799,24 +938,33 @@ export function createOxygenWorld(
     if (!paused && !raf) raf = requestAnimationFrame(frame);
   }
   const down = (e) => {
-    if (paused || !run || e.button > 0) return;
+    if (paused || !run || drag || !e.isPrimary || e.button !== 0) return;
     drag = { x: e.clientX, y: e.clientY, yaw: run.yaw, pitch: run.pitch, id: e.pointerId };
     canvas.setPointerCapture?.(e.pointerId);
   };
   const move = (e) => {
-    if (!drag || paused) return;
-    run.yaw = drag.yaw - (e.clientX - drag.x) * 0.006;
-    run.pitch = T.MathUtils.clamp(drag.pitch + (e.clientY - drag.y) * 0.004, -1.25, 1.25);
-    onLook();
+    if (!drag || e.pointerId !== drag.id || paused) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    const gain = T.MathUtils.degToRad(camera.fov) / Math.max(360, lastHeight);
+    run.yaw = T.MathUtils.clamp(drag.yaw - dx * gain, -Math.PI, Math.PI);
+    run.pitch = T.MathUtils.clamp(drag.pitch - dy * gain, -1.25, 1.25);
     request();
   };
-  const end = () => {
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    returnDelay = drag.moved ? 0.9 : 0;
     drag = null;
+    onLook();
+    request();
   };
   canvas.addEventListener('pointerdown', down);
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('lostpointercapture', end);
   return {
     network,
     scene,
@@ -839,6 +987,10 @@ export function createOxygenWorld(
         keys.add(r.side + ':alveolar');
         keys.add(r.side + ':sac');
       }
+      if (['mainbronchus', 'mucus'].includes(route[r.index].id)) {
+        keys.add('left:bronchus');
+        keys.add('right:bronchus');
+      }
       await Promise.all([...keys].map(ensure));
       dirty = true;
       request();
@@ -849,6 +1001,7 @@ export function createOxygenWorld(
       request();
     },
     pause(value) {
+      if (value) drag = null;
       paused = value;
       last = 0;
       request();
@@ -859,11 +1012,13 @@ export function createOxygenWorld(
       resize();
     },
     lookChanged() {
+      returnDelay = 1.5;
       onLook();
       request();
     },
     center() {
       if (run) {
+        returnDelay = 0;
         run.yaw = 0;
         run.pitch = 0;
         cameraStarted = false;
@@ -900,6 +1055,7 @@ export function createOxygenWorld(
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', end);
       canvas.removeEventListener('pointercancel', end);
+      canvas.removeEventListener('lostpointercapture', end);
       const geometries = new Set(),
         materials = new Set(),
         textures = new Set();

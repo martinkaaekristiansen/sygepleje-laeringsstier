@@ -73,6 +73,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
     await p.locator('[data-oxygen=exam-resume]').click();
     await p.locator('.digest-exam-question').waitFor();
     assert.deepEqual((await saved(p)).oxygenJourney.assessmentDraft.questionIds, questionIds);
+    const panel = await p.locator('.digest-panel').boundingBox();
+    assert(
+      panel.x >= 0 && panel.x + panel.width <= p.viewportSize().width,
+      'resumed exam fits mobile viewport',
+    );
     for (let i = 1; i < 5; i++) {
       await p.locator('[data-exam-answer="0"]').click();
       await p.locator('[data-digest=exam-next]').click();

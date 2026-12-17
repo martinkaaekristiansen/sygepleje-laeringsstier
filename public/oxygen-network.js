@@ -70,26 +70,21 @@ export function createOxygenNetwork() {
     parts.set(id, p);
     return p;
   }
-  const pharynx = V(0, 92.25, -3.15);
+  const pharynx = V(0, 92.35, -4.55);
   add('mouth', [[0, 92.1, 4.0], [0, 92.1, 1.5], [0, 92.1, -1.3], pharynx], 1.8, 'mouth');
   add(
     'nose',
-    [[0.45, 95.45, 4.7], [0.45, 95.45, 1.6], [0.45, 95.8, -1.2], [0.4, 94, -3.6], pharynx],
+    [[0.45, 95.45, 4.7], [0.45, 95.45, 1.6], [0.45, 95.8, -1.2], [0.35, 94, -4.2], pharynx],
     0.75,
     'nose',
     { ciliated: true, ciliaRange: [0.2, 0.65], startRadius: 0.0675, endRadius: 1.2 },
   );
-  add(
-    'pharynx',
-    [pharynx, [0.9, 91.95, -3.35], [1, 91.35, -4.2], [0.85, 90.9, -4.6], [0.8, 90.43, -4.85]],
-    1.2,
-    'pharynx',
-  );
+  add('pharynx', [pharynx, [0, 91.8, -4.65], [0, 91.1, -4.7], [0, 90.83, -4.7]], 1.2, 'pharynx');
   add(
     'larynx',
     [
-      [0.8, 90.43, -4.85],
-      [0.22, 90.25, -4.75],
+      [0, 90.83, -4.7],
+      [0, 90.25, -4.7],
       [0, 89.73, -4.7],
       [0, 88.4, -4.7],
       [0, 85, -4.7],
@@ -101,8 +96,8 @@ export function createOxygenNetwork() {
     'trachea',
     [
       [0, 85, -4.7],
-      [0.06, 80, -4.8],
-      [-0.03, 73, -4.7],
+      [0, 80, -4.7],
+      [0, 73, -4.7],
       [0, 67, -4.7],
     ],
     0.57,
@@ -121,8 +116,8 @@ export function createOxygenNetwork() {
       a = alveolarLandmarks(side);
     const branch = curve([
       [0, 64.3, -4.7],
-      P(1, side === 'right' ? 62.8 : 63.5, -4.7),
-      P(side === 'right' ? 2.5 : 3.4, 61.8, -4.6),
+      P(side === 'right' ? 0.62 : 0.84, 63.12, -4.7),
+      P(side === 'right' ? 1.65 : 2.1, 61.8, -4.6),
     ]);
     junctionBranches.push(branch);
     const defs = [
@@ -179,9 +174,15 @@ export function createOxygenNetwork() {
       'capillary',
       { side },
     );
-    add(side + ':pvenules', [cap.path.getPointAt(1), P(29, 41, 9), P(20, 39, 7)], 0.85, 'vein', {
-      blood: 'pvenules',
-    });
+    add(
+      side + ':pvenules',
+      [cap.path.getPointAt(1), P(34.5, 42, 8.6), P(33.4, 41.8, 9.5), P(29, 41, 9), P(20, 39, 7)],
+      0.85,
+      'vein',
+      {
+        blood: 'pvenules',
+      },
+    );
     add(side + ':pv', [P(20, 39, 7), P(13, 40, 8), hearts.la.path.getPointAt(0)], 1.25, 'vein', {
       blood: 'pv',
     });
@@ -297,6 +298,8 @@ export function createOxygenNetwork() {
     const pointTo = (point, id = 'view') => {
       if (last.distanceTo(point) > 0.00001) append({ id, path: curve([last, point]) });
     };
+    // Pause just inside the lips, before the dental arches.
+    const entrance = (id) => (id === 'mouth' ? 0.145 : 0.43);
     const A = (id) => air.get(run.side + ':' + id),
       B = (id) => parts.get(run.side + ':' + id),
       H = (id) => ({ id, path: hearts[id].path });
@@ -308,17 +311,17 @@ export function createOxygenNetwork() {
           break;
         case 'mouth':
         case 'nose':
-          append(parts.get(run.entry), 0, 0.43);
+          append(parts.get(run.entry), 0, entrance(run.entry));
           break;
         case 'pharynx':
-          append(parts.get(run.entry), 0.43, 1);
+          append(parts.get(run.entry), entrance(run.entry), 1);
           break;
         case 'larynx':
           append(parts.get('pharynx'));
-          append(parts.get('larynx'), 0, 0.13);
+          append(parts.get('larynx'), 0, 0.042);
           break;
         case 'trachea':
-          append(parts.get('larynx'), 0.13, 1);
+          append(parts.get('larynx'), 0.042, 1);
           append(parts.get('trachea'), 0, 0.12);
           start = length;
           append(parts.get('trachea'), 0.12, 0.82);
@@ -329,10 +332,10 @@ export function createOxygenNetwork() {
           break;
         case 'mainbronchus':
           append(parts.get('trachea'), 0.91, 1);
-          append({ id: 'carina', path: junctionParent }, 0, 0.84);
+          append({ id: 'carina', path: junctionParent }, 0, 0.76);
           break;
         case 'bronchus':
-          append({ id: 'carina', path: junctionParent }, 0.84, 1);
+          append({ id: 'carina', path: junctionParent }, 0.76, 1);
           append(A('mainbronchus'));
           append(A('bronchus'), 0, 0.58);
           break;
@@ -383,18 +386,18 @@ export function createOxygenNetwork() {
           append(H('la'));
           break;
         case 'mitral':
-          append(H('lv'), 0, 0.065);
+          append(H('lv'), 0, 0.022);
           break;
         case 'lv':
-          append(H('lv'), 0.065, 0.21);
+          append(H('lv'), 0.022, 0.21);
           critical = length;
-          append(H('lv'), 0.21, 0.63);
+          append(H('lv'), 0.21, 0.56);
           break;
         case 'aorticValve':
-          append(H('lv'), 0.63, 0.68);
+          append(H('lv'), 0.56, 0.62);
           break;
         case 'aorta':
-          append(H('lv'), 0.68, 0.87);
+          append(H('lv'), 0.62, 0.87);
           critical = length;
           append(H('lv'), 0.87, 1);
           append(parts.get('aorta'));
@@ -431,18 +434,18 @@ export function createOxygenNetwork() {
           append(H('ra'));
           break;
         case 'tricuspid':
-          append(H('rv'), 0, 0.065);
+          append(H('rv'), 0, 0.022);
           break;
         case 'rv':
-          append(H('rv'), 0.065, 0.21);
+          append(H('rv'), 0.022, 0.21);
           critical = length;
-          append(H('rv'), 0.21, 0.63);
+          append(H('rv'), 0.21, 0.56);
           break;
         case 'pulmonaryValve':
-          append(H('rv'), 0.63, 0.68);
+          append(H('rv'), 0.56, 0.62);
           break;
         case 'trunk':
-          append(H('rv'), 0.68, 0.87);
+          append(H('rv'), 0.62, 0.87);
           critical = length;
           append(H('rv'), 0.87, 1);
           append(parts.get('trunk'));
@@ -498,17 +501,17 @@ export function createOxygenNetwork() {
           break;
         case 'out_larynx':
           append(parts.get('trachea'), 0.5, 0);
-          append(parts.get('larynx'), 1, 0.13);
+          append(parts.get('larynx'), 1, 0.042);
           break;
         case 'out_pharynx':
-          append(parts.get('larynx'), 0.13, 0);
+          append(parts.get('larynx'), 0.042, 0);
           append(parts.get('pharynx'), 1, 0);
           break;
         case 'out_entry':
-          append(parts.get(run.exit || run.entry), 1, 0.43);
+          append(parts.get(run.exit || run.entry), 1, entrance(run.exit || run.entry));
           break;
         case 'exterior':
-          append(parts.get(run.exit || run.entry), 0.43, 0);
+          append(parts.get(run.exit || run.entry), entrance(run.exit || run.entry), 0);
           pointTo(V(0, 95, 24), 'exhaled');
           break;
       }

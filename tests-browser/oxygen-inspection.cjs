@@ -7,8 +7,10 @@ async function openInspector(page) {
       { createOxygenWorld } = await import(new URL('oxygen-world.js', url)),
       engine = await import(new URL('oxygen-engine.js', url)),
       data = await import(new URL('oxygen-data.js', url));
+    // The catalog lazy-loads game CSS. Give the inspection canvas the real
+    // viewport height even when the game stylesheet has not been requested.
     document.body.innerHTML =
-      '<div id="oxygen-root"><div class="oxygen-game"><canvas style="width:100%;height:100%"></canvas></div></div>';
+      '<div id="oxygen-root"><div class="oxygen-game"><canvas style="position:fixed;inset:0;width:100vw;height:100dvh"></canvas></div></div>';
     const canvas = document.querySelector('canvas'),
       world = createOxygenWorld(canvas, {
         onError: (e) => {
