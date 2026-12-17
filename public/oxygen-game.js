@@ -110,12 +110,11 @@ export function mountOxygen(
     const bar = $('.blood-game-bar'),
       toolbar = bar.offsetHeight;
     root.style.setProperty('--oxygen-toolbar', toolbar + 'px');
-    root.style.setProperty('--oxygen-hud-end', hud.offsetTop + hud.offsetHeight + 8 + 'px');
+    const hudEnd = hud.hidden ? toolbar : hud.offsetTop + hud.offsetHeight;
+    root.style.setProperty('--oxygen-hud-end', hudEnd + 8 + 'px');
     root.style.setProperty(
       '--oxygen-info-end',
-      (info.hidden
-        ? hud.offsetTop + hud.offsetHeight + 8
-        : info.offsetTop + info.offsetHeight + 8) + 'px',
+      (info.hidden ? hudEnd + 8 : info.offsetTop + info.offsetHeight + 8) + 'px',
     );
     root.style.setProperty(
       '--oxygen-controls-height',
@@ -244,7 +243,7 @@ export function mountOxygen(
     info.classList.toggle('oxygen-feedback', !!point.error);
   }
   function renderHUD(stage) {
-    hud.hidden = !playing;
+    hud.hidden = !playing || examActive;
     const route = oxygenRoute(run),
       n = run.visited.length;
     const gas =
@@ -320,7 +319,11 @@ export function mountOxygen(
     prepare() {
       examActive = true;
       feedback = '';
+      // Resuming an exam directly from the menu must leave its centred
+      // transform behind, including on narrow screens.
+      panel.className = 'digest-panel';
       panel.hidden = false;
+      hud.hidden = true;
       $('.oxygen-announcement').hidden = true;
       sync();
     },
