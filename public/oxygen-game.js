@@ -419,7 +419,7 @@ export function mountOxygen(
     panel.hidden = false;
     panel.inert = false;
     panel.className = 'digest-panel oxygen-menu';
-    panel.innerHTML = `<h2>3D kunne ikke vises</h2><p>${esc(error.message || String(error))}</p><p>Din gemte rejse bevares. Prøv at genindlæse eller åbne i en browser med WebGL 2.</p><button data-oxygen="reload">Genindlæs</button><a href="#/">Tilbage til læringsstier</a>`;
+    panel.innerHTML = `<h2>3D kunne ikke vises</h2><p>${esc(error.message || String(error))}</p><p>Din gemte rejse bevares. Prøv at genindlæse eller åbne i en browser med WebGL 2.</p><button data-oxygen="reload">Genindlæs</button>`;
   }
   function menu() {
     $('.oxygen-repeat').hidden = true;
