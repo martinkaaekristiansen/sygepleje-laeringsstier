@@ -193,7 +193,13 @@ export function mountOxygen(
     if (run.phase === 'question')
       return {
         text:
-          stage.id === 'oxygen-diffusion' ? 'Iltens partialtryk i hvile ved havniveau (kPa)' : '',
+          stage.id === 'oxygen-diffusion'
+            ? 'Iltens partialtryk i hvile ved havniveau (kPa)'
+            : stage.id === 'nose'
+              ? observations.nose
+              : stage.id === 'pcap-oxygen'
+                ? observations['pcap-oxygen']
+                : '',
       };
     if (run.phase !== 'animation') return {};
     if (run.mode === 'mucociliary')
@@ -254,7 +260,25 @@ export function mountOxygen(
         : run.gas === 'bicarbonate'
           ? 'HCO₃⁻'
           : 'CO₂';
-    hud.innerHTML = `<div><strong>${[chapter(stage), gas].filter(Boolean).join(' · ')}</strong><h1>${esc(anatomicalName(stage, run.level))}</h1></div><div class="oxygen-progress"><div class="blood-progress" role="progressbar" aria-label="Rejsens fremdrift" aria-valuemin="0" aria-valuemax="${route.length}" aria-valuenow="${n}"><span style="width:${(n / route.length) * 100}%"></span></div></div>`;
+    const location =
+      run.guidedRoute && run.phase === 'question'
+        ? {
+            'hb-binding': 'I den røde blodcelle',
+            mucus: 'Luftrørets deling',
+            trachea: 'De nedre luftveje',
+            out_entry: 'Tilbage til luften',
+            out_larynx: run.level === 'hard' ? 'Ved stemmelæberne' : null,
+            out_pharynx: 'De øvre luftveje',
+            out_sac: 'Gasudveksling',
+            mainbronchus:
+              run.level === 'easy'
+                ? 'Luftrørets deling'
+                : run.side === 'left'
+                  ? 'Venstre hovedbronkie'
+                  : 'Højre hovedbronkie',
+          }[stage.id]
+        : null;
+    hud.innerHTML = `<div><strong>${[chapter(stage), gas].filter(Boolean).join(' · ')}</strong><h1>${esc(location || anatomicalName(stage, run.level))}</h1></div><div class="oxygen-progress"><div class="blood-progress" role="progressbar" aria-label="Rejsens fremdrift" aria-valuemin="0" aria-valuemax="${route.length}" aria-valuenow="${n}"><span style="width:${(n / route.length) * 100}%"></span></div></div>`;
     const region = stage.region,
       x =
         region === 'arm'

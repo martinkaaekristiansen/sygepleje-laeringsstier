@@ -38,20 +38,26 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
         });
         for (const [valve, start, end, wait] of [
           [plan?.inletValve, 0.07, 0.16, 0.06],
-          [plan?.exitValve, 0.68, 0.8, 0.66],
+          [plan?.inletValve && plan.exitValve, 0.68, 0.8, 0.66],
         ])
           if (valve && valveOpening(valve, time) < 0.8 && u > start && u < end) u = wait;
         const point = path.getPointAt(u),
           j = Math.round(u * 80),
-          offset = cap ? 0 : Math.max(0, radius * 0.55 - size);
+          spread = stage
+            ? T.MathUtils.smoothstep(u, 0.17, 0.35) * (1 - T.MathUtils.smoothstep(u, 0.48, 0.66))
+            : 1,
+          offset = cap ? 0 : Math.max(0, radius * (stage ? 0.12 + 0.38 * spread : 0.55) - size);
         point
           .addScaledVector(frames.normals[j], Math.cos(i * 2.399) * offset)
           .addScaledVector(frames.binormals[j], Math.sin(i * 2.399) * offset);
         const outside =
           stage &&
           chamberField(stage, point.clone().multiplyScalar(1 / stage.radius), plan) > -0.22;
+        // Preserve the silhouette of each cusp from the approach and
+        // through its opening. Distant cells remain visible beyond it.
         const visible =
           !outside &&
+          !(stage && camera.userData.valveView && point.distanceTo(eye) < radius * 1.56) &&
           point.distanceTo(eye) >
             (camera.userData.oxygenTeachingFocus ? Math.max(0.75, size * 5) : size * 5);
         dummy.position.copy(point);

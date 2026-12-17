@@ -29,6 +29,19 @@ function pathPoint(points, t) {
     i = Math.min(points.length - 2, Math.floor(k));
   return points[i].clone().lerp(points[i + 1], k - i);
 }
+// Orbit around the departing CO₂ once it has cleared the lips or nostril.
+// The final pose is also the first frame of the exterior overview.
+function exhaledPose(path, distance) {
+  const outside = smooth(path.at(distance).z, 5.7, 14);
+  const angle = Math.PI * outside;
+  const eye = path.at(distance);
+  eye.x -= 3.9 * Math.sin(angle);
+  const look = eye
+    .clone()
+    .addScaledVector(V(Math.sin(angle), 0, Math.cos(angle)), 0.55 + outside * (eye.z - 5.55));
+  look.lerp(V(0, 95, 14), smooth(eye.z, 14, 24));
+  return { eye, look, outside };
+}
 // Shared by the camera and the tracked molecule. Slow down over the
 // microscopic barrier; the surrounding molecules demonstrate the net flux.
 function oxygenCrossing(a, fraction) {
@@ -383,10 +396,7 @@ export function createOxygenWorld(
     if (stage.id === 'alveolus' && r.phase !== 'travel')
       look = oxygenCrossing(alveolarLandmarks(r.side), 0);
     if (stage.id === 'exterior' && r.phase === 'travel') {
-      // As CO₂ leaves the mouth or nose, orbit to see the face from outside.
-      const turn = smooth(r.age / r.duration, 0.12, 1);
-      const angle = Math.PI * turn;
-      look = eye.clone().add(V(Math.sin(angle), 0, Math.cos(angle)));
+      if (eye.z >= 5.7) return exhaledPose(path, distance);
     }
     if (stage.id === 'exterior' && r.phase !== 'travel') {
       const u = ['exam', 'won'].includes(r.phase)
@@ -432,17 +442,20 @@ export function createOxygenWorld(
             r.phase === 'animation' ? smooth(r.age / r.duration) : 0,
           );
         }
-        if (id === 'co2-diffusion')
+        if (id === 'co2-diffusion') {
+          const f = r.phase === 'animation' ? smooth(r.age / r.duration) : 0;
+          eye = a.observer.clone().lerp(a.center, smooth(f, 0.75, 1));
           look = pathPoint(
             [
               a.cell.clone().add(V(-sideSign(r.side) * 0.35, 0, 0)),
               a.endothelium,
               a.basal,
               a.epithelium,
-              a.center,
+              a.center.clone().addScaledVector(a.outward, -0.55),
             ],
             r.phase === 'animation' ? smooth(r.age / r.duration) : 0,
           );
+        }
       }
       if (
         ['tissue-oxygen', 'metabolism', 'perspective', 'tissue-carbon', 'bicarbonate'].includes(id)
@@ -459,12 +472,39 @@ export function createOxygenWorld(
           .lerp(network.tissue.capillary, r.phase === 'animation' ? smooth(r.age / r.duration) : 0);
       if (id === 'bicarbonate') look = network.tissue.capillary.clone();
     }
+    if (id === 'capillaries' || id === 'pcap-carbon') {
+      // Keep looking down the lumen until we actually start to pull out
+      // towards the microscopic view alongside the capillary.
+      const forward = id === 'capillaries' ? V(0, -1, -0.05) : V(0, 0, 1);
+      const blend = r.phase === 'travel' ? smooth(r.age / r.duration, 0.7, 0.95) : 1;
+      look.lerp(eye.clone().add(forward), blend);
+    }
+    if (r.phase === 'travel' && ['tissue-oxygen', 'bicarbonate-return'].includes(id)) {
+      const tissueView = id === 'tissue-oxygen',
+        a = alveolarLandmarks(r.side);
+      const focus = tissueView
+        ? tissueOxygenPoints[0]
+        : a.cell.clone().addScaledVector(a.outward, -0.35);
+      const u = smooth(r.age / r.duration, 0, 0.65);
+      look = eye
+        .clone()
+        .add(tissueView ? V(0, -1, -0.05) : V(0, 0, 1))
+        .lerp(focus, u);
+    }
+    if (r.phase === 'travel' && ['venules', 'metabolism'].includes(id)) {
+      const focus = id === 'venules' ? network.tissue.capillary : network.tissue.mitochondrion;
+      look = focus.clone().lerp(look, smooth(r.age / r.duration, 0, 0.48));
+    }
     if (r.phase === 'travel' && oxygenRoute(r)[r.fromIndex]?.id === 'hb-binding') {
       const a = alveolarLandmarks(r.side);
       eye = a.cell
         .clone()
         .add(V(0.15, 0.08, 0.32))
         .lerp(eye, smooth(r.age / 0.75));
+      look = a.cell
+        .clone()
+        .add(V(0.172, 0, 0))
+        .lerp(look, smooth(r.age / r.duration, 0.02, 0.4));
     }
     // Stay centred through the steep descent. Looking ahead to a selected
     // bronchus here would turn the camera before the bifurcation is visible.
@@ -478,6 +518,7 @@ export function createOxygenWorld(
     for (let i = Math.max(0, r.index - 2); i <= Math.min(route.length - 1, r.index + 2); i++)
       keys.add(coreKey(route[i], r));
 
+    if (['capillaries', 'tissue-oxygen', 'arterioles'].includes(stage.id)) keys.add('venules');
     if (['respiratory', 'duct'].includes(stage.anatomy || stage.id)) {
       keys.add(r.side + ':alveolar');
       keys.add(r.side + ':sac');
@@ -510,6 +551,10 @@ export function createOxygenWorld(
       (r.phase === 'travel' && r.fromIndex === 0 && camera.position.z >= 3);
     for (const [key, core] of cores)
       core.group.visible = !cull || keys.has(key) || (overview && key === 'head');
+    // A translucent membrane sorted after the vessel would otherwise
+    // show through its opaque inner surface during the approach.
+    if (stage.blood && !(stage.id === 'venules' && r.phase === 'travel'))
+      tissue.group.visible = false;
     chest.visible = overview;
   }
   function placeActors(r, stage, path, distance) {
@@ -531,7 +576,9 @@ export function createOxygenWorld(
     cell.group.visible = bloodContext || ['tissue-carbon', 'bicarbonate'].includes(id);
     cell.group.quaternion.identity();
     const atValve =
-      ['mitral', 'tricuspid', 'aorticValve', 'pulmonaryValve'].includes(id) ||
+      ['mitral', 'tricuspid', 'aorticValve', 'pulmonaryValve', 'la', 'ra', 'lv', 'rv'].includes(
+        id,
+      ) ||
       (r.phase === 'travel' && r.valveDuration > 0);
     const core = cores.get(coreKey(stage, r));
     const stream = core?.stream || core?.capillary?.stream;
@@ -679,7 +726,13 @@ export function createOxygenWorld(
     }
     if (mode === 'co2-diffusion') {
       carbonPoint = pathPoint(
-        [carbonPoint, a.endothelium, a.basal, a.epithelium, a.center],
+        [
+          carbonPoint,
+          a.endothelium,
+          a.basal,
+          a.epithelium,
+          a.center.clone().addScaledVector(a.outward, -0.55),
+        ],
         fraction,
       );
       carbonScale = T.MathUtils.lerp(0.45, 1, fraction);
@@ -688,12 +741,14 @@ export function createOxygenWorld(
       carbonPoint = path.at(Math.min(path.length, distance + 0.55));
       carbonScale = 1;
     }
-    if (id === 'exterior' && r.phase === 'animation') {
-      carbonPoint = (r.exit === 'nose' ? V(0.45, 95.45, 4.7) : V(0, 92.1, 4)).lerp(
-        V(0, 97, 30),
-        fraction,
-      );
-      carbonScale = 1.5;
+    if (id === 'exterior' && r.phase === 'travel' && path.at(distance).z >= 5.7) {
+      const orbit = exhaledPose(path, distance);
+      carbonPoint = orbit.look;
+      carbonScale = 1 + orbit.outside * 3;
+    }
+    if (id === 'exterior' && r.phase !== 'travel') {
+      carbonPoint = V(0, 95, 14).lerp(V(0, 97, 30), fraction);
+      carbonScale = 4;
     }
     carbon.group.visible = !inFlow && carbonVisible;
     carbon.group.position.copy(carbonPoint);
@@ -710,6 +765,8 @@ export function createOxygenWorld(
       { distance } = path.position(run),
       pose = cameraPose(run, path, distance, stage),
       view = anatomicalLook(pose.eye, pose.look);
+    camera.userData.valveView =
+      stage.region === 'heart' || (run.phase === 'travel' && run.valveDuration > 0);
     camera.userData.oxygenTeachingFocus = ['hb-binding', 'oxygen-diffusion'].includes(stage.id);
     camera.position.copy(pose.eye);
     const target = view.look.clone().sub(pose.eye).normalize();
@@ -983,6 +1040,8 @@ export function createOxygenWorld(
         )
       )
         keys.add('systemic-capillary');
+      if (['capillaries', 'tissue-oxygen', 'arterioles'].includes(route[r.index].id))
+        keys.add('venules');
       if (['respiratory', 'duct'].includes(route[r.index].id)) {
         keys.add(r.side + ':alveolar');
         keys.add(r.side + ':sac');

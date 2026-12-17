@@ -12,6 +12,7 @@ export function newOxygenRun(level = 'easy') {
   if (!Object.hasOwn(OXYGEN_LEVELS, level)) throw Error('Ukendt niveau.');
   return {
     version: OXYGEN_VERSION,
+    guidedRoute: true,
     level,
     index: 0,
     fromIndex: 0,
@@ -41,7 +42,7 @@ export function newOxygenRun(level = 'easy') {
 }
 // Keep the full question bank available to saved runs. New journeys only
 // stop for route choices and a few physiological decisions.
-function stopsForChoice(stage, level) {
+function legacyStop(stage, level) {
   return (
     [
       'outside',
@@ -91,7 +92,7 @@ function enter(run) {
     run.phase = 'animation';
     run.mode = s.automatic;
     run.duration = s.seconds;
-  } else if (stopsForChoice(s, run.level)) {
+  } else if (run.guidedRoute ? oxygenQuestion(run) : legacyStop(s, run.level)) {
     run.phase = 'question';
     run.duration = 0;
   } else if (s.task) {
@@ -103,6 +104,14 @@ function enter(run) {
     const note = observations[s.id];
     run.duration = note ? Math.max(3.5, note.split(/\s+/).length / 3) : 0.65;
   }
+}
+function valveKind(id) {
+  return {
+    mitral: 'av-two',
+    tricuspid: 'av-three',
+    aorticValve: 'semilunar',
+    pulmonaryValve: 'semilunar',
+  }[id];
 }
 function next(run) {
   const route = oxygenRoute(run);
@@ -121,14 +130,26 @@ function next(run) {
   // Pull away from the haemoglobin close-up before picking up speed.
   run.duration = route[run.index].id === 'pcap-oxygen' ? 4.4 : 2.8;
   const id = route[run.fromIndex].id;
-  if (['mitral', 'tricuspid', 'aorticValve', 'pulmonaryValve'].includes(id)) {
-    const transit = valveTransit(
-      { kind: ['mitral', 'tricuspid'].includes(id) ? 'av-two' : 'semilunar' },
-      run.worldTime,
-    );
+  const destination = route[run.index].id;
+  if (
+    [
+      'oxygen-diffusion',
+      'metabolism',
+      'perspective',
+      'tissue-carbon',
+      'bicarbonate',
+      'co2-diffusion',
+      'out_alveolus',
+    ].includes(destination)
+  )
+    run.duration = 0.8;
+  if (destination === 'exterior') run.duration = 4.2;
+  const kind = valveKind(id);
+  if (kind) {
+    const transit = valveTransit({ kind }, run.worldTime);
     run.valveWait = transit.wait;
-    run.valveDuration = transit.duration;
-    run.duration = transit.wait + transit.duration + 2.2;
+    run.valveDuration = run.guidedRoute ? 1.2 : transit.duration;
+    run.duration = transit.wait + run.valveDuration + (kind === 'semilunar' ? 4 : 2.2);
   } else {
     run.valveWait = 0;
     run.valveDuration = 0;
@@ -150,8 +171,9 @@ export function answerOxygen(run, key) {
     run.entry = option.key;
     run.exit = null;
   }
-  if (stage.id === 'mainbronchus') run.side = option.key;
-  if (stage.id === 'out_pharynx') run.exit = option.key;
+  if (stage.id === (run.guidedRoute ? 'mucus' : 'mainbronchus')) run.side = option.key;
+  if (stage.id === (run.guidedRoute && run.level === 'hard' ? 'out_entry' : 'out_pharynx'))
+    run.exit = option.key;
   if (!run.answered.includes(stage.id)) {
     run.answered.push(stage.id);
     run.points++;
@@ -173,7 +195,19 @@ export function retryOxygen(run) {
 }
 export function advanceOxygen(run, seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return false;
-  run.worldTime += seconds;
+  // Slow the entire circulation during the passage, so that the leaflets
+  // are still fully open as the camera crosses the plane of the annulus.
+  let elapsed = seconds;
+  if (run.phase === 'travel' && run.guidedRoute && run.valveDuration) {
+    const kind = valveKind(oxygenRoute(run)[run.fromIndex].id);
+    const overlap = Math.max(
+      0,
+      Math.min(run.age + seconds, run.valveWait + run.valveDuration) -
+        Math.max(run.age, run.valveWait),
+    );
+    elapsed -= overlap * (1 - valveTransit({ kind }, 0).duration / run.valveDuration);
+  }
+  run.worldTime += elapsed;
   if (!['travel', 'animation', 'observe'].includes(run.phase)) return false;
   run.age = Math.min(run.duration, run.age + seconds);
   if (run.age + 1e-6 < run.duration) return false;
@@ -207,6 +241,11 @@ export function advanceOxygen(run, seconds) {
     if (run.mode === 'bicarbonate') {
       run.gas = 'bicarbonate';
       run.carrier = 'plasma';
+      if (run.guidedRoute) {
+        run.phase = 'question';
+        run.duration = run.age = 0;
+        return true;
+      }
     }
     if (run.mode === 'bicarbonate-return') {
       run.gas = 'carbon-dioxide';
@@ -261,6 +300,7 @@ export function validOxygenRun(run) {
   if (
     !object(run) ||
     run.version !== 1 ||
+    (run.guidedRoute !== undefined && typeof run.guidedRoute !== 'boolean') ||
     !Object.hasOwn(OXYGEN_LEVELS, run.level) ||
     !['nose', 'mouth'].includes(run.entry) ||
     ![null, 'nose', 'mouth'].includes(run.exit) ||

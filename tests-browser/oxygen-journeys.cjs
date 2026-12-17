@@ -72,7 +72,9 @@ const { base, launch, state, chooseCorrect, saved } = require('./oxygen-fixtures
             assert.equal(data.oxygenJourney.active.phase, 'won');
             assert.equal(data.oxygenJourney.stats[level].completed, true);
             assert(data.done.includes('oxygen-' + level));
-            assert.equal(seen.length, 58);
+            assert.equal(seen.length, level === 'hard' ? 59 : 58);
+            assert.equal(data.oxygenJourney.active.entry, data.oxygenJourney.active.exit);
+            assert.equal(data.oxygenJourney.active.side, level === 'medium' ? 'left' : 'right');
             results.push({
               mobile,
               level,
@@ -89,8 +91,7 @@ const { base, launch, state, chooseCorrect, saved } = require('./oxygen-fixtures
           if (!s.hidden && !s.inert && s.choices)
             await chooseCorrect(page, {
               outside: mobile ? 'mouth' : 'nose',
-              mainbronchus: level === 'medium' ? 'left' : 'right',
-              out_pharynx: mobile ? 'nose' : 'mouth',
+              mucus: level === 'medium' ? 'left' : 'right',
             });
           else await page.waitForTimeout(150);
         }

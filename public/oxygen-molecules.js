@@ -366,18 +366,57 @@ export function buildTissue(network) {
       roughness: 0.6,
     }),
   );
-  membrane.scale.set(1.25, 1.3, 1.05);
+  // A cutaway along a skeletal muscle fibre. Repeating sarcomeres and
+  // adjacent fibres provide scale without covering the mitochondrial view.
+  const fibril = new T.CylinderGeometry(0.202, 0.202, 12, 8, 72, true);
+  const stripes = [];
+  for (let i = 0; i < fibril.attributes.position.count; i++) {
+    const phase = Math.floor(i / 9);
+    const intensity = [0.17, 0.26, 0.38, 0.24, 0.38, 0.26][phase % 6];
+    stripes.push(intensity, intensity * 0.3, intensity * 0.34);
+  }
+  fibril.setAttribute('color', new T.Float32BufferAttribute(stripes, 3));
+  const fibres = new T.InstancedMesh(fibril, new T.MeshLambertMaterial({ vertexColors: true }), 36);
+  const matrix = new T.Matrix4();
+  for (let i = 0; i < fibres.count; i++) {
+    // Round the periphery behind the cutaway at constant spacing.
+    const d = (i - 17) * 0.358;
+    const theta = Math.max(0, Math.abs(d) - 2.15) / 2.05;
+    const x = Math.sign(d) * (Math.min(2.15, Math.abs(d)) + 2.05 * Math.sin(theta));
+    const z = -1.3 - 0.09 * Math.sin(2 * d) + 2.05 * (1 - Math.cos(theta));
+    matrix.makeRotationZ(0.08).setPosition(x, 0, z);
+    fibres.setMatrixAt(i, matrix);
+  }
+  group.add(fibres);
+  membrane.scale.set(0.98, 3.8, 1.05);
   group.add(membrane);
   const nucleus = new T.Mesh(
     new T.SphereGeometry(0.3, 20, 12),
     new T.MeshStandardMaterial({ color: 0x8c739f, roughness: 0.6 }),
   );
-  nucleus.position.set(0.23, -0.35, -0.35);
+  nucleus.scale.set(0.67, 1.35, 0.72);
+  nucleus.position.set(0.72, -0.55, -0.35);
   group.add(nucleus);
   const mito = buildMitochondrion();
   mito.rotation.y = Math.PI;
   mito.position.copy(network.tissue.mitochondrion).sub(network.tissue.cell);
   group.add(mito);
+  const neighbours = new T.InstancedMesh(
+    new T.SphereGeometry(1, 12, 8),
+    new T.MeshStandardMaterial({ color: 0xad594d }),
+    12,
+  );
+  for (let i = 0; i < 12; i++) {
+    matrix
+      .makeScale(0.1, 0.21, 0.105)
+      .setPosition(
+        ((i % 3) - 1) * 0.64,
+        (Math.floor(i / 3) - 1.5) * 0.97 + 0.12 * Math.sin(i),
+        -0.59,
+      );
+    neighbours.setMatrixAt(i, matrix);
+  }
+  group.add(neighbours);
   group.add(anatomicalLabel('Vævscelle', [0, 1.4, 0], 1.8, { priority: 70 }));
   const nutrient = nutrientModel('stanley', 'glucose');
   nutrient.scale.setScalar(0.8);

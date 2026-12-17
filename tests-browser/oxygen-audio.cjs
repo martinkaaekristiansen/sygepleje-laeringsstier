@@ -54,7 +54,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'),
       Object.defineProperty(window, 'AudioContext', { value: undefined });
       Object.defineProperty(window, 'webkitAudioContext', { value: undefined });
     });
-    await seed(unsupported, { stage: 'hb-binding' });
+    await seed(unsupported, { stage: 'hb-binding', level: 'medium' });
     await unsupported.locator('[data-oxygen=sound]').click();
     await unsupported.locator('[data-oxygen=settings]').click();
     await unsupported
