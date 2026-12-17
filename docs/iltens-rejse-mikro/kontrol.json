@@ -1,0 +1,383 @@
+{
+  "measurements": [
+    {
+      "version": "original",
+      "stage": "trachea",
+      "opened": 3684,
+      "triangles": 63092,
+      "drawCalls": 33,
+      "cores": 4,
+      "cilia": 1152,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.5734819203780386,
+      "ms": 265.9749999999767,
+      "geometries": 29,
+      "textures": 0
+    },
+    {
+      "version": "original",
+      "stage": "alveolus",
+      "opened": 3684,
+      "triangles": 161664,
+      "drawCalls": 39,
+      "cores": 6,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.5625488296509265,
+      "ms": 255.78333333332557,
+      "geometries": 48,
+      "textures": 2
+    },
+    {
+      "version": "original",
+      "stage": "oxygen-diffusion",
+      "opened": 3684,
+      "triangles": 170792,
+      "drawCalls": 53,
+      "cores": 6,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.0753073586866913,
+      "ms": 441.30000000000774,
+      "geometries": 59,
+      "textures": 2
+    },
+    {
+      "version": "original",
+      "stage": "hb-binding",
+      "opened": 3684,
+      "triangles": 123400,
+      "drawCalls": 62,
+      "cores": 6,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.231233942657331,
+      "ms": 370.6166666666589,
+      "geometries": 62,
+      "textures": 2
+    },
+    {
+      "version": "original",
+      "stage": "lv",
+      "opened": 3684,
+      "triangles": 69992,
+      "drawCalls": 49,
+      "cores": 7,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.3453465002694287,
+      "ms": 368.9666666666356,
+      "geometries": 84,
+      "textures": 6
+    },
+    {
+      "version": "original",
+      "stage": "tissue-oxygen",
+      "opened": 3684,
+      "triangles": 39772,
+      "drawCalls": 23,
+      "cores": 8,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 2.045547524887495,
+      "ms": 215.79166666666666,
+      "geometries": 96,
+      "textures": 6
+    },
+    {
+      "version": "current",
+      "stage": "trachea",
+      "opened": 3093,
+      "triangles": 58916,
+      "drawCalls": 23,
+      "cores": 4,
+      "cilia": 1152,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.6949677312043332,
+      "ms": 281.1250000000388,
+      "geometries": 21,
+      "textures": 1
+    },
+    {
+      "version": "current",
+      "stage": "alveolus",
+      "opened": 3093,
+      "triangles": 49512,
+      "drawCalls": 37,
+      "cores": 6,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.7857993237773226,
+      "ms": 254.80833333327124,
+      "geometries": 43,
+      "textures": 4
+    },
+    {
+      "version": "current",
+      "stage": "oxygen-diffusion",
+      "opened": 3093,
+      "triangles": 61160,
+      "drawCalls": 52,
+      "cores": 6,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.1029817272693847,
+      "ms": 398.39166666668217,
+      "geometries": 54,
+      "textures": 4
+    },
+    {
+      "version": "current",
+      "stage": "hb-binding",
+      "opened": 3093,
+      "triangles": 61928,
+      "drawCalls": 56,
+      "cores": 6,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.3636983499249966,
+      "ms": 393.32499999999226,
+      "geometries": 57,
+      "textures": 4
+    },
+    {
+      "version": "current",
+      "stage": "lv",
+      "opened": 3093,
+      "triangles": 69992,
+      "drawCalls": 49,
+      "cores": 7,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 1.4469967967349584,
+      "ms": 324.5916666666356,
+      "geometries": 79,
+      "textures": 8
+    },
+    {
+      "version": "current",
+      "stage": "tissue-oxygen",
+      "opened": 3093,
+      "triangles": 24292,
+      "drawCalls": 24,
+      "cores": 8,
+      "cilia": 0,
+      "ratio": 0.8,
+      "oneRenderer": true,
+      "fps": 2.439183036295044,
+      "ms": 190.7333333333178,
+      "geometries": 91,
+      "textures": 8
+    }
+  ],
+  "journeys": [
+    {
+      "results": [
+        {
+          "mobile": false,
+          "level": "hard",
+          "clockScale": 8,
+          "stages": 58,
+          "exam": "5/5",
+          "sameOxygen": true,
+          "sameErythrocyte": true,
+          "newCarbon": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "results": [
+        {
+          "mobile": true,
+          "level": "medium",
+          "clockScale": 8,
+          "stages": 58,
+          "exam": "5/5",
+          "sameOxygen": true,
+          "sameErythrocyte": true,
+          "newCarbon": true
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "layout": {
+    "checks": [
+      {
+        "width": 320,
+        "height": 568,
+        "stage": "pharynx",
+        "scroll": false
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "stage": "hb-binding",
+        "scroll": true
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "stage": "co2-diffusion",
+        "scroll": true
+      },
+      {
+        "width": 375,
+        "height": 667,
+        "stage": "pharynx",
+        "scroll": false
+      },
+      {
+        "width": 375,
+        "height": 667,
+        "stage": "hb-binding",
+        "scroll": false
+      },
+      {
+        "width": 375,
+        "height": 667,
+        "stage": "co2-diffusion",
+        "scroll": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "stage": "pharynx",
+        "scroll": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "stage": "hb-binding",
+        "scroll": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "stage": "co2-diffusion",
+        "scroll": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "stage": "pharynx",
+        "scroll": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "stage": "hb-binding",
+        "scroll": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "stage": "co2-diffusion",
+        "scroll": false
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "stage": "pharynx",
+        "scroll": false
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "stage": "hb-binding",
+        "scroll": false
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "stage": "co2-diffusion",
+        "scroll": false
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "stage": "pharynx",
+        "scroll": false
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "stage": "hb-binding",
+        "scroll": false
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "stage": "co2-diffusion",
+        "scroll": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "stage": "pharynx",
+        "scroll": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "stage": "hb-binding",
+        "scroll": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "stage": "co2-diffusion",
+        "scroll": false
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "stage": "pharynx",
+        "scroll": false
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "stage": "hb-binding",
+        "scroll": false
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "stage": "co2-diffusion",
+        "scroll": false
+      },
+      {
+        "width": 667,
+        "height": 375,
+        "stage": "pharynx",
+        "scroll": false
+      },
+      {
+        "width": 667,
+        "height": 375,
+        "stage": "hb-binding",
+        "scroll": false
+      },
+      {
+        "width": 667,
+        "height": 375,
+        "stage": "co2-diffusion",
+        "scroll": false
+      }
+    ],
+    "errors": []
+  }
+}

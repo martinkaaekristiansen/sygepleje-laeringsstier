@@ -21,9 +21,43 @@ import { createExamController } from './digestion-exam-controller.js';
 import { createOxygenAudio } from './oxygen-audio.js';
 import { shuffled } from './digestion-engine.js';
 import { esc } from './ui.js';
+// Time windows mirror the eased six-segment molecular path in oxygen-world.
+const barrierNotes = [
+  [
+    'Alveoleluft',
+    'Molekyler bevæger sig tilfældigt begge veje. Flere O₂ passerer ind i blodet end ud. Det kræver ingen ATP.',
+  ],
+  ['Alveoleepitel', 'O₂ passerer en flad type I-celle.'],
+  ['Basalmembraner', 'Ofte sammenvoksede, med minimalt mellemvæv.'],
+  ['Kapillærendotel', 'Ét cellelag før blodets plasma.'],
+  [
+    'Plasma → erytrocyt',
+    'O₂ opløses i plasma. Vi følger ét molekyle gennem den røde blodcelles membran.',
+  ],
+];
+function crossingStep(run) {
+  const u = run.age / run.duration;
+  const f = u * u * (3 - 2 * u);
+  return f < 0.25 ? 0 : f < 0.417 ? 1 : f < 0.583 ? 2 : f < 0.75 ? 3 : 4;
+}
+function chapter(stage) {
+  if (stage.expiration) return 'Udånding';
+  if (stage.id === 'hb-binding') return 'Molekyle';
+  if (['oxygen-diffusion', 'co2-diffusion', 'bicarbonate-return', 'alveolus'].includes(stage.id))
+    return 'Gasudveksling';
+  if (stage.blood) return stage.oxygen === 'low' ? 'Til lungerne' : 'Kredsløb';
+  if (stage.region === 'arm') return 'Stofskifte';
+  return 'Indånding';
+}
 export function mountOxygen(
   root,
-  { record, initialLevel = 'easy', resumeSaved = false, save = async () => true, onLevel = () => {} },
+  {
+    record,
+    initialLevel = 'easy',
+    resumeSaved = false,
+    save = async () => true,
+    onLevel = () => {},
+  },
 ) {
   const data = (record.oxygenJourney ??= newOxygenProgress());
   let run = data.active,
@@ -44,7 +78,7 @@ export function mountOxygen(
     preparing = 0;
   const unlock = lockGameViewport(root),
     $ = (selector) => root.querySelector(selector);
-  root.innerHTML = `<section class="oxygen-game blood3d"><canvas tabindex="0" aria-label="Iltens rejse i 3D. Træk eller swipe for at kigge. Brug svarenes knapper til at vælge."></canvas>${gameToolbar({ back: '<a class="back" href="#/">← Tilbage til læringsstier</a>', sound: '<button data-oxygen="sound">Slå lyd til</button>', settings: '<button data-oxygen="settings" aria-label="Spilindstillinger" aria-controls="oxygen-settings" aria-expanded="false">⚙</button>', menu: '<button data-oxygen="menu" aria-label="Vælg niveau">☰</button>' })}<div class="digest-hud"></div><div class="digest-learning" hidden></div><aside class="digest-map" data-oxygen-map></aside><div class="digest-panel"></div><p class="digest-save" role="status"></p><div class="oxygen-announcement" hidden aria-live="polite"></div>${settingsDrawer('oxygen-settings', `<button data-oxygen="settings-close" class="secondary">Luk indstillinger</button><button data-oxygen="pause" aria-pressed="false">Pause</button><label><input type="checkbox" data-oxygen-setting="sound"> Lyd</label><label>Lydstyrke<input type="range" min="0" max="1" step=".05" data-oxygen-setting="volume"></label><p data-oxygen-audio-status>Lyd starter efter dit klik.</p><label>Grafik<select data-oxygen-setting="quality"><option value="auto">Automatisk</option><option value="high">Høj</option><option value="low">Lav belastning</option></select></label><label><input type="checkbox" data-oxygen-setting="motion"> Rolig baggrundsbevægelse</label><button data-oxygen="center">◎ Centrér kamera</button><p>Træk eller swipe for at kigge frem og tilbage. På lærredet kan piletasterne dreje blikket. På svarene flytter venstre/højre fokus; Enter vælger.</p><p>Forstørret undervisningsmodel. Luftvej, celle og molekyler vises ikke i én fælles biologisk målestok.</p>`)}<p class="oxygen-loading" role="status" hidden>Klargør næste afsnit…</p></section>`;
+  root.innerHTML = `<section class="oxygen-game blood3d"><canvas tabindex="0" aria-label="Iltens rejse i 3D. Træk eller swipe for at kigge. Brug svarenes knapper til at vælge."></canvas>${gameToolbar({ back: '<a class="back" href="#/">← Tilbage til læringsstier</a>', sound: '<button data-oxygen="sound">Slå lyd til</button>', settings: '<button data-oxygen="settings" aria-label="Spilindstillinger" aria-controls="oxygen-settings" aria-expanded="false">⚙</button>', menu: '<button data-oxygen="menu" aria-label="Vælg niveau">☰</button>' })}<div class="digest-hud"></div><button hidden class="oxygen-repeat" data-oxygen="repeat">↻ Se igen</button><div class="digest-learning" hidden></div><aside class="digest-map" data-oxygen-map></aside><div class="digest-panel"></div><p class="digest-save" role="status"></p><div class="oxygen-announcement" hidden aria-live="polite"></div>${settingsDrawer('oxygen-settings', `<button data-oxygen="settings-close" class="secondary">Luk indstillinger</button><button data-oxygen="pause" aria-pressed="false">Pause</button><label><input type="checkbox" data-oxygen-setting="sound"> Lyd</label><label>Lydstyrke<input type="range" min="0" max="1" step=".05" data-oxygen-setting="volume"></label><p data-oxygen-audio-status>Lyd starter efter dit klik.</p><label>Grafik<select data-oxygen-setting="quality"><option value="auto">Automatisk</option><option value="high">Høj</option><option value="low">Lav belastning</option></select></label><label><input type="checkbox" data-oxygen-setting="motion"> Rolig baggrundsbevægelse</label><button data-oxygen="center">◎ Centrér kamera</button><p>Træk eller swipe for at kigge frem og tilbage. På lærredet kan piletasterne dreje blikket. På svarene flytter venstre/højre fokus; Enter vælger.</p><p>Forstørret undervisningsmodel. Luftvej, celle og molekyler vises ikke i én fælles biologisk målestok.</p>`)}<p class="oxygen-loading" role="status" hidden>Klargør næste afsnit…</p></section>`;
   $('#oxygen-settings').classList.add('digest-settings');
   const panel = $('.digest-panel'),
     info = $('.digest-learning'),
@@ -146,20 +180,43 @@ export function mountOxygen(
   }
   function learning(stage) {
     if (feedback) return { title: 'Prøv igen', text: feedback, error: true };
+    if (run.phase === 'animation' && run.mode === 'oxygen-diffusion') {
+      const [title, text] = barrierNotes[crossingStep(run)];
+      return { title, text };
+    }
     let text = stage.note;
+    if (run.phase === 'question') {
+      text =
+        {
+          'oxygen-diffusion':
+            'Sammenlign iltens partialtryk (pO₂) i alveolen og det tilstrømmende venøse blod.',
+          mucus: 'Følg den turkise bakterie i slimlaget. Sammenlign dens retning med luftens.',
+          'tissue-oxygen':
+            'Muskelceller bruger ilt. Iltens partialtryk er derfor lavere i vævet end i blodet.',
+          'co2-diffusion': 'CO₂ har nu et højere partialtryk i blodet end i alveoleluften.',
+        }[stage.id] || text;
+    }
     if (stage.id === 'trachea' && run.mode === 'mucociliary' && run.phase === 'animation')
       text = run.age / run.duration > 0.53 ? LEARNING.opposite : LEARNING.mucociliary;
     if (['bicarbonate', 'bicarbonate-return'].includes(stage.id))
       text +=
         ' CO₂ + H₂O ⇌ H⁺ + HCO₃⁻. Omdannelsen sker især i erytrocytterne; hydrogencarbonat transporteres hovedsageligt i plasma.';
     if (stage.id === 'out_trachea') text = LEARNING.expirationMucus;
+    if (stage.id === 'nose' && run.motion !== false)
+      text = 'De lyse spor viser luftstrømmen. Blå bliver til gylden, når luften opvarmes. ' + text;
     if (run.phase === 'animation' && stage.task)
       text = oxygenQuestion({ ...run, phase: 'question' })?.why || stage.note;
     return { title: anatomicalName(stage, run.level), text };
   }
   function renderInfo(stage) {
     if (examActive) return;
-    if (run.phase === 'travel') return;
+    if (run.phase === 'travel') {
+      const from = oxygenRoute(run)[run.fromIndex];
+      info.hidden = false;
+      info.classList.remove('oxygen-feedback');
+      info.innerHTML = `<div><strong class="digest-point-title">Fra ${esc(from.da)}</strong><span class="digest-explanation">${esc(from.id === 'outside' ? stage.note : from.id === 'mainbronchus' ? stage.note : from.note)}</span></div>`;
+      return;
+    }
     const point = learning(stage);
     data.learningCurrent = {
       key: stage.id,
@@ -169,13 +226,23 @@ export function mountOxygen(
     };
     info.hidden = false;
     info.innerHTML = `<span class="oxygen-gas-icon" aria-hidden="true">${run.gas === 'oxygen' ? (run.oxygenUsed ? 'Nyt CO₂' : 'O₂') : run.gas === 'bicarbonate' ? 'HCO₃⁻' : 'CO₂'}</span><div><strong class="digest-point-title">${esc(point.title)}</strong><span class="digest-explanation">${esc(point.text)}</span></div>`;
+    if (
+      stage.id === 'oxygen-diffusion' &&
+      !point.error &&
+      (run.phase === 'question' || crossingStep(run) === 0)
+    )
+      info.lastElementChild.insertAdjacentHTML(
+        'beforeend',
+        '<div class="oxygen-gradient"><span>Alveole ≈ 13,3</span><span>Venøst blod ≈ 5,3</span></div><small>pO₂ i kPa · eksempel i hvile ved havniveau</small>',
+      );
+    info.scrollTop = 0;
     info.classList.toggle('oxygen-feedback', !!point.error);
   }
   function renderHUD(stage) {
     hud.hidden = !playing;
     const route = oxygenRoute(run),
       n = run.visited.length;
-    hud.innerHTML = `<div><strong>${run.gas === 'oxygen' ? (run.oxygenUsed ? 'Ilten er brugt · nyt perspektiv' : 'Du følger O₂') : run.gas === 'bicarbonate' ? 'CO₂ transporteres som HCO₃⁻' : 'Du følger et nyt CO₂-molekyle'}</strong><h1>${run.phase === 'travel' ? 'På vej til ' : ''}${esc(anatomicalName(stage, run.level))}</h1><span>${esc(OXYGEN_LEVELS[run.level].name)} · ${run.points} point</span></div><div class="oxygen-progress"><span class="oxygen-lives" aria-label="${run.lives} af 2 liv">${'♥'.repeat(run.lives)}${'♡'.repeat(2 - run.lives)}</span><div class="blood-progress" role="progressbar" aria-label="Rejsens fremdrift" aria-valuemin="0" aria-valuemax="${route.length}" aria-valuenow="${n}"><span style="width:${(n / route.length) * 100}%"></span></div><small>${n}/${route.length}</small></div>`;
+    hud.innerHTML = `<div><strong>${chapter(stage)} · ${run.gas === 'oxygen' ? (run.oxygenUsed ? 'Ilten er brugt · nyt perspektiv' : 'Du følger O₂') : run.gas === 'bicarbonate' ? 'CO₂ transporteres som HCO₃⁻' : 'Du følger et nyt CO₂-molekyle'}</strong><h1>${run.phase === 'travel' ? 'På vej til ' : ''}${esc(anatomicalName(stage, run.level))}</h1><span>${esc(OXYGEN_LEVELS[run.level].name)} · ${run.points} point</span></div><div class="oxygen-progress"><span class="oxygen-lives" aria-label="${run.lives} af 2 liv">${'♥'.repeat(run.lives)}${'♡'.repeat(2 - run.lives)}</span><div class="blood-progress" role="progressbar" aria-label="Rejsens fremdrift" aria-valuemin="0" aria-valuemax="${route.length}" aria-valuenow="${n}"><span style="width:${(n / route.length) * 100}%"></span></div><small>${n}/${route.length}</small></div>`;
     const region = stage.region,
       x =
         region === 'arm'
@@ -212,6 +279,11 @@ export function mountOxygen(
       announcement.innerHTML = `<h2>Nu skifter rejsen til CO₂</h2><p>${esc(LEARNING.switch)}</p>`;
     panel.className = 'digest-panel digest-compact';
     panel.dataset.stage = stage.id;
+    const repeat = $('.oxygen-repeat');
+    repeat.hidden = !(
+      run.phase === 'animation' &&
+      ['oxygen-diffusion', 'hb-binding', 'tissue-oxygen', 'co2-diffusion'].includes(run.mode)
+    );
     panel.hidden = !['question', 'retry'].includes(run.phase);
     if (run.phase === 'question') {
       const q = oxygenQuestion(run);
@@ -280,6 +352,7 @@ export function mountOxygen(
     const token = ++preparing;
     loading = true;
     sync();
+    // Signal preparation immediately. Only the visual notice is delayed.
     $('.oxygen-loading').hidden = false;
     try {
       await world?.prepare(run);
@@ -316,10 +389,12 @@ export function mountOxygen(
       ':' +
       run.phase +
       ':' +
-      (run.mode === 'mucociliary' && run.age / run.duration > 0.53);
+      (run.mode === 'oxygen-diffusion' && run.phase === 'animation'
+        ? crossingStep(run)
+        : run.mode === 'mucociliary' && run.age / run.duration > 0.53);
     if (key !== lastUI) {
       lastUI = key;
-      if (run.phase === 'animation' && run.mode === 'mucociliary')
+      if (run.phase === 'animation' && ['mucociliary', 'oxygen-diffusion'].includes(run.mode))
         renderInfo(oxygenRoute(run)[run.index]);
     }
   }
@@ -334,6 +409,7 @@ export function mountOxygen(
     panel.innerHTML = `<h2>3D kunne ikke vises</h2><p>${esc(error.message || String(error))}</p><p>Din gemte rejse bevares. Prøv at genindlæse eller åbne i en browser med WebGL 2.</p><button data-oxygen="reload">Genindlæs</button><a href="#/">Tilbage til læringsstier</a>`;
   }
   function menu() {
+    $('.oxygen-repeat').hidden = true;
     playing = false;
     examActive = false;
     userPaused = false;
@@ -346,7 +422,7 @@ export function mountOxygen(
     panel.hidden = false;
     panel.inert = false;
     panel.className = 'digest-panel oxygen-menu';
-    panel.innerHTML = `<p class="oxygen-eyebrow">ET SAMMENHÆNGENDE 3D-LÆRINGSSPIL</p><h1>${esc(OXYGEN_TITLE)}</h1><p>Bliv et O₂-molekyle. Oplev luftvejenes rensning, alveolerne og hæmoglobin. Aflever ilt i vævet, og følg et nyt CO₂-molekyle hele vejen ud.</p><div class="oxygen-levels">${Object.values(
+    panel.innerHTML = `<p class="oxygen-eyebrow">ANATOMI OG FYSIOLOGI · 1. SEMESTER</p><h1>${esc(OXYGEN_TITLE)}</h1><p>Følg O₂ til en muskelcelle og et nyt CO₂-molekyle tilbage til luften.</p><p>Du bevæger dig automatisk. Træk for at se dig omkring, og vælg vej på knapperne. Du kan holde pause under ⚙.</p><div class="oxygen-levels">${Object.values(
       OXYGEN_LEVELS,
     )
       .map(
@@ -418,13 +494,10 @@ export function mountOxygen(
       if (held() || run.phase !== 'question') return;
       const selectedOption = options[Number(b.dataset.oxygenChoice)];
       if (!selectedOption) return;
-      const priorStage = oxygenRoute(run)[run.index],
-        result = answerOxygen(run, selectedOption.key);
+      const result = answerOxygen(run, selectedOption.key);
       if (!result.accepted) return;
       if (result.correct) {
         feedback = '';
-        info.hidden = false;
-        info.innerHTML = `<div><strong class="digest-point-title">${esc(anatomicalName(priorStage, run.level))}</strong><span class="digest-explanation">${esc(result.why)}</span></div>`;
         audio.effect();
         await changePhase();
       } else {
@@ -496,6 +569,14 @@ export function mountOxygen(
         userPaused = !userPaused;
         sync();
         await store();
+        break;
+      case 'repeat':
+        if (!held() && run.phase === 'animation' && !b.hidden) {
+          run.age = 0;
+          world.center();
+          renderInfo(oxygenRoute(run)[run.index]);
+          await store();
+        }
         break;
       case 'center':
         world?.center();

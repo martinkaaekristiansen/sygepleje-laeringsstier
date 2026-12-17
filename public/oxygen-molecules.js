@@ -90,6 +90,16 @@ export function buildHemoglobin() {
       [-0.32, -0.32, 0.035],
       [0.32, -0.32, 0],
     ];
+  // A stylised globular protein surface; binding coordinates stay fixed.
+  const surface = geometry.attributes.position;
+  for (let i = 0; i < surface.count; i++) {
+    const v = V().fromBufferAttribute(surface, i);
+    v.multiplyScalar(
+      1 + 0.1 * Math.sin(v.x * 25) * Math.sin(v.y * 24) + 0.052 * Math.cos(v.z * 35 + v.y * 12),
+    );
+    surface.setXYZ(i, v.x, v.y, v.z);
+  }
+  geometry.computeVertexNormals();
   positions.forEach((p, i) => {
     const center = V(...p),
       material = new T.MeshStandardMaterial({
@@ -98,6 +108,7 @@ export function buildHemoglobin() {
       }),
       lobe = new T.Mesh(geometry, material);
     lobe.position.copy(center);
+    lobe.rotation.z = i * 1.35;
     group.add(lobe);
     lobes.push(lobe);
     const outward = V(center.x, center.y, 0.7).normalize(),

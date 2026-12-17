@@ -168,17 +168,18 @@ export const RETURN_BLOOD = [
   'parterioles',
 ].map((k) => vessel(k, k, 'low'));
 export const LEARNING = {
-  nose: 'Næsehulen opvarmer, fugter og renser indåndingsluften. Slim og cilier hjælper med at fjerne partikler.',
+  nose: 'Næsemuslingerne øger kontakten med den varme, fugtige slimhinde. Slim fanger støv, som cilier fører mod svælget.',
   mucociliary:
     'Cilierne i luftvejene bevæger slim med fangede bakterier og støvpartikler op mod svælget. Det kaldes mucociliær transport.',
   opposite: 'Læg mærke til, at slimen bevæger sig modsat den luft, du følger ned mod lungerne.',
   expirationMucus:
     'Cilierne transporterer hele tiden slim mod svælget – både under indånding og udånding.',
   oxygenDiffusion:
-    'Ilt diffunderer fra alveolerne til blodet, fordi iltens partialtryk er højere i alveolerne.',
+    'O₂ bevæger sig tilfældigt begge veje. Højere iltpartialtryk i alveolen giver nettodiffusion til blodet uden brug af ATP.',
   hemoglobin:
-    'Hæmoglobin i de røde blodlegemer binder ilt. Ét hæmoglobinmolekyle kan binde op til fire O₂-molekyler.',
-  tissue: 'Ilt diffunderer fra blodet til vævet, fordi iltens partialtryk er lavere i vævet.',
+    'Hæmoglobin i en erytrocyt kan binde op til fire O₂. En lille del af blodets ilt er opløst i blodet.',
+  tissue:
+    'Cellerne forbruger O₂. Det lave iltpartialtryk i vævet fremmer diffusion fra blodet, og hæmoglobin afgiver ilt.',
   switch:
     'Ilten er afleveret og bruges i cellens energiomsætning. Du følger nu et nyt CO₂-molekyle, som dannes ved nedbrydning af næringsstoffer. O₂ bliver ikke direkte til CO₂.',
   carbon:
@@ -220,7 +221,7 @@ export const TASKS = {
     'Hvor binder iltmolekylet sig i hæmoglobin?',
     'Til jern i en hæmgruppe',
     ['Til erytrocyttens cellemembran', 'Til enzymer i plasma'],
-    LEARNING.hemoglobin,
+    'O₂ binder reversibelt til Fe²⁺ i hæm. Her fyldes alle fire pladser, men de kan også stå tomme.',
     'hb-binding',
     8,
   ),
@@ -285,7 +286,15 @@ export function oxygenRoute(run = { entry: 'nose', exit: 'nose', side: 'right' }
       demonstration: undefined,
       automatic: s.id === 'alveolus' ? 'expiration' : undefined,
       seconds: s.id === 'alveolus' ? 6 : undefined,
-      note: s.id === 'trachea' ? LEARNING.expirationMucus : s.note,
+      note:
+        {
+          trachea: LEARNING.expirationMucus,
+          alveolus:
+            'Lungerne trækker sig elastisk sammen, når mellemgulvet slapper af. Trykket stiger, og luft strømmer ud.',
+          mainbronchus: 'De to hovedbronchier fører udåndingsluft fra lungerne til luftrøret.',
+          pharynx: 'Fra svælget kan udåndingsluften fortsætte gennem næsen eller munden.',
+          larynx: 'CO₂ følger udåndingsluften mellem stemmefolderne mod svælget.',
+        }[s.id] || s.note,
     }));
   const exit = run.exit || run.entry;
   return [
@@ -294,7 +303,7 @@ export function oxygenRoute(run = { entry: 'nose', exit: 'nose', side: 'right' }
       'Uden for ansigtet',
       'O₂ i omgivelserne',
       'head',
-      'Du er et iltmolekyle. Både næsen og munden er en korrekt indgang.',
+      'Mellemgulvet sænkes. Trykket i lungerne falder, og luft strømmer ind. Vælg næse eller mund.',
     ),
     entrance,
     ...airway,
@@ -390,7 +399,7 @@ function reusedBloodDistractor(run, next) {
 export function oxygenQuestion(run) {
   const route = oxygenRoute(run),
     s = route[run.index];
-  if (!s || s.id==='out_entry') return null;
+  if (!s || s.id === 'out_entry') return null;
   if (s.task)
     return {
       id: s.id,
@@ -491,7 +500,7 @@ export function oxygenQuestion(run) {
     (s.id === 'pharynx'
       ? { da: 'Spiserøret', la: 'Oesophagus' }
       : s.expiration
-        ? route[run.index-1]
+        ? route[run.index - 1]
         : s.blood
           ? {
               da:
@@ -500,7 +509,11 @@ export function oxygenQuestion(run) {
                   : 'Øvre hulvene (genvej uden om vævet)',
               la: s.oxygen === 'low' ? 'Aorta' : 'Vena cava superior',
             }
-          : { da: 'Spiserøret', la: 'Oesophagus' });
+          : ['larynx', 'bronchus', 'bronchiole', 'terminal', 'respiratory', 'duct', 'sac'].includes(
+                s.id,
+              )
+            ? route[run.index - 1]
+            : { da: 'Spiserøret', la: 'Oesophagus' });
   const why =
     s.id === 'pharynx'
       ? 'Indåndingsluften går gennem larynx til trachea. Oesophagus leder føde mod mavesækken.'
@@ -521,6 +534,22 @@ export function oxygenQuestion(run) {
 }
 const exam = (id, prompt, correct, a, b, why) => ({ id, prompt, options: [correct, a, b], why });
 const basePool = [
+  exam(
+    'gradient',
+    'Hvad sker der med nettodiffusionen af O₂, hvis iltpartialtrykket er ens på begge sider?',
+    'Den bliver nul, men molekyler bevæger sig stadig',
+    'Alle molekyler stopper',
+    'O₂ pumpes nu aktivt ind i blodet',
+    'Ved samme partialtryk passerer i gennemsnit lige mange O₂-molekyler hver vej.',
+  ),
+  exam(
+    'oedema',
+    'Væske øger afstanden mellem luft og blod. Hvad sker der ved samme partialtryksforskel og areal?',
+    'Mindre ilt diffunderer pr. sekund',
+    'Mere ilt diffunderer pr. sekund',
+    'Hæmoglobin begynder at pumpe ilt',
+    'En tynd barriere letter diffusion. Ved lungeødem kan den øgede afstand hæmme iltoptagelsen.',
+  ),
   exam(
     'entry',
     'Hvilke indgange kan indåndingsluft bruge?',
