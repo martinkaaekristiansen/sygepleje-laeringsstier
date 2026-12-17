@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import * as T from '../public/three.module.min.js';
 import { createOxygenNetwork, HEAD_ORIGIN, alveolarLandmarks } from '../public/oxygen-network.js';
 import { buildSwallowAnatomy } from '../public/digestion-swallow.js';
-import { newOxygenRun } from '../public/oxygen-engine.js';
+import { chamberPlan, chamberGeometry, chamberFeatures } from '../public/journey-chambers.js';
+import { valveOpening } from '../public/journey-physiology.js';
+import { mountValveSeats, fitPorts } from '../public/oxygen-heart.js';
+import { oxygenQuestion, oxygenRoute } from '../public/oxygen-data.js';
+import { newOxygenRun, advanceOxygen, answerOxygen } from '../public/oxygen-engine.js';
 const n = createOxygenNetwork();
 test('both airways, both hearts and the capillary circulation have connected endpoints', () => {
   for (const side of ['right', 'left']) {
@@ -98,7 +102,7 @@ test('route cameras stay finite and every branching combination remains one cont
     for (const side of ['right', 'left'])
       for (const exit of ['nose', 'mouth']) {
         const r = n.routeFor({ ...newOxygenRun('hard'), entry, side, exit });
-        assert.equal(Object.keys(r.stations).length, 58);
+        assert.equal(Object.keys(r.stations).length, 59);
         let prior = r.at(0);
         for (let d = 0.12; d < r.length; d += 0.12) {
           const p = r.at(d);
@@ -146,4 +150,67 @@ test('pharynx, glottis and trachea stay in the median plane down to the carina',
     for (let i = 1; i < points.length; i++) assert(points[i].y < points[i - 1].y, id);
   }
   assert(n.parts.get('trachea').path.getPointAt(1).equals(n.junction.parent.getPointAt(0)));
+});
+
+test('each ventricular valve sits on its port axis with the correct number of leaflets', () => {
+  for (const id of ['lv', 'rv']) {
+    const def = n.hearts[id],
+      { stage, native } = def;
+    const geometry = chamberGeometry(stage);
+    fitPorts(geometry, def);
+    const features = chamberFeatures(
+      new T.Group(),
+      stage,
+      { parent: native, branches: [] },
+      geometry,
+    );
+    mountValveSeats(features, stage);
+    const plan = chamberPlan(stage);
+    for (const [index, valve] of [plan.inletValve, plan.exitValve].entries()) {
+      const mesh = features.group.getObjectByName(valve.id);
+      const port = plan.ports[index],
+        axis = port.b.clone().sub(port.a).normalize();
+      const delta = mesh.position.clone().divideScalar(stage.radius).sub(port.a);
+      assert(delta.cross(axis).length() < 0.001, valve.id + ' is off-centre');
+      assert(new T.Vector3(0, 0, -1).applyQuaternion(mesh.quaternion).dot(axis) > 0.999);
+      assert.equal(
+        mesh.children.filter((c) => c.name.startsWith('leaflet-')).length,
+        valve.id === 'mitral' ? 2 : 3,
+      );
+      assert(mesh.getObjectByName('valve-seat-' + valve.id));
+    }
+  }
+});
+test('all four valves are fully open when the camera travels through their centres', () => {
+  const run = newOxygenRun('hard'),
+    crossed = [];
+  for (let i = 0; i < 300 && run.phase !== 'exam'; i++) {
+    if (run.phase === 'question') {
+      advanceOxygen(run, 1.73);
+      answerOxygen(run, oxygenQuestion(run).options.find((o) => o.correct).key);
+      continue;
+    }
+    if (run.phase === 'travel' && run.valveDuration) {
+      const id = oxygenRoute(run)[run.fromIndex].id;
+      const def = n.hearts[['mitral', 'aorticValve'].includes(id) ? 'lv' : 'rv'];
+      const { inletValve, exitValve } = chamberPlan(def.stage);
+      const inlet = inletValve.id === id;
+      const valve = inlet ? inletValve : exitValve;
+      assert.equal(valve.id, id);
+      const centre = def.native.getPointAt(inlet ? 0.1 : 0.73).applyMatrix4(def.matrix);
+      const path = n.routeFor(run);
+      let nearest = Infinity;
+      advanceOxygen(run, run.valveWait);
+      for (let j = 0; j < 120; j++) {
+        advanceOxygen(run, run.valveDuration / 120);
+        const point = path.at(path.position(run).distance);
+        nearest = Math.min(nearest, point.distanceTo(centre));
+        assert.equal(valveOpening(valve, run.worldTime), 1, id);
+      }
+      assert(nearest < 0.03 * def.stage.radius * def.scale, id + ' misses centre by ' + nearest);
+      crossed.push(id);
+    }
+    advanceOxygen(run, run.duration - run.age);
+  }
+  assert.deepEqual(crossed, ['mitral', 'aorticValve', 'tricuspid', 'pulmonaryValve']);
 });

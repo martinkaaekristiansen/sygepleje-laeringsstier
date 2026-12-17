@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import { bloodStructure, oxygenRoute } from './oxygen-data.js';
-import { visualAnatomy, anatomyCurves } from './journey-3d-anatomy.js';
+import { visualAnatomy } from './journey-3d-anatomy.js';
+import { cardiacPath } from './oxygen-heart.js';
 import { chamberPlan } from './journey-chambers.js';
 import { anatomicalCameraFrames } from './digestion-camera-frames.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
@@ -31,8 +32,8 @@ function transformedCurve(source, matrix) {
 function heartPair(left) {
   const atrial = visualAnatomy(bloodStructure(left ? 'la' : 'ra')),
     ventricular = visualAnatomy(bloodStructure(left ? 'lv' : 'rv'));
-  const a = anatomyCurves(atrial).parent,
-    v = anatomyCurves(ventricular).parent,
+  const a = cardiacPath(atrial),
+    v = cardiacPath(ventricular),
     scale = 0.65;
   const direction = V(left ? 0.12 : -0.12, -1, 0.22).normalize(),
     qa = new T.Quaternion().setFromUnitVectors(a.getTangentAt(1), direction),
@@ -183,13 +184,31 @@ export function createOxygenNetwork() {
         blood: 'pvenules',
       },
     );
-    add(side + ':pv', [P(20, 39, 7), P(13, 40, 8), hearts.la.path.getPointAt(0)], 1.25, 'vein', {
-      blood: 'pv',
-    });
-    add(side + ':pa', [[-2, 43, 4], P(12, 45, 2), P(26, 44, 1)], 1.25, 'artery', { blood: 'pa' });
+    add(
+      side + ':pv',
+      [
+        P(20, 39, 7),
+        P(13, 40, 9.5),
+        P(9, 43, 11),
+        hearts.la.path.getPointAt(0).addScaledVector(hearts.la.path.getTangentAt(0), -3.1),
+        hearts.la.path.getPointAt(0),
+      ],
+      1.25,
+      'vein',
+      {
+        blood: 'pv',
+      },
+    );
+    add(
+      side + ':pa',
+      [[-2, 43, 4], [-2, 45.2, 4.7], P(4, 47, 5.4), P(12, 45, 2), P(26, 44, 1)],
+      1.25,
+      'artery',
+      { blood: 'pa' },
+    );
     add(
       side + ':parterioles',
-      [P(26, 44, 1), P(33, 43, 1.2), cap.path.getPointAt(0)],
+      [P(26, 44, 1), P(32, 43, 0), P(34.15, 42, 0.35), cap.path.getPointAt(0)],
       0.7,
       'arteriole',
       { blood: 'parterioles' },
@@ -197,7 +216,20 @@ export function createOxygenNetwork() {
   }
   const out = hearts.lv.path.getPointAt(1),
     rightOut = hearts.rv.path.getPointAt(1);
-  add('aorta', [out, [8, 45, -1], [4, 49, -4], [-8, 47, -3]], 2.1, 'artery', { blood: 'aorta' });
+  add(
+    'aorta',
+    [
+      out,
+      out.clone().addScaledVector(hearts.lv.path.getTangentAt(1), 4.3),
+      [11, 39, -10],
+      [8, 46, -7],
+      [2, 49, -4],
+      [-8, 47, -3],
+    ],
+    2.1,
+    'artery',
+    { blood: 'aorta' },
+  );
   add(
     'arteries',
     [
@@ -254,10 +286,72 @@ export function createOxygenNetwork() {
     'vein',
     { blood: 'veins' },
   );
-  add('svc', [[-12, 42, 8], [-6, 44, 7], hearts.ra.path.getPointAt(0)], 1.7, 'vein', {
-    blood: 'svc',
-  });
-  add('trunk', [rightOut, [-3, 40, 4], [-2, 43, 4]], 1.7, 'artery', { blood: 'trunk' });
+  add(
+    'svc',
+    [
+      [-12, 42, 8],
+      [-1, 48, 7],
+      [6.4, 47, 2],
+      hearts.ra.path.getPointAt(0).addScaledVector(hearts.ra.path.getTangentAt(0), -3.2),
+      hearts.ra.path.getPointAt(0),
+    ],
+    1.7,
+    'vein',
+    {
+      blood: 'svc',
+    },
+  );
+  add(
+    'trunk',
+    [
+      rightOut,
+      rightOut.clone().addScaledVector(hearts.rv.path.getTangentAt(1), 3.7),
+      [-2, 35, 0],
+      [-2, 40, 3],
+      [-2, 43, 4],
+    ],
+    1.7,
+    'artery',
+    { blood: 'trunk' },
+  );
+  // The neighbouring vessel meshes use the same tangent and calibre at
+  // each shared cut. This prevents a slanted wall from crossing the lumen.
+  function join(a, b) {
+    const first = a.path.points,
+      second = b.path.points;
+    const axis = a.path.getTangentAt(1).add(b.path.getTangentAt(0)).normalize();
+    const length = Math.min(
+      2,
+      first.at(-2).distanceTo(first.at(-1)) * 0.36,
+      second[0].distanceTo(second[1]) * 0.36,
+    );
+    first.splice(-1, 0, first.at(-1).clone().addScaledVector(axis, -length));
+    second.splice(1, 0, second[0].clone().addScaledVector(axis, length));
+    a.path.updateArcLengths();
+    b.path.updateArcLengths();
+    a.endRadius = b.startRadius = Math.min(a.radius, b.radius);
+  }
+  const system = [
+    'aorta',
+    'arteries',
+    'arterioles',
+    'systemic-capillary',
+    'venules',
+    'veins',
+    'svc',
+  ];
+  for (let i = 1; i < system.length; i++) join(parts.get(system[i - 1]), parts.get(system[i]));
+  for (const side of ['left', 'right']) {
+    const vessel = (id) => parts.get(side + ':' + id);
+    join(vessel('pa'), vessel('parterioles'));
+    join(vessel('pvenules'), vessel('pv'));
+    vessel('pa').startRadius = parts.get('trunk').endRadius = 1.28;
+    vessel('parterioles').endRadius = vessel('pvenules').startRadius = 0.52;
+    vessel('pv').endRadius = hearts.la.stage.radius * hearts.la.scale * 0.4;
+  }
+  parts.get('svc').endRadius = hearts.ra.stage.radius * hearts.ra.scale * 0.4;
+  parts.get('aorta').startRadius = hearts.lv.stage.radius * hearts.lv.scale * 0.38;
+  parts.get('trunk').startRadius = hearts.rv.stage.radius * hearts.rv.scale * 0.38;
   const tissue = {
     capillary: parts.get('systemic-capillary').path.getPointAt(0.52),
     cell: V(-35.65, 16, 7.1),
@@ -265,7 +359,7 @@ export function createOxygenNetwork() {
     observer: V(-34.65, 16.45, 8.6),
   };
   function routeFor(run) {
-    const key = [run.entry, run.side, run.exit || run.entry].join(':');
+    const key = [run.level, run.guidedRoute, run.entry, run.side, run.exit || run.entry].join(':');
     if (paths.has(key)) return paths.get(key);
     const steps = oxygenRoute(run),
       segments = [],
@@ -300,6 +394,7 @@ export function createOxygenNetwork() {
     };
     // Pause just inside the lips, before the dental arches.
     const entrance = (id) => (id === 'mouth' ? 0.145 : 0.43);
+    const exitView = (run.exit || run.entry) === 'mouth' ? 0.64 : 0.59;
     const A = (id) => air.get(run.side + ':' + id),
       B = (id) => parts.get(run.side + ':' + id),
       H = (id) => ({ id, path: hearts[id].path });
@@ -329,14 +424,15 @@ export function createOxygenNetwork() {
           continue;
         case 'mucus':
           append(parts.get('trachea'), 0.82, 0.91);
-          break;
-        case 'mainbronchus':
           append(parts.get('trachea'), 0.91, 1);
           append({ id: 'carina', path: junctionParent }, 0, 0.76);
           break;
-        case 'bronchus':
+        case 'mainbronchus':
           append({ id: 'carina', path: junctionParent }, 0.76, 1);
-          append(A('mainbronchus'));
+          append(A('mainbronchus'), 0, 0.52);
+          break;
+        case 'bronchus':
+          append(A('mainbronchus'), 0.52, 1);
           append(A('bronchus'), 0, 0.58);
           break;
         case 'bronchiole':
@@ -400,7 +496,10 @@ export function createOxygenNetwork() {
           append(H('lv'), 0.62, 0.87);
           critical = length;
           append(H('lv'), 0.87, 1);
-          append(parts.get('aorta'));
+          append(parts.get('aorta'), 0, run.guidedRoute && run.level === 'hard' ? 0.55 : 1);
+          break;
+        case 'arch':
+          append(parts.get('aorta'), 0.55, 1);
           break;
         case 'arteries':
           append(parts.get('arteries'));
@@ -412,10 +511,8 @@ export function createOxygenNetwork() {
           append(parts.get('systemic-capillary'), 0, 0.43);
           break;
         case 'tissue-oxygen':
-          start = length;
           pointTo(tissue.observer, 'tissue-view');
-          stations[stage.id] = { start, end: length };
-          continue;
+          break;
         case 'metabolism':
         case 'perspective':
         case 'tissue-carbon':
@@ -508,10 +605,10 @@ export function createOxygenNetwork() {
           append(parts.get('pharynx'), 1, 0);
           break;
         case 'out_entry':
-          append(parts.get(run.exit || run.entry), 1, entrance(run.exit || run.entry));
+          append(parts.get(run.exit || run.entry), 1, exitView);
           break;
         case 'exterior':
-          append(parts.get(run.exit || run.entry), entrance(run.exit || run.entry), 0);
+          append(parts.get(run.exit || run.entry), exitView, 0);
           pointTo(V(0, 95, 24), 'exhaled');
           break;
       }
@@ -566,7 +663,11 @@ export function createOxygenNetwork() {
               distance: T.MathUtils.lerp(
                 station.critical,
                 to,
-                T.MathUtils.smoothstep((t - run.valveDuration) / 2.2, 0, 1),
+                T.MathUtils.smoothstep(
+                  (t - run.valveDuration) / (run.duration - run.valveWait - run.valveDuration),
+                  0,
+                  1,
+                ),
               ),
             };
           }
@@ -601,6 +702,7 @@ export function createOxygenNetwork() {
     routeFor,
     stagePart(stage, run) {
       const id = stage.anatomy || stage.id;
+      if (id === 'arch') return parts.get('aorta');
       if (id === 'mucus') return parts.get('trachea');
       if (air.has(run.side + ':' + id)) return air.get(run.side + ':' + id);
       if (

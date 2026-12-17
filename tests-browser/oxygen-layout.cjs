@@ -22,7 +22,7 @@ const { base, launch, seed, state, saved } = require('./oxygen-fixtures.cjs');
     ]) {
       await page.setViewportSize({ width, height });
       for (const stage of ['pharynx', 'hb-binding', 'co2-diffusion']) {
-        await seed(page, { stage });
+        await seed(page, { stage, level: stage === 'hb-binding' ? 'medium' : 'hard' });
         await page.waitForTimeout(300);
         const r = await page.evaluate(() => {
           const q = (s) => {

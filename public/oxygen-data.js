@@ -10,10 +10,10 @@ export const OXYGEN_LEVELS = Object.fromEntries(
       name: l.name,
       description:
         id === 'easy'
-          ? 'Danske navne · samme komplette O₂- og CO₂-rejse.'
+          ? 'Danske navne og hjertets to halvdele.'
           : id === 'medium'
-            ? 'Danske og latinske navne · samme fysiologiske rejse.'
-            : 'Primært latinske navne og flere anatomiske vejvalg.',
+            ? 'Dansk og latin, hjertekamre og lungekar.'
+            : 'Latin, terminale bronkioler, klapper og aortabuen.',
     },
   ]),
 );
@@ -43,17 +43,17 @@ export const AIRWAY_NODES = [
   ),
   node(
     'mainbronchus',
-    'Hovedbronchus',
+    'Hovedbronkie',
     'Bronchus principalis',
     'lung',
-    'Højre og venstre hovedbronchus er begge normale luftveje. Vælg den lunge, du vil følge.',
+    'Højre og venstre hovedbronkie er begge normale luftveje. Vælg den lunge, du vil følge.',
   ),
   node(
     'bronchus',
-    'Bronchierne',
+    'Bronkierne',
     'Bronchi',
     'lung',
-    'Bronchiernes væg har bruskplader, glat muskulatur, slim og cilier.',
+    'Bronkiernes væg har bruskplader, glat muskulatur, slim og cilier.',
   ),
   node(
     'bronchiole',
@@ -112,6 +112,7 @@ const names = {
   lv: ['Venstre hjertekammer', 'Ventriculus sinister'],
   aorticValve: ['Aortaklappen', 'Valva aortae'],
   aorta: ['Hovedpulsåren', 'Aorta'],
+  arch: ['Aortabuen', 'Arcus aortae'],
   arteries: ['Arterier', 'Arteriae'],
   arterioles: ['Arterioler', 'Arteriolae'],
   capillaries: ['Vævskapillærer', 'Vasa capillaria systemica'],
@@ -137,7 +138,7 @@ const vessel = (key, id = key, oxygen = 'high') =>
       ? 'heart'
       : ['capillaries', 'venules', 'veins', 'arteries', 'arterioles'].includes(key)
         ? 'arm'
-        : ['aorta', 'svc', 'trunk'].includes(key)
+        : ['aorta', 'arch', 'svc', 'trunk'].includes(key)
           ? 'chest'
           : 'lung',
     blood[key].note,
@@ -291,7 +292,7 @@ export function oxygenRoute(run = { entry: 'nose', exit: 'nose', side: 'right' }
           trachea: LEARNING.expirationMucus,
           alveolus:
             'Lungerne trækker sig elastisk sammen, når mellemgulvet slapper af. Trykket stiger, og luft strømmer ud.',
-          mainbronchus: 'De to hovedbronchier fører udåndingsluft fra lungerne til luftrøret.',
+          mainbronchus: 'De to hovedbronkier fører udåndingsluft fra lungerne til luftrøret.',
           pharynx: 'Fra svælget kan udåndingsluften fortsætte gennem næsen eller munden.',
           larynx: 'CO₂ følger udåndingsluften mellem stemmefolderne mod svælget.',
         }[s.id] || s.note,
@@ -312,7 +313,13 @@ export function oxygenRoute(run = { entry: 'nose', exit: 'nose', side: 'right' }
     }),
     physiology('hb-binding', 'Hæmoglobin binder ilt', LEARNING.hemoglobin, { task: 'hb-binding' }),
     vessel('pcapillaries', 'pcap-oxygen'),
-    ...OUTBOUND_BLOOD,
+    ...(run.guidedRoute && run.level === 'hard'
+      ? OUTBOUND_BLOOD.flatMap((s) =>
+          s.id === 'aorta'
+            ? [{ ...s, da: 'Den opadstigende aorta', la: 'Aorta ascendens' }, vessel('arch')]
+            : s,
+        )
+      : OUTBOUND_BLOOD),
     physiology('tissue-oxygen', 'Ilt til vævet', LEARNING.tissue, {
       task: 'tissue-oxygen',
       region: 'arm',
@@ -396,7 +403,199 @@ function reusedBloodDistractor(run, next) {
     why: choice.wrong.explanation,
   };
 }
+// The blood game begins in the aorta. Start the very same cycle immediately
+// downstream of the pulmonary exchange and finish at the next exchange.
+function bloodDecisions(level) {
+  const { steps, choices } = BLOOD_LEVELS[level];
+  const cycle = steps.slice(1);
+  const pivot = cycle.findIndex((s) => ['lungs', 'pcapillaries'].includes(s.id));
+  const order = [...cycle.slice(pivot + 1), ...cycle.slice(0, pivot + 1)];
+  const stations = { left: 'la', right: 'ra', cava: 'svc', ascending: 'aorta', rpa: 'pa' };
+  let previous = 'pcap-oxygen';
+  const decisions = {};
+  for (const s of order) {
+    decisions[previous] = { ...s, wrong: choices.find((c) => c.correct === s.id).wrong };
+    previous = s.id === 'capillaries' ? 'bicarbonate' : stations[s.id] || s.id;
+  }
+  return decisions;
+}
+const bloodChoices = Object.fromEntries(
+  Object.keys(BLOOD_LEVELS).map((level) => [level, bloodDecisions(level)]),
+);
+const bronchi = {
+  right: { da: 'Højre hovedbronkie', la: 'Bronchus principalis dexter' },
+  left: { da: 'Venstre hovedbronkie', la: 'Bronchus principalis sinister' },
+};
+const landmarks = Object.fromEntries(AIRWAY_NODES.map((n) => [n.id, n]));
+const airwayNames = {
+  ...landmarks,
+  bronchus: { da: 'Bronkier', la: 'Bronchi' },
+  bronchiole: { da: 'Bronkioler', la: 'Bronchioli' },
+  alveolus: { da: 'Alveoler', la: 'Alveoli' },
+  epiglottis: { da: 'Strubelåget', la: 'Epiglottis' },
+  oesophagus: { da: 'Spiserøret', la: 'Oesophagus' },
+  vein: { da: 'Lungevener', la: 'Venae pulmonales' },
+  capillary: { da: 'Lungekapillærer', la: 'Vasa capillaria pulmonis' },
+  mouth: { da: 'Mundhulen', la: 'Cavitas oris' },
+  nose: { da: 'Næsehulen', la: 'Cavitas nasi' },
+};
+const distractors = {
+  trachea: 'oesophagus',
+  pharynx: 'trachea',
+  larynx: 'oesophagus',
+  bronchus: 'vein',
+  bronchiole: 'capillary',
+  terminal: 'alveolus',
+  alveolus: 'capillary',
+  epiglottis: 'oesophagus',
+};
+function airwayQuestion(run, s) {
+  const easy = run.level === 'easy',
+    hard = run.level === 'hard';
+  const label = (n) => anatomicalName(n, run.level);
+  if (s.id === 'mucus' && !easy)
+    return {
+      id: s.id,
+      target: 'mainbronchus',
+      prompt: 'Hvilken hovedbronkie vil du følge?',
+      options: options(
+        Object.entries(bronchi).map(([side, n]) => [
+          side,
+          label(n),
+          true,
+          n.da + ' fører til ' + (side === 'left' ? 'venstre' : 'højre') + ' lunge.',
+        ]),
+      ),
+    };
+  if (s.id === 'out_bronchus' && !easy)
+    return {
+      id: s.id,
+      target: 'mainbronchus',
+      prompt: 'Hvilken hovedbronkie fører tilbage fra den valgte lunge?',
+      options: options(
+        Object.entries(bronchi).map(([side, n]) => [
+          side,
+          label(n),
+          side === run.side,
+          'Vi følger samme lunge tilbage gennem ' + bronchi[run.side].da.toLowerCase() + '.',
+        ]),
+      ),
+    };
+  if (s.id === (hard ? 'out_entry' : 'out_pharynx'))
+    return {
+      id: s.id,
+      target: run.entry,
+      prompt: 'Vi følger samme vej ud. Hvor begyndte vi?',
+      options: options(
+        ['nose', 'mouth'].map((id) => [
+          id,
+          label(airwayNames[id]),
+          id === run.entry,
+          'Begge udgange er normale. Vi kom ind gennem ' +
+            airwayNames[run.entry].da.toLowerCase() +
+            '.',
+        ]),
+      ),
+    };
+  const target = {
+    mouth: easy ? 'trachea' : 'pharynx',
+    nose: easy ? 'trachea' : 'pharynx',
+    pharynx: !easy && 'larynx',
+    larynx: !easy && (hard ? 'epiglottis' : 'trachea'),
+    trachea: hard && 'trachea',
+    mainbronchus: 'bronchus',
+    bronchus: 'bronchiole',
+    bronchiole: hard ? 'terminal' : 'alveolus',
+    terminal: hard && 'alveolus',
+    out_sac: 'alveolus',
+    out_duct: hard ? 'terminal' : 'bronchiole',
+    out_terminal: hard && 'bronchiole',
+    out_bronchiole: 'bronchus',
+    out_mainbronchus: 'trachea',
+    out_trachea: !easy && (hard ? 'epiglottis' : 'larynx'),
+    out_larynx: !easy && (hard ? 'larynx' : 'pharynx'),
+    out_pharynx: hard && 'pharynx',
+  }[s.id];
+  if (!target) return null;
+  const prompt = {
+    epiglottis: 'Hvilken struktur beskytter indgangen til strubehovedet ved synkning?',
+    alveolus: s.expiration
+      ? 'Hvor er CO₂ netop diffunderet ind fra blodet?'
+      : 'Hvor sker gasudvekslingen med lungekapillærerne?',
+    trachea: s.expiration
+      ? 'Hvilken fælles luftvej fører op fra hovedbronkierne?'
+      : 'Hvilken luftvej holdes åben af C-formede bruskringe?',
+    terminal: 'Hvilke bronkioler afslutter den ledende del af luftvejene?',
+    bronchus: s.expiration
+      ? 'Hvilke større grene fører luften tilbage fra bronkiolerne?'
+      : 'Hvad kaldes de større forgreninger med brusk i væggen?',
+    bronchiole: s.expiration
+      ? 'Hvilke små luftveje uden brusk fører luften tilbage mod bronkierne?'
+      : 'Hvilke små grene har glat muskulatur, men ingen brusk?',
+    pharynx: s.expiration
+      ? 'Hvor mødes luftvejene fra mund og næse?'
+      : 'Hvor mødes luften fra næse og mund?',
+    larynx: 'Hvor passerer luften mellem stemmelæberne?',
+  }[target];
+  const why =
+    target === 'epiglottis'
+      ? 'Epiglottis er strubelåget. Luften passerer forbi det, mens det står åbent.'
+      : landmarks[target].note;
+  return {
+    id: s.id,
+    target,
+    prompt,
+    why,
+    options: options([
+      ['next', label(airwayNames[target]), true, why],
+      ['wrong', label(airwayNames[distractors[target]]), false, why],
+    ]),
+  };
+}
 export function oxygenQuestion(run) {
+  const s = oxygenRoute(run)[run.index];
+  if (!s) return null;
+  if (!run.guidedRoute || s.id === 'outside') return originalQuestion(run);
+  if (s.id === 'hb-binding') {
+    if (run.level === 'hard') return null;
+    const question = originalQuestion(run);
+    if (run.level === 'easy') {
+      question.prompt = 'Hvad transporterer størstedelen af ilten i blodet?';
+      question.options.forEach(
+        (o, i) => (o.label = ['Hæmoglobin i de røde blodceller', 'Blodplader', 'Vand i plasma'][i]),
+      );
+    } else {
+      question.prompt = 'Hvor binder O₂ sig i den røde blodcelle?';
+      question.options[0].label = 'Til jern (Fe²⁺) i hæmoglobinets hæmgrupper';
+    }
+    return question;
+  }
+  if (['oxygen-diffusion', 'co2-diffusion'].includes(s.id)) return originalQuestion(run);
+  const step = bloodChoices[run.level][s.id];
+  if (step) {
+    const left = step.id === 'rpa' && run.side === 'left';
+    const why = left ? 'Vi følger venstre lungearterie tilbage til den venstre lunge.' : step.note;
+    const name = left ? 'Arteria pulmonalis sinistra (venstre lungearterie)' : step.name;
+    return {
+      id: s.id,
+      target: left ? 'lpa' : step.id,
+      prompt:
+        step.id === 'rpa'
+          ? 'Hvilket kar fører tilbage til den valgte lunge?'
+          : s.id === 'bicarbonate'
+            ? 'Hvilke kar samler blodet efter musklens kapillærer?'
+            : 'Hvad er næste stop i kredsløbet?',
+      why,
+      options: options([
+        ['next', name, true, why],
+        ['wrong', step.wrong.name, false, step.wrong.explanation],
+      ]),
+    };
+  }
+  return airwayQuestion(run, s);
+}
+
+function originalQuestion(run) {
   const route = oxygenRoute(run),
     s = route[run.index];
   if (!s || s.id === 'out_entry') return null;
@@ -442,20 +641,20 @@ export function oxygenQuestion(run) {
         [
           'right',
           anatomicalName(
-            { da: 'Højre hovedbronchus', la: 'Bronchus principalis dexter' },
+            { da: 'Højre hovedbronkie', la: 'Bronchus principalis dexter' },
             run.level,
           ),
           true,
-          'Højre hovedbronchus fører til højre lunge.',
+          'Højre hovedbronkie fører til højre lunge.',
         ],
         [
           'left',
           anatomicalName(
-            { da: 'Venstre hovedbronchus', la: 'Bronchus principalis sinister' },
+            { da: 'Venstre hovedbronkie', la: 'Bronchus principalis sinister' },
             run.level,
           ),
           true,
-          'Venstre hovedbronchus fører til venstre lunge.',
+          'Venstre hovedbronkie fører til venstre lunge.',
         ],
       ]),
     };

@@ -18,58 +18,97 @@ import {
   newOxygenAssessment,
   scoreOxygenAssessment,
 } from '../public/oxygen-engine.js';
+import { BLOOD_LEVELS } from '../public/blood-routes.js';
 for (const level of Object.keys(OXYGEN_LEVELS))
-  test(`complete O₂ → new CO₂ journey, both entrances/lungs/exits: ${level}`, () => {
+  test('choices follow the airway in both directions and the matching blood game: ' + level, () => {
+    const airway = {
+      easy: ['trachea', 'bronchus', 'bronchiole', 'alveolus'],
+      medium: [
+        'pharynx',
+        'larynx',
+        'trachea',
+        'mainbronchus',
+        'bronchus',
+        'bronchiole',
+        'alveolus',
+      ],
+      hard: [
+        'pharynx',
+        'larynx',
+        'epiglottis',
+        'trachea',
+        'mainbronchus',
+        'bronchus',
+        'bronchiole',
+        'terminal',
+        'alveolus',
+      ],
+    }[level];
     for (const entry of ['nose', 'mouth'])
-      for (const side of ['left', 'right'])
-        for (const exit of ['nose', 'mouth']) {
-          const run = newOxygenRun(level);
-          let count = 0,
-            carbon = null;
-          while (run.phase !== 'exam' && count++ < 300) {
-            assert(validOxygenRun(run), JSON.stringify(run));
-            const s = oxygenRoute(run)[run.index];
-            if (run.phase === 'question') {
-              const q = oxygenQuestion(run),
-                o =
-                  q.options.find(
-                    (o) =>
-                      o.key ===
-                      (s.id === 'outside'
-                        ? entry
-                        : s.id === 'mainbronchus'
-                          ? side
-                          : s.id === 'out_pharynx'
-                            ? exit
-                            : '0'),
-                  ) || q.options.find((o) => o.correct);
-              assert(answerOxygen(run, o.key).correct);
-            } else advanceOxygen(run, run.duration + 1);
-            if (run.gas !== 'oxygen') {
-              assert(run.oxygenUsed);
-              assert.equal(run.carbonIdentity, 'metabolic-carbon-1');
-              carbon ??= run.carbonIdentity;
-              assert.equal(run.carbonIdentity, carbon);
-            }
+      for (const side of level === 'easy' ? ['right'] : ['left', 'right']) {
+        const run = newOxygenRun(level),
+          targets = [];
+        for (let i = 0; i < 300 && run.phase !== 'exam'; i++) {
+          assert(validOxygenRun(run), JSON.stringify(run));
+          if (run.phase === 'question') {
+            const q = oxygenQuestion(run),
+              id = oxygenRoute(run)[run.index].id;
+            const correct = q.options.filter((o) => o.correct);
+            assert.equal(correct.length, ['outside', 'mucus'].includes(id) ? 2 : 1);
+            const option = id === 'outside' ? entry : id === 'mucus' ? side : correct[0].key;
+            targets.push(q.target || q.id);
+            assert(answerOxygen(run, option).correct);
+          } else advanceOxygen(run, run.duration + 1);
+          if (run.gas !== 'oxygen') {
+            assert(run.oxygenUsed);
+            assert.equal(run.carbonIdentity, 'metabolic-carbon-1');
           }
-          assert.equal(run.phase, 'exam');
-          assert.equal(run.gas, 'carbon-dioxide');
-          assert.equal(run.carrier, 'free');
-          assert.equal(run.entry, entry);
-          assert.equal(run.exit, exit);
-          assert.equal(run.side, side);
-          assert.equal(run.lives, 2);
-          assert.equal(run.errors, 0);
-          assert.equal(run.answered.length, { easy: 8, medium: 9, hard: 10 }[level]);
-          assert(!run.answered.includes('tissue-carbon'));
-          assert(!run.answered.includes('tissue-oxygen'));
-          assert.deepEqual(
-            run.visited,
-            oxygenRoute(run).map((s) => s.id),
-          );
-          assert(validOxygenRun(run));
         }
+        const route = BLOOD_LEVELS[level].steps.map((s) => s.id).slice(1);
+        while (!['lungs', 'pcapillaries'].includes(route.at(-1))) route.push(route.shift());
+        const blood = route.map((id) => (id === 'rpa' && side === 'left' ? 'lpa' : id));
+        const reverse = airway.slice().reverse();
+
+        assert.deepEqual(targets, [
+          'outside',
+          ...airway,
+          'oxygen-diffusion',
+          ...(level === 'hard' ? [] : ['hb-binding']),
+          ...blood,
+          'co2-diffusion',
+          ...reverse,
+          entry,
+        ]);
+        assert.equal(run.phase, 'exam');
+        assert.equal(run.gas, 'carbon-dioxide');
+        assert.equal(run.carrier, 'free');
+        assert.equal(run.entry, entry);
+        assert.equal(run.exit, entry);
+        assert.equal(run.side, side);
+        assert.equal(run.lives, 2);
+        assert.equal(run.errors, 0);
+        assert.equal(run.answered.length, targets.length);
+        assert.deepEqual(
+          run.visited,
+          oxygenRoute(run).map((s) => s.id),
+        );
+        assert(validOxygenRun(run));
+      }
   });
+test('existing journeys keep their original checkpoints and free exit', () => {
+  const run = newOxygenRun('hard');
+  delete run.guidedRoute;
+  for (let i = 0; i < 300 && run.phase !== 'exam'; i++) {
+    assert(validOxygenRun(run));
+    if (run.phase === 'question') {
+      const q = oxygenQuestion(run);
+      answerOxygen(run, q.id === 'out_pharynx' ? 'mouth' : q.options.find((o) => o.correct).key);
+    } else advanceOxygen(run, run.duration);
+  }
+  assert.equal(run.visited.length, 58);
+  assert.equal(run.exit, 'mouth');
+  assert.equal(run.answered.length, 10);
+});
 test('airway route is anatomically ordered; expiration reverses the selected airway rather than the mucus', () => {
   const r = oxygenRoute({ entry: 'nose', exit: 'mouth', side: 'left' }),
     ids = r.map((s) => s.id);
@@ -139,8 +178,8 @@ test('wrong answers consume two lives; retry preserves earned points; duplicate 
   answerOxygen(run, 'mouth');
   assert(!answerOxygen(run, 'mouth').accepted);
   advanceOxygen(run, 4);
-  assert.equal(run.phase, 'observe');
-  advanceOxygen(run, run.duration);
+  assert.equal(run.phase, 'question');
+  answerOxygen(run, 'next');
   advanceOxygen(run, 4);
   assert.equal(oxygenRoute(run)[run.index].id, 'pharynx');
   const wrong = oxygenQuestion(run).options.find((o) => !o.correct);

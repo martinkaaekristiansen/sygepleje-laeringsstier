@@ -46,11 +46,9 @@ async function openInspector(page) {
               key =
                 id === 'outside'
                   ? entry
-                  : id === 'mainbronchus'
+                  : id === 'mucus' && run.level !== 'easy'
                     ? side
-                    : id === 'out_pharynx'
-                      ? exit
-                      : q.options.find((o) => o.correct).key;
+                    : q.options.find((o) => o.correct).key;
             engine.answerOxygen(run, key);
           } else engine.advanceOxygen(run, run.duration - run.age);
         }

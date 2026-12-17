@@ -49,11 +49,9 @@ async function seed(
             key =
               id === 'outside'
                 ? args.entry
-                : id === 'mainbronchus'
+                : id === 'mucus' && run.level !== 'easy'
                   ? args.side
-                  : id === 'out_pharynx'
-                    ? args.exit
-                    : q.options.find((o) => o.correct).key;
+                  : q.options.find((o) => o.correct).key;
           answerOxygen(run, key);
         } else if (['travel', 'animation', 'observe'].includes(run.phase))
           advanceOxygen(run, run.duration - run.age);
@@ -142,7 +140,8 @@ async function chooseCorrect(page, choices = {}) {
     return oxygenQuestion(run);
   });
   const id = (await state(page)).stage,
-    o = q.options.find((o) => o.key === choices[id]) || q.options.find((o) => o.correct),
+    o =
+      q.options.find((o) => o.correct && o.key === choices[id]) || q.options.find((o) => o.correct),
     bs = page.locator('[data-oxygen-choice]'),
     i = await bs.evaluateAll(
       (bs, label) => bs.findIndex((b) => b.textContent.trim() === label),
