@@ -157,7 +157,7 @@ export function buildCounterDiffusion(landmarks) {
 // visual cues, not dust. Mucus particles retain their own wall coordinates.
 export function buildAirCurrent() {
   const marks = new T.InstancedMesh(
-    new T.SphereGeometry(1, 6, 4),
+    new T.OctahedronGeometry(1),
     new T.MeshBasicMaterial({ transparent: true, opacity: 0.46, depthWrite: false }),
     38,
   );

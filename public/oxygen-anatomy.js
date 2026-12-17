@@ -336,7 +336,7 @@ export function buildAirwayPart(part) {
   group.add(extras);
   if (part.kind === 'trachea') {
     const rings = new T.InstancedMesh(
-      new T.TorusGeometry(0.586, 0.038, 7, 40, Math.PI * 1.63),
+      new T.TorusGeometry(0.586, 0.038, 5, 32, Math.PI * 1.63),
       material(0xf2c4ac, { transparent: true, opacity: 0.46, depthWrite: false }),
       16,
     );

@@ -216,6 +216,8 @@ export function buildMucociliaryField(part) {
   })(gelMaterial.onBeforeCompile);
   gelMaterial.customProgramCacheKey = () =>
     'oxygen-mucus-proximal-' + (range[1] - range[0]).toFixed(5);
+  // Both transparent films are thin shells. Avoid a second geometry pass for their backs.
+  gelMaterial.forceSinglePass = true;
   const gel = new T.Mesh(gelGeo, gelMaterial);
   group.add(gel);
   const liquidGeo = gelGeo.clone(),
@@ -241,6 +243,7 @@ export function buildMucociliaryField(part) {
       side: T.DoubleSide,
     }),
   );
+  liquid.material.forceSinglePass = true;
   group.add(liquid);
   const bacteriaGeometry = [
       new T.CapsuleGeometry(0.007, 0.024, 2, 6),
