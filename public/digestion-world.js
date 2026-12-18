@@ -846,6 +846,9 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     // nutrient packets cross its epithelium. Wall/villus motility continues.
     if (flow) flow.mesh.visible = !absorbing;
     canvas.dataset.digestStage = s.id;
+    // Publish the checkpoint together with its mode. The first frame may
+    // arrive later, leaving the previous scene's time visible in the interim.
+    canvas.dataset.sceneAge = String(age);
     canvas.dataset.digestMode = mode;
     canvas.dataset.molecularForm = product;
     canvas.dataset.absorptionDestination = 'intestinal-wall';
