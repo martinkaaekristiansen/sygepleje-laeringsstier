@@ -58,7 +58,7 @@ export function buildVilli(id, built, texture, motility = null) {
   const object = new T.Object3D();
   for (let i = 0; i < region.count; i++) {
     const u = 0.035 + ((i + 0.5) / region.count) * 0.91,
-      a = i * 2.3999632297;
+      a = i * 2.3999632297 + 0.039 * Math.sin(i * 53.47);
     const frame = built.surfaceFrame ? built.surfaceFrame(u, a) : mucosaFrame(id, built, u, a);
     object.position.copy(frame.point).addScaledVector(frame.inward, -0.035);
     object.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), frame.inward);

@@ -50,7 +50,6 @@ export function mountBloodGame(
     ambient = true,
     error = '',
     audioSaved = true,
-    noticeTimer = 0,
     pendingLevel = null,
     panelOpen = false;
   const unlockViewport = lockGameViewport(root);
@@ -88,8 +87,7 @@ export function mountBloodGame(
   }
   root.innerHTML = `<section class="blood-game">${gameToolbar({ back: '<button class="back" data-blood="exit">← Tilbage til læringsstier</button>', sound: `<button data-audio-toggle aria-pressed="${audio.settings.enabled}">${audio.settings.enabled ? 'Slå lyd fra' : 'Slå lyd til'}</button>`, settings: '<button data-panel-toggle aria-controls="blood-settings" aria-expanded="false" aria-label="Spilindstillinger">⚙</button>', menu: '<button data-footer-menu data-blood="menu" aria-label="Vælg sværhedsgrad">☰</button>' })}<div class="blood-save-error" role="alert" hidden></div>${settingsDrawer('blood-settings', `<button data-panel-close class="secondary">Luk indstillinger</button><button class="secondary" data-blood="motion" aria-pressed="false">Pause bevægelse</button>${audioPanel()}`)}<div class="blood3d blood-play">
  <div class="blood-world blood3d-viewport"><canvas class="blood3d-canvas" tabindex="0" aria-label="Blodbanen i 3D. Brug piletaster og Enter, eller vælg en rute med mus eller touch."></canvas><div class="blood3d-shade" aria-hidden="true"></div>
- <div class="blood3d-hud"><div class="blood-location"><span class="blood3d-eyebrow" data-level-name></span><h1 data-location></h1><p class="blood-world-caption"></p></div><div class="blood3d-top-controls"><span class="blood-lives" role="img"></span></div></div>
- <div class="blood3d-milestone" role="status" aria-live="polite"></div>
+ <div class="blood3d-hud"><div class="blood-location"><span class="blood3d-eyebrow" data-level-name></span><h1 data-location aria-live="polite"></h1><p class="blood-world-caption"></p></div><div class="blood3d-top-controls"><span class="blood-lives" role="img"></span></div></div>
  <div class="blood3d-labels" aria-label="To rutehypoteser"></div><div class="blood3d-feedback blood-message" tabindex="0" aria-label="Faglig forklaring. Rul i feltet for at læse hele teksten." role="status" aria-live="polite" hidden></div>
  <div data-body-map></div><div class="blood3d-bottom"><div class="blood3d-gas" hidden></div><p class="blood-oxygen"></p><div class="blood-progress" role="progressbar" aria-label="Fremdrift gennem kredsløbet" aria-valuemin="0" aria-valuenow="0" aria-valuemax="10"><span></span></div><span data-progress-copy></span></div>
  <div class="blood3d-overlay" data-overlay></div></div>
@@ -122,13 +120,6 @@ export function mountBloodGame(
     else $('[data-panel-toggle]').focus();
   }
 
-  function milestone(text) {
-    const el = $('.blood3d-milestone');
-    el.textContent = text;
-    el.classList.add('show');
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => el.classList.remove('show'), 3600);
-  }
   function showError() {
     const e = $('.blood-save-error');
     e.hidden = !error;
@@ -181,14 +172,11 @@ export function mountBloodGame(
   function updateStage() {
     const route = BLOOD_LEVELS[run?.level || selected],
       s = route.steps[run?.index || 0];
-    $('[data-location]').textContent = s.name;
+    displayLocation(s);
     $('[data-level-name]').textContent = route.name.toUpperCase();
-    $('.blood-world-caption').textContent = sceneDescription(s);
     $('.blood-lives').textContent =
       !run || run.lives === 2 ? '♥ ♥' : run.lives === 1 ? '♥ ♡' : '♡ ♡';
     $('.blood-lives').setAttribute('aria-label', `${run?.lives ?? 2} af 2 liv tilbage`);
-    $('[data-body-map]').innerHTML = renderBodyMap(s);
-    $('.blood-oxygen').textContent = oxygenLabel(s);
     $('.blood-progress').setAttribute('aria-valuenow', String(run?.correct || 0));
     $('.blood-progress').setAttribute('aria-valuemax', String(route.choices.length));
     $('.blood-progress>span').style.width = (run ? scoreJourney(route, run) : 0) + '%';
@@ -199,6 +187,12 @@ export function mountBloodGame(
       'right-ventricle',
       'left-ventricle',
     ].includes(s.kind);
+  }
+  function displayLocation(s) {
+    $('[data-location]').textContent = s.name;
+    $('.blood-world-caption').textContent = sceneDescription(s);
+    $('[data-body-map]').innerHTML = renderBodyMap(s);
+    $('.blood-oxygen').textContent = oxygenLabel(s);
     const gas = $('.blood3d-gas');
     gas.hidden = !s.kind.includes('capillary');
     gas.innerHTML =
@@ -225,8 +219,6 @@ export function mountBloodGame(
   }
   async function enterStage() {
     ready = false;
-    clearTimeout(noticeTimer);
-    $('.blood3d-milestone').classList.remove('show');
     $('.blood3d-labels').innerHTML = '';
     $('.blood-message').hidden = true;
     updateStage();
@@ -238,12 +230,6 @@ export function mountBloodGame(
     audio.locate(s, true);
     updateAudioPanel();
     canvas.focus({ preventScroll: true });
-    if (s.kind.includes('capillary'))
-      milestone(
-        s.oxygen === 'exchange-in' ? 'Dit hæmoglobin optager ilt!' : 'Du har nået kapillærerne!',
-      );
-    else if (['ra', 'right', 'cava', 'svc'].includes(s.id)) milestone('Du er på vej mod hjertet!');
-    else if (['trunk', 'pa'].includes(s.id)) milestone('Du har nået lungekredsløbet!');
   }
   function result() {
     overlayFocus(true);
@@ -263,7 +249,6 @@ export function mountBloodGame(
     overlay.hidden = false;
     overlay.className = 'blood3d-overlay blood-result';
     overlay.innerHTML = `<span class="blood3d-medal" aria-hidden="true">${won ? '✦' : '♡'}</span><span class="blood3d-eyebrow">${route.name.toUpperCase()} · ${won ? 'KREDSLØBET ER FULDFØRT' : 'TO LIV BRUGT'}</span><h2 id="blood-title" tabindex="-1">${won ? 'Tillykke! Du har gennemført kredsløbet!' : 'Game Over'}</h2><p>${won ? `Du er tilbage i ${esc(route.steps.at(-1).name)}.${run.errors === 0 ? ' ✦ Fejlfri rejse!' : ''}` : 'Begge liv er brugt. Start sværhedsgraden forfra.'}</p>${bad ? `<p class="blood-result-explanation">${esc(bad.explanation)}</p>` : ''}<dl><div><dt>Korrekte valg</dt><dd>${run.correct}/${route.choices.length}</dd></div><div><dt>Fejl</dt><dd>${run.errors}</dd></div><div><dt>Sværhedsgrad</dt><dd>${route.name}</dd></div></dl><div class="toolbar">${won && next ? `<button class="blood3d-primary" data-blood="next" data-level="${next}">Prøv ${BLOOD_LEVELS[next].name.toLowerCase()} →</button>` : ''}<button class="secondary" data-blood="restart">Prøv ${route.name.toLowerCase()} igen</button><button class="secondary" data-blood="menu">Tilbage til læringsstien</button></div>`;
-    if (won) milestone('Du er tilbage i aorta!');
     $('#blood-title').focus({ preventScroll: true });
   }
   function failure(message) {
@@ -280,8 +265,16 @@ export function mountBloodGame(
     el.className = 'blood3d-overlay';
     el.innerHTML = `<h2 id="blood-title" tabindex="-1">3D kunne ikke vises</h2><p>${esc(message)}</p><p>Der bruges kun 3D til spillet. Din progression er bevaret.</p><a class="secondary" href="#/sti/${CIRCULATION_ID}/circulation-order/${selected}">Øv kredsløbet uden 3D →</a><button data-blood="reload">Genindlæs spillet</button><button data-blood="exit">Tilbage til læringsstierne</button>`;
   }
+  const transitStops = new Map(
+    Object.values(BLOOD_LEVELS).flatMap((level) => level.steps.map((s) => [s.id, s])),
+  );
+  let inTransit;
   function onFrame(f) {
     if (disposed) return;
+    if (f.location !== inTransit) {
+      inTransit = f.location;
+      if (inTransit) displayLocation(transitStops.get(inTransit));
+    }
     canvas.dataset.fps = String(Math.round(f.fps));
     canvas.dataset.triangles = String(f.triangles);
     canvas.dataset.drawCalls = String(f.drawCalls);
@@ -331,7 +324,7 @@ export function mountBloodGame(
       const { createBloodWorld } = await import('./journey-3d-world.js');
       if (disposed) return;
       world = await createBloodWorld(canvas, {
-        quality: 'high',
+        quality: 'auto',
         clock: audio.now,
         onReady: showChoices,
         onFrame,
@@ -394,6 +387,7 @@ export function mountBloodGame(
     $('.blood-message').hidden = true;
     root.querySelectorAll('[data-passage]').forEach((b) => (b.disabled = true));
     const ok = next.correct > run.correct;
+    if (ok) $('.blood3d-labels').replaceChildren();
     $('.blood-world').classList.toggle('blood3d-mistake', !ok);
     run = next;
     data.stats[run.level] = recordResult(data.stats[run.level], route, run);
@@ -531,7 +525,6 @@ export function mountBloodGame(
       e.preventDefault();
       const side = e.key === 'ArrowLeft' ? 0 : 1;
       $(`[data-passage="${side}"]`)?.focus();
-      world.highlight(side);
     }
   }
   function hover(e) {
@@ -542,7 +535,7 @@ export function mountBloodGame(
         : e.target === canvas
           ? world.pick(e.clientX, e.clientY)
           : -1;
-    world.highlight(side);
+
     canvas.style.cursor = side < 0 ? 'default' : 'pointer';
     root
       .querySelectorAll('[data-passage]')
@@ -559,7 +552,6 @@ export function mountBloodGame(
     disposed = true;
     layoutObserver.disconnect();
     unlockViewport();
-    clearTimeout(noticeTimer);
     world?.dispose();
     audio.dispose();
     root.removeEventListener('click', click);

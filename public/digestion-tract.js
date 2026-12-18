@@ -136,8 +136,10 @@ export function buildDigestiveTract() {
         [ORAL_CENTER[0], ORAL_CENTER[1], -1.2],
         [ORAL_CENTER[0], ORAL_CENTER[1], -2.3],
       ]),
-      radius: (u, a) => (3.5 * (1 - u) + 1.7 * u) * (1 + 0.025 * Math.cos(a * 2)),
-      verticalScale: () => 0.8,
+      radius: (u, a) =>
+        (3.34 - 0.55 * T.MathUtils.smoothstep(u, 0.22, 1)) *
+        (1 + 0.018 * Math.sin(Math.PI * u) * Math.cos(a * 4)),
+      verticalScale: () => 0.71,
     },
     pharynx: { path: pharynxPath, radius: (u) => 2.6 - 1.4 * T.MathUtils.smoothstep(u, 0.45, 1) },
     oesophagus: {
@@ -404,7 +406,7 @@ export function buildDigestiveTract() {
     const part = parts.find((p) => p.id === s.id);
     const fraction =
       s.id === 'mouth'
-        ? 0.35
+        ? 0.085
         : s.id === 'pharynx'
           ? 0.005
           : s.id === 'stomach'

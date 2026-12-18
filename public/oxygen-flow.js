@@ -20,13 +20,17 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
   group.add(near, far);
   near.frustumCulled = far.frustumCulled = false;
   let last = -Infinity;
+  const previousEye = V(Infinity, Infinity, Infinity);
   return {
     group,
     near,
     far,
     size,
-    update(time, camera, { lod = true, reduced = false } = {}) {
-      if (time - last < 0.06 && time >= last) return;
+    update(time, camera, { lod = true, reduced = false, cellColor = null, clearance = 5 } = {}) {
+      // A moving camera may catch a cell even when the flow clock is slow.
+      if (time - last < 0.06 && time >= last && previousEye.distanceTo(camera.position) < size)
+        return;
+      previousEye.copy(camera.position);
       last = time;
       const eye = group.worldToLocal(camera.position.clone());
       let nearCount = 0,
@@ -59,7 +63,9 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
           !outside &&
           !(stage && camera.userData.valveView && point.distanceTo(eye) < radius * 1.56) &&
           point.distanceTo(eye) >
-            (camera.userData.oxygenTeachingFocus ? Math.max(0.75, size * 5) : size * 5);
+            (camera.userData.oxygenTeachingFocus
+              ? Math.max(0.75, size * clearance)
+              : size * clearance);
         dummy.position.copy(point);
         dummy.quaternion.setFromUnitVectors(V(0, 0, 1), path.getTangentAt(u));
         dummy.rotateZ(reduced ? i : time * 0.12 + i);
@@ -68,9 +74,16 @@ export function buildBloodStream(path, radius, { kind = 'artery', stage = null, 
         if (visible) {
           dummy.scale.setScalar(size);
           dummy.updateMatrix();
+          if (cellColor) {
+            (distant ? far : near).setColorAt(distant ? farCount : nearCount, cellColor(u));
+          }
           if (distant) far.setMatrixAt(farCount++, dummy.matrix);
           else near.setMatrixAt(nearCount++, dummy.matrix);
         }
+      }
+      if (cellColor) {
+        for (const mesh of [near, far])
+          if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
       near.count = nearCount;
       far.count = farCount;

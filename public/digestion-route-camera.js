@@ -129,9 +129,11 @@ export function createRouteCamera(tract) {
         look.copy(point(0)).addScaledVector(tract.route.getTangentAt(0), 0.5);
         look.y += 3.5 * T.MathUtils.smoothstep(-distance, 3, 10);
       }
-      if (['pharynx', 'epiglottis'].includes(id)) {
-        const delta = Math.abs((distance ?? 0) - tract.stations[id].distance);
-        if (delta < 1) look.lerp(tract.stations[id].look, 1 - T.MathUtils.smoothstep(delta, 0, 1));
+      // The gaze follows the route even on the first frame after a choice.
+      for (const landmark of ['pharynx', 'epiglottis']) {
+        const station = tract.stations[landmark];
+        const delta = Math.abs(s - station.distance);
+        if (delta < 1) look.lerp(station.look, 1 - T.MathUtils.smoothstep(delta, 0, 1));
       }
       const forward = look.clone().sub(position).normalize(),
         up = new T.Vector3(0, 1, 0).addScaledVector(forward, -forward.y).normalize();

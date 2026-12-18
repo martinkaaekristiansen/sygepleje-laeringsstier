@@ -144,7 +144,16 @@ export function bridgePorts(
     end = [...b.points];
   const sa = sampleLoop(start, around),
     sb = sampleLoop(end, around);
-  const qa = new T.Quaternion().setFromUnitVectors(path.getTangentAt(0), path.getTangentAt(1));
+  // Compare both rims in the same transported frame used to build the
+  // intermediate rings. The shortest rotation between tangents alone
+  // misses the twist along a curved junction and can pinch the lumen shut.
+  const q0 = new T.Quaternion().setFromRotationMatrix(
+    new T.Matrix4().makeBasis(frames.normals[0], frames.binormals[0], frames.tangents[0]),
+  );
+  const q1 = new T.Quaternion().setFromRotationMatrix(
+    new T.Matrix4().makeBasis(frames.normals[rows], frames.binormals[rows], frames.tangents[rows]),
+  );
+  const qa = q1.clone().multiply(q0.clone().invert());
   let shift = 0,
     best = Infinity;
   for (let k = 0; k < around; k++) {
@@ -184,12 +193,6 @@ export function bridgePorts(
     surfaceRings.push(points.map((p) => p.clone()));
   };
   makeRing(start, 0);
-  const q0 = new T.Quaternion().setFromRotationMatrix(
-    new T.Matrix4().makeBasis(frames.normals[0], frames.binormals[0], frames.tangents[0]),
-  );
-  const q1 = new T.Quaternion().setFromRotationMatrix(
-    new T.Matrix4().makeBasis(frames.normals[rows], frames.binormals[rows], frames.tangents[rows]),
-  );
   const oa = sa.map((p) => p.clone().sub(a.center).applyQuaternion(q0.clone().invert()));
   const ob = resampledEnd.map((p) => p.clone().sub(b.center).applyQuaternion(q1.clone().invert()));
   for (let j = 1; j < rows; j++) {

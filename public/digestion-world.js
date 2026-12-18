@@ -2,7 +2,7 @@ import { buildChewingAnatomy, chewingBolusPose } from './digestion-chewing.js';
 import { anatomicalLook } from './digestion-camera-frames.js';
 import { buildMicrobiota } from './digestion-microbiota.js';
 import { buildAcidSecretion } from './digestion-acid.js';
-import { buildExternalFace } from './digestion-face.js';
+import { buildDetailedFace } from './digestion-face.js';
 import { buildPyloricGate, pyloricAperture } from './digestion-pylorus.js';
 import {
   buildSurfaceUptake,
@@ -27,10 +27,7 @@ import { renderBudget } from './digestion-performance.js';
 import { chewingPose, chewBeat } from './digestion-audio.js';
 import { addSecretions, mucosaTexture } from './digestion-secretions.js';
 import { nutrientModel } from './digestion-molecules.js';
-import {
-  ORAL_CENTER,
-  stomachPoint,
-} from './digestion-anatomy.js';
+import { ORAL_CENTER, stomachPoint } from './digestion-anatomy.js';
 import { relativeActivity } from './digestion-engine.js';
 import * as T from './three.module.min.js';
 import { ROUTE, BOSSES } from './digestion-data.js';
@@ -252,7 +249,22 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     // Small-bowel surfaces face into the lumen. From the station camera the
     // opposite faces are hidden wall backs; other organs retain both sides.
     wall.material.side = small ? T.FrontSide : T.DoubleSide;
-    wall.material.roughness = 0.45;
+    wall.material.roughness = colon ? 0.39 : 0.45;
+    // The inside of each haustral pouch receives less light than the lip.
+    // Fade back to the shared colour on both rims to keep the join invisible.
+    if (['ascending', 'transverse', 'descending', 'sigmoid'].includes(s.id)) {
+      const uv = wall.geometry.attributes.uv,
+        colors = [];
+      for (let j = 0; j < uv.count; j++) {
+        const u = uv.getY(j),
+          a = 2 * Math.PI * uv.getX(j);
+        const f = (1 - Math.cos(u * 46 + 0.48 * Math.sin(a * 3 + u * 5))) * 0.5;
+        const shade = 1 - (1 - f) * 0.38 * Math.sin(Math.PI * u) ** 0.5;
+        colors.push(shade, shade, shade);
+      }
+      wall.geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+      wall.material.vertexColors = true;
+    }
     if (texture) {
       wall.material.map = texture;
       wall.material.bumpMap = texture;
@@ -271,7 +283,9 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       actors.push({ object: amylase, type: 'amylase-inhibition' });
     }
     if (stomach) {
-      const folds = mesh(buildGastricFolds({ ports: built.stomachPorts }), 0xcb7c8b);
+      const folds = mesh(buildGastricFolds({ ports: built.stomachPorts }), 0xab596f);
+      folds.material.map = texture;
+      folds.material.roughness = 0.42;
       folds.userData.labelOccluder = true;
       motility.geometry(folds.geometry);
       motility.material(folds.material);
@@ -343,19 +357,14 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       oralStructures.position.fromArray(ORAL_CENTER);
       oralRoot.add(oralStructures);
       root = oralStructures;
-      const face = buildExternalFace();
+      const face = buildDetailedFace();
       oralStructures.add(face.group);
       tag(face.nose, 'nose');
       const chewing = buildChewingAnatomy();
       root.add(chewing.group);
       teeth = chewing.teeth;
       actors.push({ object: chewing.group, type: 'chewing', update: chewing.update });
-      const palate = sphere(0, 2.8, -1, 1.4, 0xb96a7c);
-      palate.scale.set(2, 0.24, 2.5);
-      const lips = mesh(new T.TorusGeometry(3.15, 0.4, 12, 48), 0x933858);
-      lips.position.z = 3;
-      lips.scale.y = 0.7;
-      tag(lips, 'mouth');
+      tag(face.lips, 'mouth');
       root = oralRoot;
     }
     if (s.id === 'anal') {
@@ -837,6 +846,9 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     // nutrient packets cross its epithelium. Wall/villus motility continues.
     if (flow) flow.mesh.visible = !absorbing;
     canvas.dataset.digestStage = s.id;
+    // Publish the checkpoint together with its mode. The first frame may
+    // arrive later, leaving the previous scene's time visible in the interim.
+    canvas.dataset.sceneAge = String(age);
     canvas.dataset.digestMode = mode;
     canvas.dataset.molecularForm = product;
     canvas.dataset.absorptionDestination = 'intestinal-wall';
@@ -911,11 +923,25 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     cameraLook.copy(view.look);
     camera.up.copy(view.up);
     camera.lookAt(cameraLook);
+    const outside = routeCamera ? T.MathUtils.smoothstep(-routeCamera.distance, 1, 16) : 0;
+    // Avoid blowing out the nearby tongue and epiglottis on the turn down.
+    const throat =
+      tract && routeCamera
+        ? 1 -
+          T.MathUtils.smoothstep(
+            Math.abs(routeCamera.distance - tract.stations.epiglottis.distance),
+            1.8,
+            5,
+          )
+        : 0;
+    light.intensity = 14 + outside * 125 - throat * 10;
+    light.distance = 35 + outside * 35;
+    rim.intensity = 4 + outside * 28 - throat * 2;
+    ambient.intensity = 1.25 + outside * 0.38;
     if (cough > 0) {
       cough -= dt;
       rim.intensity = 18 + Math.sin(cough * 20) * 3;
     }
-    light.intensity = 14;
     light.position.copy(camera.position);
     light.position.addScaledVector(camera.up, 0.6);
     rim.position

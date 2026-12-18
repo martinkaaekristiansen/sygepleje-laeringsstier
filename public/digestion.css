@@ -1004,3 +1004,10 @@
 #digestion-root .digest-learning {
   max-height: min(160px, 30%);
 }
+
+/* Keep the eyes, nose and open mouth clear while choosing the entrance. */
+@media (min-width: 760px) and (min-height: 501px) {
+  #digestion-root canvas:is([data-digest-mode='face-intro'], [data-digest-mode='entry'], [data-digest-mode='intro']) ~ .digest-learning {
+    width: min(320px, 28%);
+  }
+}

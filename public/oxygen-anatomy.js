@@ -1,11 +1,8 @@
 import * as T from './three.module.min.js';
-import { buildExternalFace } from './digestion-face.js';
+import { buildDetailedFace, dentalCrown } from './digestion-face.js';
 import { buildSwallowAnatomy } from './digestion-swallow.js';
 import { anatomicalLabel } from './digestion-anatomy-labels.js';
-import { vesselGeometry, wallMaterial, cellGeometry } from './journey-3d-geometry.js';
-import { createGeometryLoader } from './journey-geometry-loader.js';
-import { fitPorts, mountValveSeats } from './oxygen-heart.js';
-import { chamberFeatures, chamberAnimator } from './journey-chambers.js';
+import { vesselGeometry } from './journey-3d-geometry.js';
 import { buildMucociliaryField, airwayRadius } from './oxygen-mucociliary.js';
 import { HEAD_ORIGIN, ORAL_ORIGIN, sideSign, alveolarLandmarks } from './oxygen-network.js';
 import { buildBloodStream, buildCounterDiffusion } from './oxygen-flow.js';
@@ -112,16 +109,7 @@ function oralCavity() {
   }
   shell.computeVertexNormals();
   const palate = add(shell, lining);
-  // A rounded, slightly tapered crown shared by incisors, canines and molars.
-  const crown = new T.BoxGeometry(2, 2, 2, 6, 6, 6);
-  const v = crown.attributes.position;
-  for (let i = 0; i < v.count; i++) {
-    const p = V().fromBufferAttribute(v, i),
-      inner = p.clone().clampScalar(-0.66, 0.66);
-    p.sub(inner).normalize().multiplyScalar(0.34).add(inner);
-    v.setXYZ(i, p.x * (1 - 0.09 * p.y), p.y, p.z);
-  }
-  crown.computeVertexNormals();
+  const crown = dentalCrown();
   const teeth = new T.InstancedMesh(crown, enamel, 28),
     dummy = new T.Object3D();
   let index = 0;
@@ -220,56 +208,9 @@ function oralCavity() {
 export function buildHead(network) {
   const group = new T.Group();
   group.name = 'reused-face-mouth-pharynx';
-  const face = buildExternalFace({ nasalOpenings: true });
+  const face = buildDetailedFace({ nasalOpenings: true });
   face.group.position.copy(ORAL_ORIGIN);
   group.add(face.group);
-  // Add contour shading without moving the open mouth or nostrils.
-  const skin = face.skin.geometry.attributes.position,
-    colors = [];
-  for (let i = 0; i < skin.count; i++) {
-    const x = skin.getX(i),
-      y = skin.getY(i);
-    const shade = 1 - 0.39 * (x / 7.6) ** 2 - 0.25 * ((y - 3.2) / 10) ** 2;
-    const blush = Math.exp(-((Math.abs(x) - 4) ** 2 + (y - 2.4) ** 2) / 3);
-    colors.push(shade, shade * (1 - 0.38 * blush), shade * (1 - 0.33 * blush));
-  }
-  face.skin.geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  face.skin.material.vertexColors = true;
-  const lips = new T.Mesh(new T.TorusGeometry(1, 0.086, 10, 56), material(0x9e445a));
-  lips.scale.set(3.32, 2.32, 2.8);
-  lips.position.z = 3.02;
-  face.group.add(lips);
-  for (const sign of [-1, 1]) {
-    const ear = new T.Mesh(new T.SphereGeometry(1, 14, 10), material(0xba826c));
-    ear.position.set(sign * 7.12, 3, 2.18);
-    ear.scale.set(0.73, 1.66, 0.47);
-    face.group.add(ear);
-    const glint = new T.Mesh(new T.SphereGeometry(0.081, 8, 6), material(0xffffff));
-    glint.position.set(sign * 2.65 - 0.076, 7.23, 3.32);
-    face.group.add(glint);
-  }
-  // Silhouette and temples sit behind the eye and nasal openings.
-  const hair = material(0x513039);
-  const contour = new T.Mesh(
-    new T.SphereGeometry(1, 36, 12, 0, Math.PI * 2, 0, Math.PI * 0.54),
-    hair,
-  );
-  contour.scale.set(7.85, 8.05, 1.52);
-  contour.position.set(0, 5.75, 0.42);
-  // A fringe only. The back of the head must leave the entire airway clear.
-  face.group.add(contour);
-  for (const sign of [-1, 1]) {
-    const fringe = new T.Mesh(new T.SphereGeometry(1, 28, 14), hair);
-    fringe.position.set(sign * 3, 11.02, 2.7);
-    fringe.rotation.z = -sign * 0.35;
-    fringe.scale.set(4.36, sign < 0 ? 2.23 : 1.75, 0.71);
-    face.group.add(fringe);
-    const temple = new T.Mesh(new T.SphereGeometry(1, 20, 12), hair);
-    temple.position.set(sign * 6.37, 7.7, 2.6);
-    temple.rotation.z = sign * 0.36;
-    temple.scale.set(0.7, 3.8, 0.59);
-    face.group.add(temple);
-  }
   const oral = oralCavity();
   oral.group.position.copy(ORAL_ORIGIN);
   group.add(oral.group);
@@ -959,107 +900,7 @@ export function buildAlveolus(side) {
     }),
   };
 }
-export function createBloodPartBuilder() {
-  const loader = createGeometryLoader(),
-    materials = new Map(),
-    cellGeo = cellGeometry('low');
-  function mat(kind) {
-    if (!materials.has(kind)) {
-      const m = wallMaterial(kind === 'capillary', 1);
-      m.side = T.BackSide;
-      if (kind === 'capillary') {
-        m.transparent = true;
-        m.opacity = 0.16;
-        m.depthWrite = false;
-        m.side = T.DoubleSide;
-      }
-      m.color.set(kind === 'vein' ? 0x8d455d : kind === 'capillary' ? 0xb7798b : 0xa34b60);
-      materials.set(kind, m);
-    }
-    return materials.get(kind);
-  }
-  return {
-    cellGeo,
-    async chamber(def) {
-      const group = new T.Group();
-      group.name = def.stage.id;
-      group.matrixAutoUpdate = false;
-      group.matrix.copy(def.matrix);
-      const geometry = await loader.chamber(def.stage, 'low');
-      fitPorts(geometry, def);
-      const wall = new T.Mesh(geometry, mat('chamber'));
-      group.add(wall);
-      const features = chamberFeatures(
-          group,
-          def.stage,
-          { parent: def.native, branches: [] },
-          geometry,
-          { outletValve: def.stage.kind !== 'atrium' },
-        ),
-        animate = chamberAnimator(wall, def.stage),
-        stream = buildBloodStream(def.native, def.stage.radius, {
-          stage: def.stage,
-          kind: def.stage.kind,
-          count: 8,
-        });
-      mountValveSeats(features, def.stage);
-      group.add(stream.group);
-      group.add(
-        anatomicalLabel(def.stage.name, def.native.getPointAt(0.5).toArray(), 2, {
-          target: wall,
-          priority: 65,
-        }),
-      );
-      return {
-        group,
-        wall,
-        features,
-        stream,
-        definition: def,
-        update(time, reduced) {
-          animate(reduced ? 0 : time);
-          features.update(time, reduced);
-        },
-      };
-    },
-    vessel(part) {
-      const group = new T.Group();
-      group.name = part.id;
-      const geometry = tube(part.path, part.radius, 64);
-      const p = geometry.attributes.position;
-      const v = V();
-      for (let i = 0; i <= 64; i++) {
-        const u = i / 64;
-        const center = part.path.getPointAt(u);
-        let radius = T.MathUtils.lerp(
-          part.startRadius ?? part.radius,
-          part.radius,
-          T.MathUtils.smoothstep(u, 0, 0.26),
-        );
-        radius = T.MathUtils.lerp(
-          radius,
-          part.endRadius ?? part.radius,
-          T.MathUtils.smoothstep(u, 0.74, 1),
-        );
-        for (let j = 0; j <= 20; j++) {
-          const index = i * 21 + j;
-          v.fromBufferAttribute(p, index).sub(center).setLength(radius).add(center);
-          if (i === 0 || i === 64)
-            v.addScaledVector(part.path.getTangentAt(u), (u ? 1 : -1) * 0.03 * radius);
-          p.setXYZ(index, v.x, v.y, v.z);
-        }
-      }
-      const wall = new T.Mesh(geometry, mat(part.kind));
-      group.add(wall);
-      const stream = buildBloodStream(part.path, part.radius, { kind: part.kind });
-      group.add(stream.group);
-      return { group, wall, part, stream };
-    },
-    dispose() {
-      loader.dispose();
-    },
-  };
-}
+export { createBloodPartBuilder } from './journey-blood-parts.js';
 export async function buildCarina(network) {
   const j = network.junction;
   const wall = await unionWall(

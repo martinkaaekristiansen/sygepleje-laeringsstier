@@ -41,7 +41,7 @@ export function gastricFrame(p, derivatives = false) {
 }
 
 // Same sixteen rounded rugae, combined into one draw call. Both folds and wall
-// use exactly the same spatial deformation field; inset follows the radial direction; the .075-radius ridge overlaps the wall.
+// use exactly the same spatial deformation field; inset follows the radial direction; each ridge overlaps the wall.
 export function buildGastricFolds({ ports = [] } = {}) {
   const positions = [],
     normals = [],
@@ -50,11 +50,17 @@ export function buildGastricFolds({ ports = [] } = {}) {
   let offset = 0;
   for (let i = 0; i < 16; i++) {
     const points = Array.from({ length: 24 }, (_, j) => {
-      const p = stomachPoint(0.14 + (j / 24) * 0.73, i / 16),
+      const p = stomachPoint(0.14 + (j / 24) * 0.73, i / 16 + 0.001 * Math.sin(j * 0.52 + i * 1.6)),
         a = gastricFrame(p).axis;
       return p.addScaledVector(p.clone().sub(a).normalize(), -0.05);
     });
-    const g = new T.TubeGeometry(new T.CatmullRomCurve3(points), 40, 0.075, 6, false);
+    const g = new T.TubeGeometry(
+      new T.CatmullRomCurve3(points),
+      40,
+      0.112 + 0.007 * Math.cos(i * 2.4),
+      6,
+      false,
+    );
     positions.push(...g.attributes.position.array);
     normals.push(...g.attributes.normal.array);
     uvs.push(...g.attributes.uv.array);
@@ -67,7 +73,7 @@ export function buildGastricFolds({ ports = [] } = {}) {
               new T.Vector3()
                 .fromBufferAttribute(g.attributes.position, k)
                 .distanceTo(port.center) <
-              port.radius + 0.22,
+              port.radius + 0.27,
           ),
         )
       )
