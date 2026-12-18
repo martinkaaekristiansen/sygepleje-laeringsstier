@@ -54,8 +54,11 @@ export async function createBloodWorld(
   }
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(74, 1, 0.012, 110);
+  // Keep the chamber surface stable on resize. Adaptive quality adjusts
+  // the drawing buffer independently of the anatomy.
+  const meshQuality = quality === 'low' ? 'low' : 'high';
   const circuit = createBloodCircuit(),
-    builder = createBloodPartBuilder(),
+    builder = createBloodPartBuilder(meshQuality),
     parts = circuit.segments;
   const frames = anatomicalCameraFrames((d) => circuit.at(d / 10), circuit.length * 10, 4096);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -65,7 +68,7 @@ export async function createBloodWorld(
     debug && /SwiftShader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
   const basic =
     matchMedia('(max-width:700px)').matches || navigator.hardwareConcurrency <= 4 || software;
-  let low = quality === 'low' || (quality === 'auto' && basic);
+  let lowResolution = quality === 'low' || (quality === 'auto' && basic);
   let disposed = false,
     paused = true,
     ready = false,
@@ -154,7 +157,7 @@ export async function createBloodWorld(
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     renderer.setPixelRatio(
-      low
+      lowResolution
         ? Math.min(1, 900 / width, Math.sqrt((software ? 255000 : 640000) / (width * height)))
         : Math.min(devicePixelRatio, 1.45),
     );
@@ -318,21 +321,21 @@ export async function createBloodWorld(
       draw(dt);
       if (elapsed > 0 && !paused && !motion.matches) {
         fps = 0.86 * fps + 0.14 * Math.min(60, 1 / elapsed);
-        if (quality === 'auto' && !low && fps < 27 && ++slow > 50) {
-          low = true;
+        if (quality === 'auto' && !lowResolution && fps < 27 && ++slow > 50) {
+          lowResolution = true;
           resize();
         }
       }
       if (stamp - report > 120 || paused || motion.matches || done) {
         report = stamp;
-        canvas.dataset.meshQuality = low ? 'low' : 'high';
+        canvas.dataset.meshQuality = meshQuality;
         onFrame({
           ready,
           age,
           anchors,
           location: flight?.ok ? circuit.locationAt(distance) : null,
           fps: motion.matches || paused ? 0 : fps,
-          quality: low ? 'Let' : 'Høj',
+          quality: lowResolution ? 'Let' : 'Høj',
           triangles: renderer.info.render.triangles,
           drawCalls: renderer.info.render.calls,
         });

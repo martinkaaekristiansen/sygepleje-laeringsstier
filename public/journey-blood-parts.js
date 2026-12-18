@@ -7,10 +7,10 @@ import { chamberFeatures, chamberAnimator } from './journey-chambers.js';
 import { buildBloodStream } from './oxygen-flow.js';
 const V = () => new T.Vector3();
 const tube = (path, r, n) => new T.TubeGeometry(path, n, r, 20, false);
-export function createBloodPartBuilder() {
+export function createBloodPartBuilder(meshQuality = 'low') {
   const loader = createGeometryLoader(),
     materials = new Map(),
-    cellGeo = cellGeometry('low');
+    cellGeo = cellGeometry(meshQuality);
   function mat(kind) {
     if (!materials.has(kind)) {
       const m = wallMaterial(kind === 'capillary', 1);
@@ -33,7 +33,7 @@ export function createBloodPartBuilder() {
       group.name = def.stage.id;
       group.matrixAutoUpdate = false;
       group.matrix.copy(def.matrix);
-      const geometry = await loader.chamber(def.stage, 'low');
+      const geometry = await loader.chamber(def.stage, meshQuality);
       fitPorts(geometry, def);
       const wall = new T.Mesh(geometry, mat('chamber'));
       group.add(wall);
