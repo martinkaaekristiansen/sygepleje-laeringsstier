@@ -204,30 +204,36 @@ export function addSecretions(parent, stage, character) {
 }
 export function mucosaTexture() {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
+  const size = 256;
+  canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  const data = ctx.createImageData(128, 128);
+  const data = ctx.createImageData(size, size);
+  // A seamless wet surface, with branching submucosal vessels and fine
+  // irregular ridges. Generated once, shared by the wall and connections.
   let seed = 821;
-  for (let i = 0; i < data.data.length; i += 4) {
+  for (let i = 0; i < size * size; i++) {
     seed = (seed * 1664525 + 1013904223) >>> 0;
-    const v = 205 + (seed % 35);
-    data.data[i] = v;
-    data.data[i + 1] = v;
-    data.data[i + 2] = v;
-    data.data[i + 3] = 255;
+    const x = ((i % size) * Math.PI * 2) / size,
+      y = (Math.floor(i / size) * Math.PI * 2) / size;
+    const phase = x * 3 + 0.73 * Math.sin(2 * y + x) + 0.45 * Math.sin(y * 4 - x);
+    const capillary = Math.exp(-Math.abs(Math.sin(phase)) * 14);
+    const branch =
+      Math.exp(-Math.abs(Math.sin(phase + 2 * Math.sin(y - x))) * 32) *
+      (0.5 + 0.5 * Math.sin(2 * y));
+    const v =
+      218 +
+      11 * Math.sin(phase) +
+      5 * Math.sin(9 * y + 4 * x) +
+      4 * Math.cos(x * 13 + 2 * Math.sin(3 * y)) +
+      (seed % 19) -
+      9;
+    const pigment = capillary * 28 + branch * 38;
+    data.data.set([v + 8, v - pigment, v - pigment * 0.84, 255], i * 4);
   }
   ctx.putImageData(data, 0, 0);
-  ctx.strokeStyle = '#c2b6b6';
-  ctx.lineWidth = 0.6;
-  for (let i = 0; i < 8; i++) {
-    ctx.beginPath();
-    ctx.moveTo(i * 18, 0);
-    ctx.bezierCurveTo(i * 18 + 15, 45, i * 18 - 18, 85, i * 18, 128);
-    ctx.stroke();
-  }
   const texture = new T.CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = T.RepeatWrapping;
-  texture.repeat.set(6, 12);
+  texture.repeat.set(3, 5);
   return texture;
 }

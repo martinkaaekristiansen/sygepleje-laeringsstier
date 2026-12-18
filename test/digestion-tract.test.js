@@ -386,3 +386,15 @@ test('portrait camera widens anatomical context without moving the eye or changi
   );
   assert(next.position.equals(old.position));
 });
+
+test('both small-intestine bends retain an open lumen throughout the join', () => {
+  for (const region of ['duodenum', 'jejunum']) {
+    const bridge = tract.connections.find((c) => c.from === region);
+    const { position, uv } = bridge.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const centre = bridge.path.getPointAt(uv.getY(i));
+      const radius = centre.distanceTo(new T.Vector3().fromBufferAttribute(position, i));
+      assert.ok(radius > 1.7, region + ' narrows to ' + radius);
+    }
+  }
+});

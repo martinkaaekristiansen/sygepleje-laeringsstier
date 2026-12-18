@@ -113,7 +113,10 @@ export function lumenRadius(id, u, a = 0) {
   if (id === 'jejunum') return mucosaRadius(id, u, a);
   if (id === 'ileum') return mucosaRadius(id, u, a);
   if (['caecum', 'ascending', 'transverse', 'descending', 'sigmoid'].includes(id))
-    return 3.8 + 0.42 * Math.cos(u * 46) * (0.65 + 0.35 * Math.cos(a * 3));
+    return (
+      3.8 +
+      0.52 * Math.cos(u * 46 + 0.48 * Math.sin(a * 3 + u * 5)) * (0.68 + 0.32 * Math.cos(a * 3))
+    );
   return 2.7 + 0.06 * Math.cos(a * 8);
 }
 export function peristalsis(u, t) {
@@ -142,12 +145,11 @@ export function buildOrganSurface(stage, low = false, options = {}) {
         p = c
           .clone()
           .addScaledVector(frames.normals[j], Math.cos(a) * r)
-          .addScaledVector(
-            frames.binormals[j],
-            Math.sin(a) *
-              r *
-              (options.verticalScale ? options.verticalScale(u) : stage.id === 'mouth' ? 0.8 : 1),
-          );
+          .addScaledVector(frames.binormals[j], Math.sin(a) * r);
+        // Vertical is anatomical Y. A straight oral path can have a
+        // horizontal binormal, so scaling that vector narrows the cheeks.
+        if (options.verticalScale || stage.id === 'mouth')
+          p.y = c.y + (p.y - c.y) * (options.verticalScale?.(u) ?? 0.8);
       }
       positions.push(p.x, p.y, p.z);
       uvs.push(i / around, j / along);

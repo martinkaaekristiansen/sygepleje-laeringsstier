@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import { dentalCrown } from './digestion-face.js';
 import { toothPose } from './digestion-anatomy.js';
 import { chewingPose } from './digestion-audio.js';
 
@@ -32,14 +33,15 @@ export function buildChewingAnatomy() {
   group.name = 'coordinated-chewing';
   group.add(upper, lower);
   const enamel = new T.MeshStandardMaterial({ color: 0xf5e4c6, roughness: 0.5 });
-  const teeth = [];
+  const teeth = [],
+    crown = dentalCrown();
   for (let i = 0; i < 32; i++) {
     const pose = toothPose(i),
       molar = pose.type === 'molar',
       canine = pose.type === 'canine';
-    const tooth = new T.Mesh(new T.SphereGeometry(1, 16, 12), enamel);
+    const tooth = new T.Mesh(crown, enamel);
     tooth.scale.set(
-      molar ? 0.31 : canine ? 0.2 : 0.24,
+      molar ? 0.31 : canine ? 0.24 : 0.235,
       molar ? 0.32 : canine ? 0.5 : 0.37,
       molar ? 0.32 : 0.13,
     );
@@ -51,6 +53,7 @@ export function buildChewingAnatomy() {
       }
     tooth.position.fromArray(pose.position);
     tooth.rotation.z = pose.rotation;
+    tooth.rotation.y = Math.PI / 2 - ((i % 16) / 15) * Math.PI;
     tooth.userData.crownDirection = pose.crownDirection;
     (i < 16 ? upper : lower).add(tooth);
     teeth.push(tooth);
@@ -72,7 +75,7 @@ export function buildChewingAnatomy() {
     );
     jaw.add(
       new T.Mesh(
-        new T.TubeGeometry(arch, 32, 0.22, 8, false),
+        new T.TubeGeometry(arch, 48, 0.39, 12, false),
         new T.MeshStandardMaterial({ color: 0xae526b, roughness: 0.65 }),
       ),
     );
@@ -84,6 +87,48 @@ export function buildChewingAnatomy() {
   tongue.name = 'oral-tongue';
   tongue.scale.fromArray(TONGUE_RADII);
   group.add(tongue);
+  // Papillae follow the animated surface of the tongue without adding a
+  // separate draw call per papilla.
+  const buds = new T.InstancedMesh(
+    new T.SphereGeometry(1, 6, 4),
+    new T.MeshStandardMaterial({ color: 0xf19998 }),
+    195,
+  );
+  const dummy = new T.Object3D();
+  dummy.scale.set(0.014, 0.057, 0.015);
+  for (let i = 0; i < buds.count; i++) {
+    const r = 0.93 * Math.sqrt((i + 0.5) / buds.count);
+    dummy.position.set(r * Math.cos(i * 2.4), Math.sqrt(1 - r * r), r * Math.sin(i * 2.4));
+    dummy.updateMatrix();
+    buds.setMatrixAt(i, dummy.matrix);
+  }
+  tongue.add(buds);
+  const lining = new T.MeshStandardMaterial({ color: 0xc2727d, roughness: 0.48 });
+  const pad = (parent, position, scale) => {
+    const mesh = new T.Mesh(new T.SphereGeometry(1, 24, 16), lining);
+    mesh.position.fromArray(position);
+    mesh.scale.fromArray(scale);
+    parent.add(mesh);
+    return mesh;
+  };
+  // Fill the floor under the mobile jaw, arch of the palate and lateral
+  // pillars. Keep the centreline open for the bolus and the camera.
+  pad(lower, [0, -2.16, -0.95], [2.74, 0.61, 2.1]);
+  pad(upper, [0, 2.05, -0.89], [2.86, 0.51, 2.2]);
+  for (const sign of [-1, 1]) {
+    pad(upper, [sign * 1.68, 0.22, -2.95], [0.34, 0.66, 0.42]);
+    const arch = new T.CatmullRomCurve3(
+      [
+        [0, 1.48],
+        [0.92, 1.34],
+        [1.68, 0.84],
+        [1.93, -0.62],
+      ].map(([x, y]) => new T.Vector3(sign * x, y, -2.71)),
+    );
+    upper.add(new T.Mesh(new T.TubeGeometry(arch, 20, 0.23, 10), lining));
+  }
+  pad(upper, [0, 1.76, -2.65], [1.84, 0.48, 0.58]);
+  pad(upper, [0, 1.03, -2.66], [0.19, 0.51, 0.23]).name = 'uvula';
   function update(time, active = true) {
     const pose = chewingAnatomicalPose(time, active);
     lower.position.y = pose.jawLift;
