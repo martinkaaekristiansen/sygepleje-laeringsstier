@@ -124,21 +124,20 @@ const select = async (page, n) => {
 
     await page.goto(base + '#/sti/doedelig-dosis/sagsmapper');
     await page.locator('.dose-folder button[data-dose]').first().click();
-    await page.locator('[data-dose=notebook]:visible').first().click();
-    await page.getByLabel('Ny egen note').fill('Min faglige note bevares');
-    await page.getByRole('button', { name: 'Gem note' }).click();
-    await home(page).click();
+    await page.locator('.dd-dock button').click();
+    await page.getByRole('button', { name: 'Noter', exact: true }).click();
+    await page.getByLabel('Mine noter').fill('Min faglige note bevares');
+    await page.keyboard.press('Escape');
+    await page.locator('[data-dose=catalog]').click();
+    await page.locator('.dd-top a').click();
     await page
       .locator('.continue-card')
       .getByText(/Igangværende efterforskning/)
       .waitFor();
     await page.locator('[data-resume=doedelig-dosis]').click();
-    await page.locator('[data-dose=notebook]:visible').first().click();
-    await page
-      .locator('.dose-note-content')
-      .filter({ hasText: 'Min faglige note bevares' })
-      .waitFor();
-
+    await page.locator('.dd-dock button').click();
+    await page.getByRole('button', { name: 'Noter', exact: true }).click();
+    assert.equal(await page.getByLabel('Mine noter').inputValue(), 'Min faglige note bevares');
     await page.goto(base + '#/sti/blodcellens-rejse/blood-easy');
     await page.locator('[data-blood=start]:enabled').click();
     await page.locator('[data-passage]:enabled').first().waitFor({ timeout: 30000 });

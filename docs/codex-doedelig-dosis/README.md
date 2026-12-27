@@ -37,3 +37,11 @@ Kør med `DOSE_SCREENSHOTS=1` for screenshots i `artifacts/dose`. Kør med `DOSE
 ## Måling før og efter
 
 Kør [målescriptet](measure-performance.cjs) efter øvrige browserjobs er færdige. Sæt `DOSE_BASELINE` til et separat worktree på baseline-commit `62efe8c38c552c08616a6951d80b91a002b40b2b`, med låste udviklingsafhængigheder installeret. Scriptet sammenligner tre builds og tre nye browserkontekster på hver version og skriver `performance.json`. Det ændrer ikke kildekoden.
+
+## Spillet med clipbord
+
+Rapporterne ovenfor dokumenterer tidligere versioner. Nu vælger spilleren ét spor ad gangen. Fundne spor kan åbnes igen uden at flytte efterforskningen. De fire ark på clipbordet samler målinger, frie noter, medicin og seks selvrettende spørgsmål. Opslag i medicinarket tæller som besøg i den eksisterende sagsmotor. Sagen er løst, når alle seks svar er korrekte.
+
+De 24 scener og seks lægemiddelopslag har hver en kort dramatisering i en lokal MP4-fil med H.264 og AAC. Tekster og koblinger til videoerne ligger i `public/dose-interviews.js`. De fiktive ansigter er animeret med et ansigtsnet og talestyret mundbevægelse. Dansk tale er syntetiseret lokalt med indbyggede stemmer fra Supertonic 3. Materialet er til undervisning. Journalen og måleskemaerne er de præcise kilder i sagen. Klippene følger med, når aktiviteten downloades til offlinebrug.
+
+Gamle gemte sager læses fortsat med version 1. Tidligere noter vises i blokken, og ældre sagsdata kan hentes fra Fundne spor eller Noter. Nye svar og noter ligger i det eksisterende felt `drafts`. Den tidligere tavle, hypoteser, fritekstrapport og UTH-formular indgår ikke længere i spillerens arbejdsgang.

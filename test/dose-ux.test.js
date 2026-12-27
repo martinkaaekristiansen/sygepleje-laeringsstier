@@ -141,3 +141,22 @@ test('UX version migration notice survives successful saves', () => {
   assert.match(store.warning, /opdateret/);
   assert.equal(store.state.notes.length, old.notes.length);
 });
+
+test('all scenes and drug references have a matching local video, speaker and transcript', async () => {
+  const { interviews, videoFiles, speakers, medicineAdvice } = await import(
+    '../public/dose-interviews.js'
+  );
+  const ids = data.scenes.map((s) => s.id).sort();
+  assert.deepEqual(Object.keys(interviews).sort(), ids);
+  assert.deepEqual(Object.keys(videoFiles).sort(), ids);
+  for (const id of ids) {
+    const [speaker, line] = interviews[id];
+    assert(speakers[speaker] && line.length > 30, id);
+    const name = 'dose-' + id + '.mp4';
+    assert(videoFiles[id].toString().includes('./' + name), id);
+    const video = readFileSync('public/' + name);
+    assert.equal(video.toString('ascii', 4, 8), 'ftyp');
+    assert(video.includes('avc1') && video.includes('mp4a'), name);
+    if (id.startsWith('lookup-')) assert.equal(medicineAdvice[id.slice(7)].length, 2);
+  }
+});
