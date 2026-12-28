@@ -51,7 +51,7 @@ const select = async (page, n) => {
     const images = new Set();
     for (const [n, count] of [
       [1, 4],
-      [2, 2],
+      [2, 3],
       [3, 3],
       [5, 1],
     ]) {
@@ -72,7 +72,7 @@ const select = async (page, n) => {
         assert.ok((await link.getAttribute('aria-label')).includes(item.title));
       }
     }
-    assert.equal(images.size, 10);
+    assert.equal(images.size, 11);
     assert.ok(await intro.evaluate((node) => node.isConnected));
     await select(page, 2);
     await card(page, 'naar-kroppen-svigter').waitFor();
@@ -192,7 +192,7 @@ const select = async (page, n) => {
     assert.equal(await semester(page, 1).getAttribute('aria-pressed'), 'true');
     assert.deepEqual(errors, []);
     console.log(
-      'PASS: semester, subject, history, ten individual images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
+      'PASS: semester, subject, history, eleven individual images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
     );
   } finally {
     await browser.close();

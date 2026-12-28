@@ -1,3 +1,4 @@
+import { visionPath } from './vision-catalog.js';
 import { agePath } from './age-catalog.js';
 import { kineticPath } from './kinetic-catalog.js';
 import { medicationPath } from './medication-catalog.js';
@@ -117,6 +118,7 @@ export const builtins = [
   medicationPath,
   kineticPath,
   agePath,
+  visionPath,
 ].map((p) => normalizePath({ ...p, builtinId: p.id, builtinVersion: p.contentVersion || 1 }));
 export function emptyState() {
   return {

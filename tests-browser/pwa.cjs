@@ -221,6 +221,7 @@ async function offlineGames(browser, base, catalog, root) {
       medicinregning: '.medication-training',
       'naar-kroppen-svigter': '.kin-game',
       'bag-sygdommen': '.age-game',
+      'hvad-ser-patienten': '.vision-game .v-view canvas',
     };
     for (const entry of builtins) {
       await go(restored, base, '#/sti/' + entry.id + '/' + entry.steps[0].id);

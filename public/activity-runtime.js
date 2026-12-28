@@ -1,3 +1,4 @@
+import { VISION_ID } from './vision-catalog.js';
 import { AGE_ID } from './age-catalog.js';
 import { KINETIC_ID } from './kinetic-catalog.js';
 import { MEDICATION_ID } from './medication-catalog.js';
@@ -18,6 +19,11 @@ const shared = [
 // The build follows each loader independently. Artwork globs describe URLs
 // assembled from game data at runtime, relative to public/.
 export const activityRuntime = {
+  [VISION_ID]: {
+    load: () => import('./vision-game.js'),
+    styles: ['vision.css'],
+    artwork: ['vision-*.webp'],
+  },
   [BLOOD_PATH_ID]: { load: () => import('./blood-game.js'), styles: shared },
   [CIRCULATION_ID]: { load: () => import('./circulation-learning.js'), styles: ['circulation.css'], artwork: ['circulation.webp'] },
   [DIGESTION_ID]: { load: () => import('./digestion-game.js'), styles: shared },

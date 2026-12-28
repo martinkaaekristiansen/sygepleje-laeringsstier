@@ -1,3 +1,4 @@
+import { VISION_ID } from './vision-catalog.js';
 import { AGE_ID } from './age-catalog.js';
 import { KINETIC_ID } from './kinetic-catalog.js';
 import { BLOOD_PATH_ID } from './blood-routes.js';
@@ -12,6 +13,14 @@ const gameType = { type: '3D-læringsspil', action: 'Start spillet' };
 const quizType = { type: 'Quiz', action: 'Test din viden' };
 
 const cards = {
+  [VISION_ID]: {
+    type: 'AR/VR-spil',
+    action: 'Udforsk synet',
+    cover: 'vision',
+    alt: 'Nærbillede af en blågrøn iris og pupil',
+    hook: 'Oplev synsforstyrrelser med dit kamera eller i en virtuel patientstue.',
+    metric: '13 synsforstyrrelser · Fri udforskning',
+  },
   [AGE_ID]: {
     type: 'Interaktivt læringsspil',
     action: 'Start spillet',

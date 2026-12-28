@@ -1,4 +1,5 @@
 import { openPodcast } from './podcast.js';
+import { VISION_ID } from './vision-catalog.js';
 import { AGE_ID } from './age-catalog.js';
 import { KINETIC_ID } from './kinetic-catalog.js';
 import { MEDICATION_ID } from './medication-catalog.js';
@@ -126,7 +127,7 @@ function header(homeHref) {
     </div></header>`;
 }
 function breadcrumb(path) {
-  if (!path || [AGE_ID, BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id)) return '';
+  if (!path || [VISION_ID, AGE_ID, BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id)) return '';
   return `<nav class="breadcrumb" aria-label="Brødkrummesti">
     <a href="${esc(returnToCatalog(path))}">Læringsstier</a><span aria-hidden="true">›</span>
     <a href="${homeRoute(path.semester, ALL_SUBJECTS)}">${path.semester}. semester</a><span aria-hidden="true">›</span>
@@ -134,6 +135,7 @@ function breadcrumb(path) {
   </nav>`;
 }
 function learningView(path, stepIndex) {
+  if (path.id === VISION_ID) return '<div id="vision-root"></div>';
   if (path.id === AGE_ID) return '<div id="age-root"></div>';
   if (path.id === KINETIC_ID) return '<div id="kinetic-root"></div>';
   if (path.id === MEDICATION_ID) return '<div id="medication-root"></div>';
@@ -182,7 +184,7 @@ function render(focus) {
         ? breadcrumb(path) + learningView(path, index)
         : `<h1 tabindex="-1">Læringsstien blev ikke fundet</h1><p>Linket peger på indhold, der ikke findes på denne enhed.</p><a class="primary" href="${esc(homeHref)}">Find en læringssti</a>`;
   $('#app').innerHTML =
-    (path?.id === AGE_ID
+    ([VISION_ID, AGE_ID].includes(path?.id)
       ? '<a class="skip-link" href="#main-content">Spring til indhold</a>'
       : header(homeHref)) +
     `<aside id="pwa-update" class="pwa-panel" aria-live="polite" hidden></aside><div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content"${isCatalog ? ' class="catalog-page"' : ''} tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer class="site-footer"><a href="${esc(homeHref)}" data-home-link>Læringsstier</a><span>Ingen konto · Dine fremskridt gemmes på din enhed</span></footer>`;
@@ -248,6 +250,9 @@ function render(focus) {
       record.updatedAt = Date.now();
       persist();
     } });
+  }
+  if (path?.id === VISION_ID) {
+    disposeGame = mountActivity(VISION_ID, $('#vision-root'), 'mountVision', { homeHref });
   }
   if (path?.id === AGE_ID) {
     disposeGame = mountActivity(
@@ -339,12 +344,12 @@ async function route({ initial = false } = {}) {
     if (index < 0) index = getPathProgress(path, state.progress[path.id]).lastIndex;
     view = 'learn';
     setFilters(path.semester, semester === path.semester && hasSubject(path, subject) ? subject : ALL_SUBJECTS);
-    const record = recordFor(path);
-    if (path.id === CIRCULATION_ID && ['easy', 'medium', 'hard'].includes(parts[4])) {
-      record.circulation ??= { level: 'easy', drafts: {}, results: {}, errors: {} };
-      record.circulation.level = parts[4];
-    }
-    if (path.id !== KINETIC_ID) {
+    if (path.id !== KINETIC_ID && path.id !== VISION_ID) {
+      const record = recordFor(path);
+      if (path.id === CIRCULATION_ID && ['easy', 'medium', 'hard'].includes(parts[4])) {
+        record.circulation ??= { level: 'easy', drafts: {}, results: {}, errors: {} };
+        record.circulation.level = parts[4];
+      }
       record.started = true;
       record.last = path.steps[index].id;
       record.updatedAt = Date.now();
@@ -421,7 +426,7 @@ async function click(event) {
       return;
     }
   }
-  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training,.kin-game,.age-game')) return;
+  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training,.kin-game,.age-game,.vision-game')) return;
   const button = event.target.closest('button,[data-action]');
   if (!button || button.disabled) return;
   const d = button.dataset,
