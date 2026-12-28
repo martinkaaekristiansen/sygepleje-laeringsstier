@@ -1,0 +1,461 @@
+import {
+  chain,
+  clock,
+  fluids,
+  groups,
+  limit,
+  next,
+  stations,
+  tasks,
+  units,
+  water,
+} from './stue13-engine.js';
+
+// One instrument surface for mouse, touch and XR rays. Every interactive
+// rectangle is also exposed as a focusable button on the flat display.
+export const W = 424,
+  H = 534;
+const white = '#f1f8fa',
+  muted = '#acc5cf',
+  accent = '#74f0de',
+  red = '#ff897d',
+  ink = '#09212c',
+  amber = '#ffd298';
+const results = {
+  call: [
+    'Kald modtaget',
+    'Kirurg og akutteam er alarmeret. Din vejleder er i gang med ABCDE.',
+    '“Bliv hos mig. Hun er kold og klam, selv om saturationen er 97 %.”',
+    'Klinisk hjælp fortsætter, mens du arbejder i simulationen.',
+  ],
+  bed: [
+    '“Jeg fryser …”',
+    'A · Taler med fri luftvej.\nB · RF 26, SpO₂ 97 % på ilt ved kaldet.\nC · Kold, klam, kapillærrespons 4 sek.\nD · Vågen, men urolig.\nE · Tør forbinding, spændt abdomen.',
+    '“Der er noget varmt nede ved min side.”',
+    'Se nærmere på armen og under lagenet.',
+  ],
+  band: [
+    'Anna Lund · 58 år',
+    'Anna oplyser selv navn og ID. Armbånd og journal stemmer.',
+    'ANNA LUND    /    SIM-713',
+    'Trænings-ID erstatter CPR i spillet. Stuenummer er aldrig patientens ID.',
+  ],
+  'result-drain': [
+    'Friskt blod i drænet',
+    '02.13    /    340 ml i alt',
+    'Fund meldt straks. Teamet mistænker blødningsshock og forbereder akut kirurgisk blødningskontrol.',
+    'Efter teamets første indsats er BT 94/58 og puls 116. Fortsat kritisk. Revurdér ABCDE.',
+  ],
+  chart: [
+    'Det skjulte notat',
+    '02.00    /    Dræn 40 ml i alt\nPuls 82    ·    BT 124/76 mmHg',
+    '“Vi mistede forbindelsen. Brug ændringen i drænvolumen som kode til øvevognen.”',
+    'Drænmængden viser ikke nødvendigvis hele blodtabet.',
+  ],
+  'result-flow': [
+    'Kredsløbssvigt',
+    'Mindre venøst tilbageløb giver mindre fyldning og lavere slagvolumen. Pulsen stiger som kompensation.',
+    'Minutvolumen = puls × slagvolumen',
+    'Selv ved høj SpO₂ kan væv mangle ilt, når blodflow eller mængden af hæmoglobin falder.',
+  ],
+  'result-dose': [
+    'Beregning kontrolleret',
+    '1.000 mg ÷ 100 mg/ml = 10 ml\n10 ml ÷ 1 ml/min = mindst 10 min.',
+    'Tranexamsyre bremser fibrinolyse og beskytter det dannede koagel.',
+    'Kun IV her. For hurtig injektion kan give hypotension. Tjek ID, ordination, allergi og lokal instruks med vejleder.',
+  ],
+  'result-fluid': [
+    'Vandets vej',
+    'Hypoton → vand ind i cellen\nIsoton → ingen nettobevægelse\nHyperton → vand ud af cellen',
+    'Isoton NaCl fordeles i det ekstracellulære rum. Kun en del forbliver i karbanen.',
+    'Ved alvorlig blødning begrænser teamet krystalloid. Blødningskontrol og relevant blodkomponentterapi er afgørende.',
+  ],
+  'result-bags': [
+    'Blodbanken svarer',
+    'SIM-713    /    Bekræftet A RhD-negativ',
+    'A− og 0− er mulige erytrocyttyper. AB0 og RhD alene er utilstrækkeligt. Blodbanken står for forligelighedsundersøgelse og udlevering.',
+    'En følgeseddel er dukket op efter nedbruddet. Er den virkelig Annas?',
+  ],
+};
+export function drawPanel(canvas, key, s, d, opts = {}) {
+  const c = canvas.getContext('2d'),
+    areas = [],
+    texts = [];
+  c.setTransform(2, 0, 0, 2, 0, 0);
+  const rect = (x, y, w, h, fill, r = 10, stroke) => {
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    c.fillStyle = fill;
+    c.fill();
+    if (stroke) {
+      c.lineWidth = 1;
+      c.strokeStyle = stroke;
+      c.stroke();
+    }
+  };
+  function text(
+    t,
+    x,
+    y,
+    size = 17,
+    color = white,
+    bold = false,
+    center = false,
+    width = 382,
+    mono = false,
+  ) {
+    c.font = (bold ? 'bold ' : '') + size + 'px ' + (mono ? 'monospace' : 'Arial, sans-serif');
+    c.textAlign = center ? 'center' : 'left';
+    c.textBaseline = 'middle';
+    c.fillStyle = color;
+    c.fillText(t, x, y, width);
+    texts.push(t);
+  }
+  function para(value, y, size = 18, color = white, width = 372, x = 26) {
+    c.font = size + 'px Arial, sans-serif';
+    for (const line of value.split('\n')) {
+      let row = '';
+      for (const word of line.split(' ')) {
+        if (c.measureText((row + ' ' + word).trim()).width > width) {
+          text(row, x, y, size, color);
+          y += size + 6;
+          row = '';
+        }
+        row = (row + ' ' + word).trim();
+      }
+      text(row, x, y, size, color);
+      y += size + 6;
+    }
+    return y;
+  }
+  const hit = (action, name, x, y, w, h) => areas.push({ action, name, x, y, w, h });
+  function button(action, name, x, y, w, h = 50, on = false, main = false) {
+    rect(
+      x,
+      y,
+      w,
+      h,
+      main ? accent : on ? '#184d54' : '#173443',
+      9,
+      main ? accent : on ? accent : '#33515e',
+    );
+    text(
+      name,
+      x + w / 2,
+      y + h / 2 + 1,
+      main ? 19 : 17,
+      main ? ink : on ? accent : white,
+      true,
+      true,
+      w - 10,
+    );
+    hit(action, name, x, y, w, h);
+  }
+  const primary = (action, name) => button(action, name, 24, 459, 376, 53, false, true);
+  const title = (name) => text(name, 24, 72, 29, white, true, false, 378);
+  const desc = (value) => para(value, 111, 17, muted);
+  const note = (value) => para(value, 401, 16, d.error ? red : muted);
+  const row = (y, left, right) => {
+    rect(24, y, 376, 44, '#122f3e', 7);
+    text(left, 36, y + 23, 16, muted);
+    text(right, 219, y + 23, 17, white, true, false, 168);
+  };
+  function barcode(x, y, w) {
+    for (let i = 0; i < 60; i++) rect(x + (i * w) / 60, y, (((i % 3) + 1) * w) / 240, 31, ink, 0);
+  }
+  function dot(x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+  }
+  const gradient = c.createLinearGradient(0, 0, W, H);
+  gradient.addColorStop(0, '#12313f');
+  gradient.addColorStop(1, '#06131e');
+  c.clearRect(0, 0, W, H);
+  rect(1, 1, W - 2, H - 2, gradient, 20, '#52717a');
+  text(
+    '13  /  ' + (opts.tag || 'KIRURGI    •    NATTEVAGT'),
+    25,
+    30,
+    14,
+    accent,
+    true,
+    false,
+    260,
+    true,
+  );
+  if (!['won', 'reset'].includes(key)) {
+    button('close', '×', 366, 12, 44, 43);
+    if (['drain', 'flow', 'lock', 'dose', 'type', 'fluid', 'bags', 'win'].includes(key))
+      button('hint', '?', 312, 12, 44, 43);
+  }
+  if (results[key]) {
+    const [name, a, b, f] = results[key];
+    title(name);
+    const h = para(a, 121, 18, white);
+    if (key === 'band') {
+      rect(24, 193, 376, 114, '#e1ece9');
+      barcode(44, 211, 329);
+      text(b, 44, 276, 19, ink, true, false, 339, true);
+      para(f, 345, 17, muted);
+    } else {
+      rect(24, h + 15, 4, 43, accent, 2);
+      const end = para(b, h + 25, 19, accent, 349, 40);
+      para(f, end + 31, 17, muted);
+    }
+    primary('close', key === 'bed' ? 'Se nærmere  →' : 'Tilbage til stuen  →');
+  } else if (key === 'page') {
+    title('Papirjournal');
+    rect(23, 111, 378, 314, '#f0ebdd', 4);
+    text('KIRURGISK AFDELING', 45, 147, 17, '#366679', true);
+    text('Anna Lund    /    SIM-713', 45, 198, 23, ink, true);
+    para(
+      '01.36   Retur efter abdominalkirurgi. Dræn anlagt.\n\n02.00   Systemet er nede.\nSe bagsiden …',
+      239,
+      18,
+      ink,
+      315,
+      45,
+    );
+    c.fillStyle = '#b8b5aa';
+    c.beginPath();
+    c.moveTo(348, 425);
+    c.lineTo(348, 375);
+    c.lineTo(401, 375);
+    c.fill();
+    hit('flip', 'Vend hjørnet', 24, 111, 377, 314);
+    primary('flip', 'Vend arket  ↻');
+  } else if (key === 'drain') {
+    title('Det skjulte dræn');
+    desc('Friskt blod! Teamet er straks orienteret. Træk målelinjen til overfladen.');
+    rect(37, 161, 171, 222, '#abc8d0', 15, '#edffff');
+    rect(43, 251, 159, 126, '#a62436', 10);
+    rect(43, 251, 159, 11, '#cc4852', 1);
+    for (let i = 0; i <= 20; i++) {
+      const y = 171 + i * 10;
+      rect(48, y, i % 5 ? 19 : 52, 1.5, ink);
+      if (i % 5 === 0) text(500 - i * 20, 112, y, 17, i < 8 ? ink : white, true);
+    }
+    const pos = 171 + (500 - d.level) / 2;
+    rect(25, pos - 2, 208, 4, accent, 1);
+    dot(228, pos, 9, accent);
+    hit('gauge', 'Målelinje', 25, 171, 213, 200);
+    button('level-more', '+', 262, 172, 118, 52);
+    text(d.level + ' ml', 321, 273, 27, accent, true, true);
+    button('level-less', '−', 262, 320, 118, 52);
+    note(d.error || 'Aflæs i øjenhøjde uden at åbne drænet.');
+    primary('check', 'Gem målingen');
+  } else if (key === 'flow') {
+    title('Trykket falder');
+    desc('Ved kaldet    124/min  ·  86/52 mmHg  ·  SpO₂ 97 %');
+    para('Tryk i årsagsrækkefølge efter blodtab. Hold pulsen konstant i modellen.', 150, 17);
+    for (const [j, i] of [2, 0, 3, 1].entries()) {
+      const n = d.order.indexOf(i);
+      button(
+        'chain-' + i,
+        (n === -1 ? '○' : n + 1 + '  →') + '     ' + chain[i] + '  ↓',
+        24,
+        196 + j * 49,
+        376,
+        44,
+        n !== -1,
+      );
+    }
+    note(d.error || 'Tryk igen for at fjerne et led.');
+    primary('check', 'Afprøv kæden');
+  } else if (key === 'lock') {
+    title('Kodelås · Øvevogn');
+    desc('Hvor mange ml er der kommet i drænet på de 13 minutter?');
+    row(167, '02.00    /    Journal', '40 ml');
+    row(216, '02.13    /    Dræn', '340 ml');
+    for (let i = 0; i < 3; i++) {
+      const x = 64 + 103 * i;
+      rect(x, 283, 88, 92, '#071622', 8, '#5f828f');
+      text(d.digits[i], x + 44, 326, 50, accent, true, true, 75, true);
+      text('▲', x + 44, 296, 12, muted, false, true);
+      text('▼', x + 44, 360, 12, muted, false, true);
+      hit('up-' + i, 'Øg ciffer ' + (i + 1), x, 283, 89, 46);
+      hit('down-' + i, 'Sænk ciffer ' + (i + 1), x, 329, 89, 46);
+    }
+    note(d.error || 'Tryk øverst eller nederst på cifrene.');
+    primary('check', 'Lås op');
+  } else if (key === 'dose') {
+    title('Dobbeltkontrol');
+    desc('Anna Lund  /  SIM-713   ·   Lægeordination\nTranexamsyre 1 g langsomt IV én gang.');
+    rect(24, 160, 376, 59, '#dbedef', 6);
+    text('100 mg/ml   •   højst 1 ml/min', 212, 190, 20, ink, true, true);
+    for (let i = 0; i < 2; i++) {
+      const y = 243 + i * 89,
+        value = i ? d.minutes : d.volume,
+        field = i ? 'minutes' : 'volume';
+      text(i ? 'Korteste tid' : 'Volumen', 25, y, 17, white, true);
+      text(value + (i ? ' min' : ' ml'), 319, y, 19, accent, true);
+      button('less-' + field, '−', 24, y + 17, 47, 44);
+      button('more-' + field, '+', 353, y + 17, 47, 44);
+      rect(88, y + 28, 248, 23, '#06151e', 3, '#acc5cf');
+      rect(89, y + 29, (246 * value) / 20, 21, '#37aea0', 2);
+      for (let j = 1; j < 20; j++) rect(88 + j * 12.4, y + 29, 1, j % 5 ? 7 : 13, white, 0);
+      rect(85 + (248 * value) / 20, y + 22, 6, 36, white, 2);
+      hit(
+        'slide-' + field,
+        field === 'minutes' ? 'Indstil tid' : 'Indstil volumen',
+        88,
+        y + 15,
+        248,
+        47,
+      );
+    }
+    note(d.error || 'Træk skyderne. Der gives ingen medicin.');
+    primary('check', 'Kontrollér beregning');
+  } else if (key === 'fluid') {
+    title('Osmoselaboratorium');
+    desc('Tryk på cellerne for at vise nettobevægelsen af vand ved hver NaCl-koncentration.');
+    for (let i = 0; i < 3; i++) {
+      const x = 23 + i * 129,
+        a = d.cells[i];
+      rect(x, 168, 119, 209, '#0c2230', 10, a ? accent : '#53788a');
+      text(fluids[i], x + 59, 193, 21, white, true, true);
+      text(['Hypoton', 'Isoton', 'Hyperton'][i], x + 59, 220, 16, muted, false, true);
+      const r = [23, 35, 26, 15][a];
+      const g = c.createRadialGradient(x + 54, 270, 3, x + 59, 280, r);
+      g.addColorStop(0, '#8e293e');
+      g.addColorStop(0.7, '#fc756e');
+      g.addColorStop(1, '#ae2536');
+      dot(x + 59, 280, r, g);
+      text(['', '→', '⇄', '←'][a], x + 15, 280, 21, accent, true, true);
+      text(['', '←', '⇄', '→'][a], x + 103, 280, 21, accent, true, true);
+      text(water[a] + '  ↻', x + 59, 347, 17, accent, true, true);
+      hit('cell-' + i, fluids[i] + ' ' + water[a], x, 168, 119, 209);
+    }
+    note(d.error || 'Model af erytrocytter i væske uden for kroppen.');
+    primary('check', 'Afprøv modellen');
+  } else if (key === 'type') {
+    title('Prøve · SIM-713');
+    desc('Tryk på felterne for at tilsætte erytrocytter. Aflæs klumpning og indstil blodtypen.');
+    for (let i = 0; i < 3; i++) {
+      const x = 87 + i * 125,
+        a = d.wells.includes(i);
+      dot(x, 220, 52, '#d7e5df');
+      dot(x, 220, 42, a ? '#b33341' : '#8cb9c7');
+      if (a && !i) {
+        dot(x, 220, 42, '#e6968a');
+        for (let j = 0; j < 68; j++)
+          dot(
+            x + Math.sin(j * 3.1) * 34 * Math.cos(j),
+            220 + 34 * Math.sin(j),
+            2 + (j % 5),
+            '#8c172c',
+          );
+      }
+      text(a ? '' : '＋', x, 220, 29, ink, true, true);
+      const name = ['Anti-A', 'Anti-B', 'Anti-D'][i];
+      text(name, x, 293, 18, white, true, true);
+      hit('well-' + i, name + (a ? (i ? ' glat' : ' klumper') : ''), x - 53, 166, 106, 141);
+    }
+    button('group', 'AB0     ' + groups[d.group] + '   ↻', 24, 323, 179, 54, true);
+    button('rh', 'RhD     ' + (d.neg ? '−' : '+') + '   ↻', 219, 323, 181, 54, true);
+    note(d.error || 'Forenklet laboratorieøvelse. Blodbanken bekræfter altid typen.');
+    primary('check', 'Aflæs prøven');
+  } else if (key === 'bags') {
+    title('Erytrocytter til A−');
+    desc('Blodbanken bekræfter A RhD-negativ. Markér alle normalt mulige AB0/RhD-typer.');
+    for (let i = 0; i < 6; i++) {
+      const x = 31 + (i % 3) * 128,
+        y = 173 + Math.floor(i / 3) * 111,
+        on = d.marked.includes(i);
+      rect(x, y, 105, 98, on ? '#206258' : '#142c39', 10, on ? accent : '#416070');
+      rect(x + 23, y + 13, 60, 74, '#c7cfd5', 10);
+      rect(x + 26, y + 26, 54, 58, '#9b1d30', 6);
+      rect(x + 31, y + 35, 44, 34, '#f6eddc', 1);
+      text(units[i], x + 53, y + 54, 20, ink, true, true);
+      if (on) text('✓', x + 93, y + 15, 17, accent, true, true);
+      hit('bag-' + i, units[i] + (on ? ' valgt' : ''), x, y, 105, 98);
+    }
+    note(d.error || 'Kun erytrocytter. Der opsættes intet blod.');
+    primary('check', 'Kontrollér sortering');
+  } else if (key === 'win') {
+    title('Den sidste kontrol');
+    desc('Netværket er tilbage. Sammenlign med armbåndet, og markér fejlen på følgesedlen.');
+    rect(24, 163, 376, 84, '#deeeea', 8);
+    text('ARMBÅND     /     Anna Lund', 40, 183, 16, ink, true);
+    barcode(40, 203, 178);
+    text('SIM-713', 251, 220, 23, ink, true);
+    text('FØLGESEDDEL    •    ERYTROCYTTER', 25, 277, 15, muted, true);
+    button('name', 'Anna Lund', 24, 300, 182, 60);
+    button('id', 'SIM-731', 220, 300, 180, 60, d.id);
+    note(d.error || 'Kontrol ved patienten er stadig påkrævet. Her tjekker du kun dokumenterne.');
+    primary('check', 'Stop og kontakt blodbanken');
+  } else if (key === 'won') {
+    title('Døren er åben');
+    desc(
+      s.time < limit
+        ? 'Du nåede det med ' + clock(s.time) + ' tilbage.'
+        : 'Du klarede forløbet i øvetid.',
+    );
+    let y = para(
+      'Blodbanken bekræfter en forbytning. Komponenten er tilbageholdt. Anna overflyttes med teamet til akut reoperation.',
+      162,
+      19,
+    );
+    y = para(
+      'Operationen afslører en blødning i bughulen. Den tørre forbinding og høje saturation skjulte risikoen for shock.',
+      y + 18,
+      18,
+      accent,
+    );
+    para(
+      'Hvad ville du give videre i ISBAR? Husk udvikling, teamets indsats og behovet for ny ABCDE.',
+      y + 22,
+      17,
+      muted,
+    );
+    primary('home', 'Afslut nattevagten');
+  } else if (key === 'pause' || key === 'reset') {
+    title(key === 'reset' ? 'Start forfra?' : 'Pause');
+    if (key === 'reset') {
+      desc('Dine fund og tiden i denne runde nulstilles.');
+      button('pause', 'Annuller', 24, 211, 376);
+      primary('restart', 'Start forfra');
+    } else {
+      desc(
+        'Træk for at se dig omkring. Tryk på udstyret eller de lysende punkter. Brug piletaster eller Tab og Enter.',
+      );
+      button('close', 'Fortsæt spillet', 24, 214, 376, 54, false, true);
+      button('mute', opts.muted ? 'Slå lyd til' : 'Slå lyd fra', 24, 280, 376);
+      button('reset', 'Start forfra', 24, 344, 376);
+      button('home', 'Tilbage til Læringsstier', 24, 454, 376);
+    }
+  } else if (key === 'map') {
+    title('Stuen');
+    for (const [i, [id, name]] of Object.entries(stations).entries()) {
+      button('go-' + id, name, 20 + (i % 2) * 195, 116 + Math.floor(i / 2) * 62, 188, 55);
+    }
+    primary('hint', 'Vis et hint');
+  } else if (key === 'hint') {
+    title('Et spor');
+    const target = opts.task || next(s);
+    desc(tasks[target][1]);
+    para(tasks[target][2], 193, 21);
+    primary('guide', 'Vis mig stedet  →');
+  } else if (key === 'notes') {
+    title('Vagtlog');
+    const lines = [
+      ['band', 'Armbånd', 'Anna · SIM-713'],
+      ['chart', '02.00  /  Dræn', '40 ml'],
+      ['drain', '02.13  /  Dræn', '340 ml'],
+      ['flow', 'Kredsløb', 'Shockmistanke'],
+      ['fluid', 'NaCl 0,9 %', 'Isoton'],
+      ['dose', 'Tranexamsyre', '10 ml · ≥10 min'],
+      ['bags', 'Erytrocytter', 'A− eller 0−'],
+    ];
+    lines.forEach(([a, b, f], i) => row(99 + i * 48, b, s.done.includes(a) ? f : '—'));
+    primary('map', 'Find udstyr  →');
+  } else {
+    title('Der mangler spor');
+    desc(opts.reason);
+    para(tasks[next(s)][1], 236, 20, accent);
+    primary('guide', 'Vis næste sted  →');
+  }
+  return { areas, text: texts.join(' ') };
+}

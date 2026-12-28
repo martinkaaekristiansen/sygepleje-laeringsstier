@@ -1,3 +1,4 @@
+import { ROOM_ID } from './stue13-catalog.js';
 import { AGE_ID, TEST as AGE_TEST } from './age-catalog.js';
 import { KINETIC_ID, kineticStatus } from './kinetic-catalog.js';
 import { getAssessmentProgress, getPathProgress, getReviewItems } from './progress.js';
@@ -139,6 +140,14 @@ export function activityStatus(path, record = {}, storage) {
   const generic = getPathProgress(path, record);
   const step = path.steps[generic.lastIndex];
   const isGame = [BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id);
+  if (path.id === ROOM_ID) {
+    const found = Array.isArray(record.stue13?.done) ? record.stue13.done.length : 0;
+    return {
+      ...generic, step,
+      label: generic.complete ? 'Nattevagten er gennemført' : `${found} af 13 spor fundet`,
+      inSession: found > 0 && found < 13,
+    };
+  }
   if (path.id === AGE_ID) {
     const repetitions = Number.isInteger(record.ageReviewCount) ? record.ageReviewCount : 0;
     return {

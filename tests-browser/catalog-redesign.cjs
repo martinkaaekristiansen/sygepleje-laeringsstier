@@ -53,7 +53,7 @@ const select = async (page, n) => {
       [1, 4],
       [2, 3],
       [3, 3],
-      [5, 1],
+      [5, 2],
     ]) {
       await select(page, n);
       assert.equal(await page.locator('.path-card').count(), count);
@@ -72,7 +72,7 @@ const select = async (page, n) => {
         assert.ok((await link.getAttribute('aria-label')).includes(item.title));
       }
     }
-    assert.equal(images.size, 11);
+    assert.equal(images.size, 12);
     assert.ok(await intro.evaluate((node) => node.isConnected));
     await select(page, 2);
     await card(page, 'naar-kroppen-svigter').waitFor();
@@ -165,8 +165,8 @@ const select = async (page, n) => {
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addStyleTag({ content: 'html { font-size: 200%; }' });
-    await page.locator('.activity-body h3').evaluate((h) => {
-      h.textContent = 'Sygeplejefaglighed'.repeat(19);
+    await page.locator('.activity-body h3').evaluateAll((headings) => {
+      for (const h of headings) h.textContent = 'Sygeplejefaglighed'.repeat(19);
     });
     const geometry = await page.evaluate(() => ({
       available: innerWidth,
@@ -183,8 +183,10 @@ const select = async (page, n) => {
     assert.equal(
       await page
         .locator('.activity-art img')
-        .evaluate((img) => getComputedStyle(img).transitionDuration),
-      '0s',
+        .evaluateAll((imgs) =>
+          imgs.every((img) => getComputedStyle(img).transitionDuration === '0s'),
+        ),
+      true,
     );
     await page.evaluate(() => localStorage.setItem('learning-filters', '{"semester":5}'));
     await page.goto(base + '#/');
@@ -192,7 +194,7 @@ const select = async (page, n) => {
     assert.equal(await semester(page, 1).getAttribute('aria-pressed'), 'true');
     assert.deepEqual(errors, []);
     console.log(
-      'PASS: semester, subject, history, eleven individual images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
+      'PASS: semester, subject, history, twelve individual images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
     );
   } finally {
     await browser.close();

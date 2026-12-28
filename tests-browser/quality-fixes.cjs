@@ -65,7 +65,7 @@ const seed = (page, state) =>
     await page.locator('#catalog-title').waitFor();
     const upgraded = await read(page),
       id = upgraded.paths[0].id;
-    assert.equal(upgraded.paths.length, 11);
+    assert.equal(upgraded.paths.length, 12);
     assert.equal(upgraded.paths[0].contentVersion, 2);
     assert.equal(
       upgraded.progress[id].notes[upgraded.paths[0].steps[0].id],
@@ -77,7 +77,7 @@ const seed = (page, state) =>
     await page.locator('.site-brand').click();
     await page.locator('[data-semester="5"]').click();
     await page.locator('[data-subject="Farmakologi"]').click();
-    assert.equal(await page.locator('.path-card').count(), 1);
+    assert.equal(await page.locator('.path-card').count(), 2);
     await page.reload();
     await page.locator('#catalog-title').waitFor();
     assert.equal(await page.locator('[data-semester="5"]').getAttribute('aria-pressed'), 'true');
@@ -191,7 +191,7 @@ const seed = (page, state) =>
     await (await rescueEvent).saveAs('/tmp/quality-render-backup.json');
     const rescue = JSON.parse(fs.readFileSync('/tmp/quality-render-backup.json'));
     assert.equal(rescue.format, 'laeringsstier-backup');
-    assert.equal(rescue.state.paths.length, 11);
+    assert.equal(rescue.state.paths.length, 12);
     console.log(
       'Quality regression browser checks passed: upgrade, backup, corruption, XSS, focus, navigation and 320px layout.',
     );

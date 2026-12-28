@@ -1,3 +1,4 @@
+import { ROOM_ID } from './stue13-catalog.js';
 import { VISION_ID } from './vision-catalog.js';
 import { AGE_ID } from './age-catalog.js';
 import { KINETIC_ID } from './kinetic-catalog.js';
@@ -13,6 +14,14 @@ const gameType = { type: '3D-læringsspil', action: 'Start spillet' };
 const quizType = { type: 'Quiz', action: 'Test din viden' };
 
 const cards = {
+  [ROOM_ID]: {
+    type: 'Escape room i 3D',
+    action: 'Start spillet',
+    cover: 'stue13',
+    alt: 'En hospitalsseng i nattelys bag døren til stue 13',
+    hook: 'En patient bliver akut dårligere. Find sporene i stuen, og opklar, hvad der skete på 13 minutter.',
+    metric: '13 min · Mobil, computer og XR',
+  },
   [VISION_ID]: {
     type: 'AR/VR-spil',
     action: 'Udforsk synet',

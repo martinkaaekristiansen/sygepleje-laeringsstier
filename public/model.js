@@ -1,3 +1,4 @@
+import { roomPath } from './stue13-catalog.js';
 import { visionPath } from './vision-catalog.js';
 import { agePath } from './age-catalog.js';
 import { kineticPath } from './kinetic-catalog.js';
@@ -119,6 +120,7 @@ export const builtins = [
   kineticPath,
   agePath,
   visionPath,
+  roomPath,
 ].map((p) => normalizePath({ ...p, builtinId: p.id, builtinVersion: p.contentVersion || 1 }));
 export function emptyState() {
   return {
