@@ -19,7 +19,7 @@ const shared = [
 // assembled from game data at runtime, relative to public/.
 export const activityRuntime = {
   [BLOOD_PATH_ID]: { load: () => import('./blood-game.js'), styles: shared },
-  [CIRCULATION_ID]: { load: () => import('./circulation-learning.js'), styles: shared },
+  [CIRCULATION_ID]: { load: () => import('./circulation-learning.js'), styles: ['circulation.css'], artwork: ['circulation.webp'] },
   [DIGESTION_ID]: { load: () => import('./digestion-game.js'), styles: shared },
   [OXYGEN_ID]: { load: () => import('./oxygen-game.js'), styles: shared },
   [DOSE_ID]: {

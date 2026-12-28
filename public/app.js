@@ -1,3 +1,4 @@
+import { openPodcast } from './podcast.js';
 import { AGE_ID } from './age-catalog.js';
 import { KINETIC_ID } from './kinetic-catalog.js';
 import { MEDICATION_ID } from './medication-catalog.js';
@@ -426,6 +427,7 @@ async function click(event) {
   const d = button.dataset,
     a = d.action;
   if (a) event.preventDefault();
+  if (button.hasAttribute('data-podcast')) return openPodcast();
   if (busy) return;
   busy = true;
   try {

@@ -19,6 +19,16 @@ const base=process.env.APP_URL||'http://127.0.0.1:3001/sygepleje-laeringsstier/'
  }
  await page.screenshot({path:'/tmp/circulation-context-desktop.png',fullPage:true});
  await page.locator('[data-new]').click();await page.locator('button[type=submit]').click();assert.match(await page.locator('#result-title').textContent(),/Øv videre · 0 %/);assert.match(await page.locator('.activity-heading').textContent(),/bedste resultat 100/);await page.locator('[data-repeat]').click();assert.equal(await page.locator('.location-cards fieldset').count(),6);
+ // Repetition must not silently overwrite a partially answered context draft.
+ const first = page.locator('[data-context]').first();
+ const options = (await first.locator('option').allTextContents()).slice(1);
+ assert.deepEqual(options, [...options].sort((a,b)=>a.localeCompare(b,'da')));
+ await first.selectOption({index:1});
+ const selected = await first.inputValue();
+ assert.match(await page.locator('[data-count]').textContent(), /^1 af 24/);
+ page.once('dialog', dialog => dialog.dismiss());
+ await page.locator('[data-repeat]').click();
+ assert.equal(await first.inputValue(), selected);
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/tmp/circulation-context-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.locator('[data-level]').selectOption('easy');assert.equal(await page.locator('.activity-tabs button').count(),2);
  // Simulate upgrading an existing device: retired activities disappear, stored results stay.
  await page.locator('.circulation-save').filter({hasText:'Gemt på denne enhed.'}).waitFor();

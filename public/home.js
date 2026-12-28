@@ -84,6 +84,7 @@ function intro() {
       <p class="catalog-label">Til dig, der læser sygepleje</p>
       <h1 id="intro-title" tabindex="-1">Bliv klogere<br>på kroppen.</h1>
       <p>Udforsk kroppen, træn medicinregning og afprøv din kliniske viden.</p>
+      <button class="secondary podcast-button" data-podcast aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg><span><small>Lyt til podcasten</small>I kroppens fodspor</span></button>
     </div>
   </section>`;
 }

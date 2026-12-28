@@ -85,9 +85,25 @@ const seed = (page, state) =>
       await page.locator('[data-subject="Farmakologi"]').getAttribute('aria-pressed'),
       'true',
     );
+    // The podcast survives a route change, without downloading audio in CI.
+    await page.locator('[data-podcast]').click();
+    const player = page.locator('.podcast-panel');
+    assert.deepEqual(
+      await player.locator('a').evaluateAll(links => links.map(link => link.hostname)),
+      ['open.spotify.com', 'podimo.com', 'podcasts.apple.com'],
+    );
+    assert.ok(await player.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth));
+    await player.locator('select').selectOption({index: 1});
+    const episode = await player.locator('audio').getAttribute('src');
+    assert.match(episode, /^https:\/\/api\.spreaker\.com\/.+\.mp3$/);
+    await player.locator('[data-mini]').click();
     await page.goto(base + '#/sti/find-vej-kredsloeb/circulation-order');
     await page.locator('.route-card').first().waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('.podcast-mini button').first().click();
+    assert.equal(await player.locator('audio').getAttribute('src'), episode);
+    await player.locator('[data-close]').click();
+    assert.equal(await player.isVisible(), false);
     const url = page.url();
     await page.locator('.skip-link').focus();
     await page.keyboard.press('Enter');
