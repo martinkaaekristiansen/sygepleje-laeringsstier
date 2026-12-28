@@ -165,7 +165,7 @@ export function mountRoom(root, { homeHref, record, save }) {
     if (key === 'win') sound.quiet(true);
   }
   function draw(opts) {
-    surface = drawPanel(instrument, panel, s, d, { muted: sound.muted, ...opts });
+    surface = drawPanel(instrument, panel, s, d, { muted: sound.muted, xr: world?.inXR, ...opts });
     const focus = document.activeElement?.dataset?.cmd;
     keys.replaceChildren();
     for (const area of surface.areas) {

@@ -53,7 +53,12 @@ const base = process.env.APP_URL || 'http://127.0.0.1:3001/sygepleje-laeringssti
     );
     assert.deepEqual(available, [1, 2, 3, 5]);
     await page.locator('.available-semesters [data-semester="5"]').click();
-    assert.equal(await page.locator('.path-card').count(), 1);
+    const { semester5Path } = await import('../public/semester5.js');
+    const { roomPath } = await import('../public/stue13-catalog.js');
+    assert.deepEqual(
+      (await page.locator('.path-card .activity-body h3').allTextContents()).sort(),
+      [semester5Path.title, roomPath.title].sort(),
+    );
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(
       await page

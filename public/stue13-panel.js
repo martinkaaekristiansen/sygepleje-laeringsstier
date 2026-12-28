@@ -419,7 +419,9 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
       primary('restart', 'Start forfra');
     } else {
       desc(
-        'Træk for at se dig omkring. Tryk på udstyret eller de lysende punkter. Brug piletaster eller Tab og Enter.',
+        opts.xr
+          ? 'Peg og vælg med controlleren. Vælg et tomt sted i stuen for at se udstyrslisten. Afslut XR i systemmenuen.'
+          : 'Træk for at se dig omkring. Tryk på opgaven for at finde næste spor. Brug punkterne eller Tab og Enter.',
       );
       button('close', 'Fortsæt spillet', 24, 214, 376, 54, false, true);
       button('mute', opts.muted ? 'Slå lyd til' : 'Slå lyd fra', 24, 280, 376);
