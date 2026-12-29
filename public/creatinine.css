@@ -1,0 +1,744 @@
+#creatinine-root {
+  position: fixed;
+  z-index: 1000;
+  inset: var(--game-top, 0px) 0 auto;
+  height: var(--game-height, 100dvh);
+  background: #061d25;
+  isolation: isolate;
+  color: #f8fffb;
+  --gold: #ffe177;
+  --mint: #9aefde;
+  --light: #d5e7e9;
+  --focus: var(--gold);
+  --space: clamp(16px, 3vw, 48px);
+  --top: max(12px, env(safe-area-inset-top));
+  --bottom: max(20px, env(safe-area-inset-bottom));
+  font: 1rem/1.45 var(--catalog-font);
+}
+#creatinine-root [hidden] {
+  display: none !important;
+}
+.creatinine-game {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 47% 38%, #24606d 0%, #123b4c 39%, #041f2d 80%);
+}
+.creatinine-game h1,
+.creatinine-game h2,
+.creatinine-game p {
+  color: inherit;
+  margin: 0;
+}
+.creatinine-game h1:focus {
+  outline: none;
+}
+.creatinine-game button,
+.creatinine-game .cr-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.28;
+  min-height: 46px;
+  border-radius: 14px;
+  padding: 11px 18px;
+}
+.cr-bar {
+  position: absolute;
+  inset: var(--top) max(var(--space), env(safe-area-inset-right)) auto
+    max(var(--space), env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 4;
+  pointer-events: none;
+}
+.cr-tools {
+  display: flex;
+  gap: 8px;
+}
+.cr-bar :is(button, .cr-back) {
+  background: rgba(4, 28, 37, 0.79);
+  border: 1px solid #caf3ef55;
+  pointer-events: auto;
+}
+.cr-bar button {
+  width: 46px;
+  padding: 0;
+  border-radius: 50%;
+}
+.cr-bar .cr-back {
+  padding: 9px 16px 9px 10px;
+  gap: 4px;
+}
+.cr-bar :is(button, .cr-back):hover,
+.creatinine-game .cr-secondary:hover {
+  background: #215262;
+}
+.cr-scenery,
+.cr-scenery canvas,
+.cr-shade,
+.cr-panel,
+.cr-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cr-scenery {
+  pointer-events: none;
+}
+.creatinine-game:not([data-blood='true']) .cr-blood,
+.cr-fallback canvas {
+  visibility: hidden;
+}
+.cr-shade {
+  background: linear-gradient(
+    180deg,
+    #031823eb,
+    #00141ebd 22%,
+    transparent 40%,
+    transparent 62%,
+    #061824bb 84%,
+    #03141dfc
+  );
+}
+.cr-panel {
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  align-items: safe center;
+  padding: calc(65px + var(--top)) max(6vw, env(safe-area-inset-left)) var(--bottom);
+}
+[data-mode='menu'] .cr-panel,
+[data-mode='lost'] .cr-panel {
+  background:
+    linear-gradient(
+      90deg,
+      #031b23 1%,
+      #031b23f5 26%,
+      #031b23cb 40%,
+      #031b2327 60%,
+      transparent 83%
+    ),
+    url('./creatinine-intro.webp') right 40% center/cover no-repeat,
+    #031b23;
+  background-position:
+    center,
+    calc(50% + 17vw) center;
+}
+.cr-intro,
+.cr-result {
+  max-width: min(36rem, 49vw);
+}
+.cr-kicker,
+.cr-intro legend {
+  color: var(--mint);
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cr-intro h1,
+.cr-result h1 {
+  font-size: clamp(3.4rem, min(6.6vw, 11.3vh), 6.8rem);
+  line-height: 0.97;
+  letter-spacing: -0.045em;
+  margin: clamp(14px, 2.4vh, 24px) 0;
+}
+.cr-intro h1 em {
+  display: block;
+  color: var(--gold);
+  font-weight: 400;
+}
+.cr-intro > p,
+.cr-result > p {
+  font-size: clamp(1.05rem, 1.52vw, 1.32rem);
+  line-height: 1.5;
+  max-width: 26rem;
+  text-wrap: pretty;
+  color: #e3efef;
+}
+.cr-intro fieldset {
+  margin: clamp(22px, 4.6vh, 52px) 0 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.cr-intro legend {
+  text-transform: none;
+  color: #f8fffb;
+  letter-spacing: 0;
+  font-size: 1rem;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.cr-levels {
+  display: flex;
+  gap: 9px;
+}
+.cr-levels label {
+  margin: 0;
+  font-size: 1rem;
+  cursor: pointer;
+  position: relative;
+}
+.cr-levels input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.cr-levels span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px clamp(13px, 1.8vw, 23px);
+  background: #071d26bb;
+  color: #f3fdfa;
+  border: 1px solid #acd9d97a;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.cr-levels input:checked + span {
+  background: #164a4e;
+  border-color: var(--mint);
+  box-shadow: inset 0 0 0 1px var(--mint);
+  color: var(--mint);
+}
+.cr-levels input:focus-visible + span {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.cr-levels label:hover span {
+  border-color: var(--mint);
+}
+.cr-intro .cr-level-info,
+.cr-intro .cr-hint {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  color: var(--light);
+}
+.cr-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(20px, 3.8vh, 38px);
+}
+.creatinine-game .cr-primary {
+  background: var(--gold);
+  color: #08242e;
+  min-height: 56px;
+  padding: 15px 28px;
+  font-size: 1.125rem;
+}
+.creatinine-game .cr-primary:hover {
+  background: #ffed9c;
+}
+.creatinine-game .cr-secondary {
+  border: 1px solid #b1dbde8c;
+  background: #0a2b36;
+}
+.cr-loading {
+  font-size: 1.4rem;
+}
+.cr-play {
+  color: white;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  padding: calc(var(--top) + 60px) var(--space) var(--bottom);
+}
+.cr-stats {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  transform: translateX(-50%);
+  height: 46px;
+  min-width: 35%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #e4f9f8;
+  font-size: 0.96rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.cr-stats progress {
+  flex: 1;
+  min-width: 60px;
+  width: clamp(100px, 18vw, 420px);
+  height: 7px;
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #d5ffff3b;
+}
+.cr-stats progress::-webkit-progress-bar {
+  background: transparent;
+}
+.cr-stats progress::-webkit-progress-value {
+  background: var(--gold);
+  border-radius: 8px;
+}
+.cr-stats progress::-moz-progress-bar {
+  background: var(--gold);
+}
+.cr-lives {
+  display: flex;
+  align-items: center;
+  color: #ff938e;
+  gap: 3px;
+}
+.cr-lives span {
+  display: flex;
+}
+.cr-empty {
+  color: #ececee50;
+}
+.cr-location {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: flex-start;
+}
+.cr-location > div:first-child {
+  max-width: min(34rem, 55vw);
+  text-shadow: 0 2px 6px #000b;
+}
+.cr-location h1 {
+  font-size: clamp(1.8rem, 3.6vw, 3.6rem);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  margin: 6px 0 10px;
+  overflow-wrap: anywhere;
+}
+.cr-location p {
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  text-wrap: pretty;
+}
+.cr-location .cr-kicker {
+  color: var(--gold);
+}
+.cr-map {
+  width: clamp(90px, 9vw, 158px);
+  flex: none;
+  filter: drop-shadow(0 1px 5px #071a22);
+}
+.cr-map svg {
+  display: block;
+  width: 100%;
+}
+.cr-answers {
+  width: min(840px, 100%);
+  align-self: center;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+.cr-answers p {
+  font-weight: 650;
+  text-shadow: 0 1px 5px #000;
+  font-size: clamp(1.02rem, 1.7vw, 1.36rem);
+  text-wrap: balance;
+}
+.cr-answers > :empty {
+  display: none;
+}
+.cr-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+.cr-options button {
+  background: #092632ed;
+  color: #f7feff;
+  box-shadow: 0 4px 18px #0116204d;
+  border: 1px solid #bdedeba6;
+  min-height: 72px;
+  font-size: clamp(1rem, 1.8vw, 1.26rem);
+  overflow-wrap: anywhere;
+  line-height: 1.24;
+}
+.cr-options button span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 31px;
+  height: 31px;
+  color: var(--mint);
+  border-radius: 50%;
+  background: #a5dccd23;
+}
+.cr-options button.cr-wrong {
+  border-color: #ff9984;
+  background: #57282b;
+}
+.cr-explain {
+  max-height: 27vh;
+  overflow: auto;
+  background: #411e24ed;
+  border: 1px solid #fb978c;
+  color: white;
+  border-radius: 14px;
+  padding: 14px 20px;
+  line-height: 1.4;
+}
+.cr-explain strong {
+  color: #ffb6a7;
+  margin-right: 8px;
+}
+.cr-answers [data-cr='skip'] {
+  color: white;
+  border: 1px solid #fdfcfb77;
+  background: #082630eb;
+}
+.cr-answers [data-cr='skip']:hover {
+  background: #215766;
+}
+@media (hover: hover) {
+  .cr-options button:hover {
+    border-color: var(--mint);
+    background: #12525b;
+  }
+}
+.cr-result h1 {
+  font-size: clamp(2.5rem, 5vw, 5.25rem);
+}
+[data-mode='won'] .cr-panel {
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(0deg, #03212af5, transparent 51%);
+}
+[data-mode='won'] .cr-result {
+  max-width: 48rem;
+}
+[data-mode='won'] .cr-buttons {
+  justify-content: center;
+  margin-top: 18px;
+}
+[data-mode='won'] .cr-result h1 {
+  font-size: clamp(2.4rem, 4vw, 4rem);
+  margin: 7px 0 12px;
+}
+[data-mode='won'] .cr-result p {
+  font-size: 1.04rem;
+  max-width: 36rem;
+  text-wrap: balance;
+  margin: auto;
+}
+[data-mode='won'] .cr-world {
+  transform: translateY(-10%);
+}
+.creatinine-game dialog {
+  background: #082c37;
+  color: white;
+  width: min(410px, 92vw);
+  max-height: 84dvh;
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #9eddd68c;
+  border-radius: 24px;
+}
+.creatinine-game dialog::backdrop {
+  background: #041822b5;
+  backdrop-filter: blur(6px);
+}
+.creatinine-game dialog p {
+  margin: 12px 0;
+  color: var(--light);
+}
+.creatinine-game dialog > button {
+  width: 100%;
+  margin: 7px 0;
+}
+.creatinine-game summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.cr-quick {
+  font-size: 1rem;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 11px 0;
+  margin-top: 8px;
+}
+.cr-quick input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--mint);
+}
+.cr-error {
+  position: absolute;
+  inset: auto 10% 12px;
+  background: #662e2e;
+  border-radius: 12px;
+  text-align: center;
+  z-index: 6;
+}
+.cr-error button {
+  text-decoration: underline;
+}
+.cr-fallback .cr-map {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: min(27vh, 45vw);
+  z-index: -1;
+}
+@media (max-width: 780px) {
+  .cr-play {
+    padding-top: calc(104px + var(--top));
+  }
+  .cr-stats {
+    top: calc(48px + var(--top));
+    width: calc(100% - var(--space) * 2);
+    gap: 10px;
+  }
+  .cr-location > div:first-child {
+    max-width: none;
+  }
+  .cr-map {
+    width: 72px;
+  }
+  .cr-options {
+    gap: 9px;
+  }
+  .cr-options button {
+    padding: 11px 7px;
+    min-height: 66px;
+    hyphens: auto;
+  }
+  .cr-options button span {
+    display: none;
+  }
+  .cr-intro,
+  .cr-result {
+    max-width: 100%;
+  }
+  [data-mode='menu'] .cr-panel,
+  [data-mode='lost'] .cr-panel {
+    padding: calc(62px + var(--top)) 6vw var(--bottom);
+    align-items: flex-end;
+    align-items: safe flex-end;
+    background:
+      linear-gradient(0deg, #031b23 0%, #031b23 43%, #031b23de 59%, #031b2359 79%, #031b231a 99%),
+      url('./creatinine-intro.webp') 56% top/auto max(54vh, 60vw) no-repeat,
+      #031b23;
+  }
+  .cr-intro {
+    width: 100%;
+  }
+  .cr-intro h1 {
+    font-size: clamp(2.8rem, 12.3vw, 4.6rem);
+    margin: 12px 0 14px;
+  }
+  .cr-intro h1 em {
+    display: inline;
+  }
+  .cr-intro > p {
+    font-size: 1.05rem;
+  }
+  .cr-intro fieldset {
+    margin-top: 22px;
+  }
+  .cr-kicker {
+    letter-spacing: 0.085em;
+    font-size: 0.83rem;
+  }
+  .cr-levels {
+    gap: 7px;
+  }
+  .cr-levels label {
+    flex: 1;
+  }
+  .cr-levels span {
+    padding: 12px 6px;
+    gap: 5px;
+  }
+  .cr-buttons {
+    gap: 9px;
+  }
+  .cr-intro .cr-buttons button {
+    width: 100%;
+  }
+  .cr-intro .cr-hint {
+    text-align: center;
+  }
+  [data-mode='won'] .cr-panel {
+    padding-inline: var(--space);
+  }
+  .cr-result .cr-buttons button {
+    padding: 10px 14px;
+    min-height: 46px;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 430px) {
+  .cr-options button {
+    font-size: 0.98rem;
+  }
+  .cr-location .cr-map {
+    width: 58px;
+  }
+  .cr-location h1 {
+    font-size: 1.69rem;
+    margin: 5px 0 8px;
+  }
+  .cr-location p {
+    line-height: 1.35;
+  }
+  .cr-answers {
+    gap: 9px;
+  }
+  [data-mode='won'] .cr-world {
+    transform: translateY(-17%);
+  }
+}
+@media (max-height: 650px) {
+  .cr-intro h1 {
+    font-size: clamp(2.2rem, 7.2vw, 3.5rem);
+    margin: 12px 0;
+  }
+  .cr-intro h1 em {
+    display: inline;
+  }
+  .cr-intro fieldset,
+  .cr-buttons {
+    margin-top: 15px;
+  }
+  .cr-intro .cr-hint {
+    display: none;
+  }
+  .cr-intro > p {
+    font-size: 1rem;
+  }
+  .cr-intro .cr-level-info {
+    margin-top: 6px;
+  }
+  .cr-intro .cr-primary {
+    min-height: 46px;
+    padding: 12px 20px;
+  }
+  .cr-play {
+    gap: 1rem;
+  }
+  .cr-location h1 {
+    font-size: 1.56rem;
+  }
+  .cr-location p {
+    font-size: 0.98rem;
+  }
+  .cr-answers {
+    gap: 8px;
+  }
+}
+@media (max-height: 525px) and (orientation: landscape) {
+  #creatinine-root {
+    --space: 12px;
+    --top: 5px;
+    --bottom: 9px;
+  }
+  .cr-stats {
+    top: var(--top);
+    width: 38%;
+    gap: 7px;
+    font-size: 0.875rem;
+  }
+  .cr-play {
+    padding-top: calc(49px + var(--top));
+  }
+  .cr-location > div:first-child {
+    max-width: 42%;
+  }
+  .cr-location .cr-map {
+    width: 62px;
+  }
+  .cr-location h1 {
+    margin: 3px 0 4px;
+    font-size: 1.33rem;
+  }
+  .cr-location p {
+    font-size: 0.9rem;
+    line-height: 1.28;
+  }
+  .cr-location .cr-kicker {
+    font-size: 0.78rem;
+  }
+  .cr-options button {
+    min-height: 48px;
+    padding: 8px;
+  }
+  .cr-answers {
+    gap: 4px;
+  }
+  .cr-explain {
+    padding: 5px 10px;
+    font-size: 0.9rem;
+  }
+  [data-mode='won'] .cr-panel {
+    justify-content: flex-start;
+    align-items: safe center;
+    text-align: left;
+    background: #03172063;
+  }
+  [data-mode='won'] .cr-result {
+    width: 50%;
+  }
+  [data-mode='won'] .cr-buttons {
+    justify-content: flex-start;
+  }
+  [data-mode='won'] .cr-world {
+    transform: translateX(25%);
+  }
+}
+@media (max-width: 355px) {
+  .cr-levels span svg {
+    display: none;
+  }
+  .cr-intro .cr-kicker {
+    letter-spacing: 0.06em;
+    font-size: 0.76rem;
+  }
+  .cr-location .cr-map {
+    width: 45px;
+  }
+}
+
+@media (max-width: 780px) {
+  .cr-shade {
+    background: linear-gradient(
+      #031823f2,
+      #031823cf 24%,
+      transparent 42%,
+      transparent 64%,
+      #041a2b 97%
+    );
+  }
+  .cr-location p {
+    text-shadow:
+      0 1px 5px #000,
+      0 1px 4px #000;
+  }
+}
+@media (max-width: 380px) {
+  .cr-levels span svg {
+    display: none;
+  }
+}

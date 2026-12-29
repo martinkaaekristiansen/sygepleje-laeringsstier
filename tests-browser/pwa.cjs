@@ -213,6 +213,7 @@ async function offlineGames(browser, base, catalog, root) {
     await page.close();
     const restored = await context.newPage();
     const mounts = {
+      'kreatininets-rejse': '.creatinine-game [data-cr=start]',
       'blodcellens-rejse': '.blood-game',
       'find-vej-kredsloeb': '.circulation-learning',
       'fordoejelsens-vilde-rejse': '.digestion-game',

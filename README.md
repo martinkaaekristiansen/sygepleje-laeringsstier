@@ -16,6 +16,8 @@ Efter den første klargøring med internet virker forsiden, semesterfiltrene og 
 
 ## Indhold og funktioner
 
+- **2. semester · Kreatininets rejse** ligger under Anatomi og fysiologi. Følg et molekyle fra blodplasmaet i en muskelkapillær gennem kredsløbet, nyrens filter og urinvejene til toilettet. [Rute, betjening og test](docs/kreatininets-rejse.md).
+
 - **2. semester · [Hvad ser patienten?](https://martinkaaekristiansen.github.io/sygepleje-laeringsstier/#/sti/hvad-ser-patienten/udforsk)** giver fri adgang til 13 illustrative synsforstyrrelser med kamera, virtuel patientstue eller VR. Bliv siddende under brug. [Betjening, kilder og fysisk afprøvning](docs/hvad-ser-patienten.md).
 
 - **1. semester: Fordøjelsens vilde rejse – fra første bid til sidste skyl**: Spilversion 3.0: Start uden for ansigtet, direkte 3D-valg, kig rundt, kropskort, synlige fordøjelsessekreter, tre næringsstofrejser, kort absorption og separat afsluttende test. [Arkitektur, faglige afgrænsninger og test](docs/fordoejelsens-vilde-rejse.md).

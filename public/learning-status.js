@@ -1,3 +1,4 @@
+import { CREATININE_ID, CREATININE_LEVELS } from './creatinine-data.js';
 import { ROOM_ID } from './stue13-catalog.js';
 import { AGE_ID, TEST as AGE_TEST } from './age-catalog.js';
 import { KINETIC_ID, kineticStatus } from './kinetic-catalog.js';
@@ -89,6 +90,7 @@ function doseStatus(storage) {
 
 function gameStatus(path, record, generic) {
   const module = {
+    [CREATININE_ID]: [record.creatinineJourney, CREATININE_LEVELS, 'creatinine-', 'sværhedsgrader'],
     [BLOOD_PATH_ID]: [record.bloodJourney, BLOOD_LEVELS, 'blood-', 'sværhedsgrader'],
     [OXYGEN_ID]: [record.oxygenJourney, OXYGEN_LEVELS, 'oxygen-', 'sværhedsgrader'],
     [DIGESTION_ID]: [record.digestion, CHARACTERS, 'digestion-', 'rejser'],
@@ -139,7 +141,7 @@ function gameStatus(path, record, generic) {
 export function activityStatus(path, record = {}, storage) {
   const generic = getPathProgress(path, record);
   const step = path.steps[generic.lastIndex];
-  const isGame = [BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id);
+  const isGame = [CREATININE_ID, BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id);
   if (path.id === ROOM_ID) {
     const found = Array.isArray(record.stue13?.done) ? record.stue13.done.length : 0;
     return {

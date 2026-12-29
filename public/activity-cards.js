@@ -1,3 +1,4 @@
+import { CREATININE_ID, creatininePath } from './creatinine-data.js';
 import { ROOM_ID } from './stue13-catalog.js';
 import { VISION_ID } from './vision-catalog.js';
 import { AGE_ID } from './age-catalog.js';
@@ -14,6 +15,13 @@ const gameType = { type: '3D-læringsspil', action: 'Start spillet' };
 const quizType = { type: 'Quiz', action: 'Test din viden' };
 
 const cards = {
+  [CREATININE_ID]: {
+    ...gameType,
+    cover: 'creatinine',
+    alt: 'En nyre i snit med blodkar, nyrebækken og urinleder',
+    hook: creatininePath.description,
+    metric: '3 sværhedsgrader',
+  },
   [ROOM_ID]: {
     type: 'Escape room i 3D',
     action: 'Start spillet',

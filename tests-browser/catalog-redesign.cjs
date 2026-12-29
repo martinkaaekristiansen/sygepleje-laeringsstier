@@ -35,7 +35,7 @@ const select = async (page, n) => {
     assert.equal(await page.locator('.continue-card, .path-card progress').count(), 0);
     assert.ok(
       !initialRequests.some((url) =>
-        /(?:dose|medication|blood|digestion|oxygen)-game\.js|three\.module|cover-(?:acute|dose|medication|pharmacology)/.test(
+        /(?:dose|medication|blood|digestion|oxygen|creatinine)-game\.js|three\.module|cover-(?:acute|dose|medication|pharmacology)/.test(
           url,
         ),
       ),
@@ -51,7 +51,7 @@ const select = async (page, n) => {
     const images = new Set();
     for (const [n, count] of [
       [1, 4],
-      [2, 3],
+      [2, 4],
       [3, 3],
       [5, 2],
     ]) {
@@ -72,7 +72,7 @@ const select = async (page, n) => {
         assert.ok((await link.getAttribute('aria-label')).includes(item.title));
       }
     }
-    assert.equal(images.size, 12);
+    assert.equal(images.size, builtins.length);
     assert.ok(await intro.evaluate((node) => node.isConnected));
     await select(page, 2);
     await card(page, 'naar-kroppen-svigter').waitFor();

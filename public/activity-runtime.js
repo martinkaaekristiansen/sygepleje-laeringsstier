@@ -1,3 +1,4 @@
+import { CREATININE_ID } from './creatinine-data.js';
 import { ROOM_ID } from './stue13-catalog.js';
 import { VISION_ID } from './vision-catalog.js';
 import { AGE_ID } from './age-catalog.js';
@@ -20,6 +21,11 @@ const shared = [
 // The build follows each loader independently. Artwork globs describe URLs
 // assembled from game data at runtime, relative to public/.
 export const activityRuntime = {
+  [CREATININE_ID]: {
+    load: () => import('./creatinine-game.js'),
+    styles: ['blood-fullscreen.css', 'creatinine.css'],
+    artwork: ['creatinine-intro.webp'],
+  },
   [ROOM_ID]: {
     load: () => import('./stue13-game.js'),
     styles: ['stue13.css'],

@@ -208,6 +208,7 @@ export function closure(graph, starts, follow = () => true) {
   return result;
 }
 export const GAME_ROOTS = {
+  creatinine: ['public/creatinine-game.js', 'public/creatinine-data.js'],
   stue13: ['public/stue13-game.js', 'public/stue13-catalog.js'],
   vision: ['public/vision-game.js', 'public/vision-catalog.js'],
   age: ['public/age-game.js', 'public/age-catalog.js'],

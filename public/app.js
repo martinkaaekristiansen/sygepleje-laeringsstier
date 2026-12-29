@@ -1,3 +1,4 @@
+import { CREATININE_ID } from './creatinine-data.js';
 import { ROOM_ID } from './stue13-catalog.js';
 import { openPodcast } from './podcast.js';
 import { VISION_ID } from './vision-catalog.js';
@@ -128,7 +129,7 @@ function header(homeHref) {
     </div></header>`;
 }
 function breadcrumb(path) {
-  if (!path || [ROOM_ID, VISION_ID, AGE_ID, BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id)) return '';
+  if (!path || [CREATININE_ID, ROOM_ID, VISION_ID, AGE_ID, BLOOD_PATH_ID, DIGESTION_ID, OXYGEN_ID].includes(path.id)) return '';
   return `<nav class="breadcrumb" aria-label="Brødkrummesti">
     <a href="${esc(returnToCatalog(path))}">Læringsstier</a><span aria-hidden="true">›</span>
     <a href="${homeRoute(path.semester, ALL_SUBJECTS)}">${path.semester}. semester</a><span aria-hidden="true">›</span>
@@ -136,6 +137,7 @@ function breadcrumb(path) {
   </nav>`;
 }
 function learningView(path, stepIndex) {
+  if (path.id === CREATININE_ID) return '<div id="creatinine-root"></div>';
   if (path.id === ROOM_ID) return '<div id="stue13-root"></div>';
   if (path.id === VISION_ID) return '<div id="vision-root"></div>';
   if (path.id === AGE_ID) return '<div id="age-root"></div>';
@@ -186,7 +188,7 @@ function render(focus) {
         ? breadcrumb(path) + learningView(path, index)
         : `<h1 tabindex="-1">Læringsstien blev ikke fundet</h1><p>Linket peger på indhold, der ikke findes på denne enhed.</p><a class="primary" href="${esc(homeHref)}">Find en læringssti</a>`;
   $('#app').innerHTML =
-    ([ROOM_ID, VISION_ID, AGE_ID].includes(path?.id)
+    ([CREATININE_ID, ROOM_ID, VISION_ID, AGE_ID].includes(path?.id)
       ? '<a class="skip-link" href="#main-content">Spring til indhold</a>'
       : header(homeHref)) +
     `<aside id="pwa-update" class="pwa-panel" aria-live="polite" hidden></aside><div id="storage-status" class="storage-status" role="alert" hidden></div><main id="main-content"${isCatalog ? ' class="catalog-page"' : ''} tabindex="-1">${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}${content}</main><footer class="site-footer"><a href="${esc(homeHref)}" data-home-link>Læringsstier</a><span>Ingen konto · Dine fremskridt gemmes på din enhed</span></footer>`;
@@ -252,6 +254,20 @@ function render(focus) {
       record.updatedAt = Date.now();
       persist();
     } });
+  }
+  if (path?.id === CREATININE_ID) {
+    disposeGame = mountActivity(CREATININE_ID, $('#creatinine-root'), 'mountCreatinine', {
+      record: recordFor(path),
+      initialLevel: path.steps[index].id.replace('creatinine-', ''),
+      resumeSaved: routeDetail === 'fortsaet',
+      save: persist,
+      homeHref,
+      onLevel(level) {
+        index = path.steps.findIndex(s => s.id === 'creatinine-' + level);
+        recordFor(path).last = path.steps[index].id;
+        history.replaceState(null, '', pathRoute(path, path.steps[index]));
+      },
+    });
   }
   if (path?.id === ROOM_ID) {
     disposeGame = mountActivity(ROOM_ID, $('#stue13-root'), 'mountRoom', {
@@ -433,7 +449,7 @@ async function click(event) {
       return;
     }
   }
-  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training,.kin-game,.age-game,.vision-game,.s13')) return;
+  if (event.target.closest('.blood-game,.circulation-learning,.digestion-game,.dose-game,.medication-training,.kin-game,.age-game,.vision-game,.s13,.creatinine-game')) return;
   const button = event.target.closest('button,[data-action]');
   if (!button || button.disabled) return;
   const d = button.dataset,

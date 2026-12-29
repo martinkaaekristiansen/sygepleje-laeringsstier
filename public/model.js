@@ -1,3 +1,4 @@
+import { creatininePath, CREATININE_LEVELS } from './creatinine-data.js';
 import { roomPath } from './stue13-catalog.js';
 import { visionPath } from './vision-catalog.js';
 import { agePath } from './age-catalog.js';
@@ -121,6 +122,7 @@ export const builtins = [
   agePath,
   visionPath,
   roomPath,
+  creatininePath,
 ].map((p) => normalizePath({ ...p, builtinId: p.id, builtinVersion: p.contentVersion || 1 }));
 export function emptyState() {
   return {
@@ -245,6 +247,15 @@ function validStateShape(state) {
   for (const [key, p] of Object.entries(state.progress)) {
     if (!object(p)) return false;
     if (p.digestion !== undefined && !validDigestion(p.digestion)) return false;
+    if (p.creatinineJourney !== undefined) {
+      if (!validBloodProgress(p.creatinineJourney)) return false;
+      const run = p.creatinineJourney.active;
+      if (run != null && (
+        !Object.hasOwn(CREATININE_LEVELS, run.level) ||
+        !validJourney(CREATININE_LEVELS[run.level], run) ||
+        (['feedback', 'lost'].includes(run.phase) && ![0, 1].includes(run.lastSide))
+      )) return false;
+    }
     if (p.oxygenJourney !== undefined && !validOxygenProgress(p.oxygenJourney)) return false;
     if (p.bloodJourney !== undefined && !validBloodProgress(p.bloodJourney)) return false;
     if (
