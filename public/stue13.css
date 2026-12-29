@@ -577,13 +577,25 @@ body:has(.s13) .site-footer {
 .s-play.xr + .s-toast {
   display: none;
 }
-.s-play[data-side='left'] .s-task span:before {
-  content: '←  ';
+.s13 .s-log b {
   color: var(--mint);
+  font: 700 15px monospace;
 }
-.s-play[data-side='right'] .s-task span:after {
-  content: '  →';
-  color: var(--mint);
+.s-mark:not(.target):not(:hover, :focus-visible):before {
+  width: 16px;
+  height: 16px;
+  border-color: #efffffad;
+}
+.s-mark:not(.target):not(:hover, :focus-visible):after {
+  width: 5px;
+  height: 5px;
+}
+.s-world:not(.simple) .s-mark[data-station='floor']:not(.target):not(:hover, :focus-visible):before,
+.s-world:not(.simple) .s-mark[data-station='floor']:not(.target):not(:hover, :focus-visible):after {
+  opacity: 0;
+}
+.s-world:not(.simple) .s-mark[data-station='floor']:not(.target):not(:hover, :focus-visible) span {
+  display: none;
 }
 @media (max-height: 550px) and (orientation: landscape) {
   .s13 .s-keys,

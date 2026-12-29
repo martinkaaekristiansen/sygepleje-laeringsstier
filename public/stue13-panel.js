@@ -3,13 +3,16 @@ import {
   clock,
   fluids,
   groups,
+  scales,
   limit,
-  next,
+  items,
   stations,
   tasks,
   units,
   water,
 } from './stue13-engine.js';
+
+import { drawSearch } from './stue13-search.js';
 
 // One instrument surface for mouse, touch and XR rays. Every interactive
 // rectangle is also exposed as a focusable button on the flat display.
@@ -26,13 +29,13 @@ const results = {
     'Kald modtaget',
     'Kirurg og akutteam er alarmeret. Din vejleder er i gang med ABCDE.',
     '“Bliv hos mig. Hun er kold og klam, selv om saturationen er 97 %.”',
-    'Klinisk hjælp fortsætter, mens du arbejder i simulationen.',
+    'Teamet fortsætter behandlingen. Udforsk hele stuen, også bag dig. Vagtloggen gemmer dine fund.',
   ],
   bed: [
     '“Jeg fryser …”',
     'A · Taler med fri luftvej.\nB · RF 26, SpO₂ 97 % på ilt ved kaldet.\nC · Kold, klam, kapillærrespons 4 sek.\nD · Vågen, men urolig.\nE · Tør forbinding, spændt abdomen.',
     '“Der er noget varmt nede ved min side.”',
-    'Se nærmere på armen og under lagenet.',
+    'Din vejleder fortsætter med at revurdere Anna.',
   ],
   band: [
     'Anna Lund · 58 år',
@@ -49,7 +52,7 @@ const results = {
   chart: [
     'Det skjulte notat',
     '02.00    /    Dræn 40 ml i alt\nPuls 82    ·    BT 124/76 mmHg',
-    '“Vi mistede forbindelsen. Brug ændringen i drænvolumen som kode til øvevognen.”',
+    '“Vi mistede forbindelsen. SIM-lås  /  Ændring i drænvolumen (ml) siden 02.00.”',
     'Drænmængden viser ikke nødvendigvis hele blodtabet.',
   ],
   'result-flow': [
@@ -174,8 +177,19 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
   gradient.addColorStop(1, '#06131e');
   c.clearRect(0, 0, W, H);
   rect(1, 1, W - 2, H - 2, gradient, 20, '#52717a');
+  const puzzle = [
+    'drain',
+    'flow',
+    'lock',
+    'dose',
+    'type',
+    'fluid',
+    'bags',
+    'win',
+    'blocked',
+  ].includes(key);
   text(
-    '13  /  ' + (opts.tag || 'KIRURGI    •    NATTEVAGT'),
+    '13  /  ' + (opts.tag || (puzzle ? 'NATTEVAGT' : 'KIRURGI    •    NATTEVAGT')),
     25,
     30,
     14,
@@ -187,8 +201,10 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
   );
   if (!['won', 'reset'].includes(key)) {
     button('close', '×', 366, 12, 44, 43);
-    if (['drain', 'flow', 'lock', 'dose', 'type', 'fluid', 'bags', 'win'].includes(key))
+    if (puzzle) {
       button('hint', '?', 312, 12, 44, 43);
+      button('finds', 'Fund', 236, 12, 68, 43);
+    }
   }
   if (results[key]) {
     const [name, a, b, f] = results[key];
@@ -249,7 +265,7 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
   } else if (key === 'flow') {
     title('Trykket falder');
     desc('Ved kaldet    124/min  ·  86/52 mmHg  ·  SpO₂ 97 %');
-    para('Tryk i årsagsrækkefølge efter blodtab. Hold pulsen konstant i modellen.', 150, 17);
+    para('Tryk i årsagsrækkefølge ved blodtab. Antag konstant puls og karmodstand.', 150, 17);
     for (const [j, i] of [2, 0, 3, 1].entries()) {
       const n = d.order.indexOf(i);
       button(
@@ -266,9 +282,10 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     primary('check', 'Afprøv kæden');
   } else if (key === 'lock') {
     title('Kodelås · Øvevogn');
-    desc('Hvor mange ml er der kommet i drænet på de 13 minutter?');
-    row(167, '02.00    /    Journal', '40 ml');
-    row(216, '02.13    /    Dræn', '340 ml');
+    desc('Et falmet mærkat under låsen …');
+    rect(52, 163, 320, 85, '#ecddba', 4);
+    text('SIM    /    02.00 – 02.13', 212, 190, 20, ink, true, true, 292, true);
+    text('Δ  …  ml', 212, 221, 22, '#7f3029', true, true);
     for (let i = 0; i < 3; i++) {
       const x = 64 + 103 * i;
       rect(x, 283, 88, 92, '#071622', 8, '#5f828f');
@@ -294,9 +311,11 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
       button('less-' + field, '−', 24, y + 17, 47, 44);
       button('more-' + field, '+', 353, y + 17, 47, 44);
       rect(88, y + 28, 248, 23, '#06151e', 3, '#acc5cf');
-      rect(89, y + 29, (246 * value) / 20, 21, '#37aea0', 2);
-      for (let j = 1; j < 20; j++) rect(88 + j * 12.4, y + 29, 1, j % 5 ? 7 : 13, white, 0);
-      rect(85 + (248 * value) / 20, y + 22, 6, 36, white, 2);
+      const steps = scales[field];
+      rect(89, y + 29, (246 * value) / steps, 21, '#37aea0', 2);
+      for (let j = 1; j < steps; j++)
+        rect(88 + (j * 248) / steps, y + 29, 1, j % 5 ? 7 : 13, white, 0);
+      rect(85 + (248 * value) / steps, y + 22, 6, 36, white, 2);
       hit(
         'slide-' + field,
         field === 'minutes' ? 'Indstil tid' : 'Indstil volumen',
@@ -311,12 +330,12 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
   } else if (key === 'fluid') {
     title('Osmoselaboratorium');
     desc('Tryk på cellerne for at vise nettobevægelsen af vand ved hver NaCl-koncentration.');
-    for (let i = 0; i < 3; i++) {
-      const x = 23 + i * 129,
+    for (const [position, i] of [2, 0, 1].entries()) {
+      const x = 23 + position * 129,
         a = d.cells[i];
       rect(x, 168, 119, 209, '#0c2230', 10, a ? accent : '#53788a');
       text(fluids[i], x + 59, 193, 21, white, true, true);
-      text(['Hypoton', 'Isoton', 'Hyperton'][i], x + 59, 220, 16, muted, false, true);
+      text('NaCl', x + 59, 220, 16, muted, false, true);
       const r = [23, 35, 26, 15][a];
       const g = c.createRadialGradient(x + 54, 270, 3, x + 59, 280, r);
       g.addColorStop(0, '#8e293e');
@@ -376,11 +395,10 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     primary('check', 'Kontrollér sortering');
   } else if (key === 'win') {
     title('Den sidste kontrol');
-    desc('Netværket er tilbage. Sammenlign med armbåndet, og markér fejlen på følgesedlen.');
+    desc('Netværket er tilbage. Hvilken oplysning på følgesedlen afviger fra Annas armbånd?');
     rect(24, 163, 376, 84, '#deeeea', 8);
-    text('ARMBÅND     /     Anna Lund', 40, 183, 16, ink, true);
-    barcode(40, 203, 178);
-    text('SIM-713', 251, 220, 23, ink, true);
+    text('BLODBANK     /     KONTROL VED SENGEN', 40, 183, 16, ink, true);
+    barcode(40, 203, 331);
     text('FØLGESEDDEL    •    ERYTROCYTTER', 25, 277, 15, muted, true);
     button('name', 'Anna Lund', 24, 300, 182, 60);
     button('id', 'SIM-731', 220, 300, 180, 60, d.id);
@@ -421,29 +439,39 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
       desc(
         opts.xr
           ? 'Peg og vælg med controlleren. Vælg et tomt sted i stuen for at se udstyrslisten. Afslut XR i systemmenuen.'
-          : 'Træk for at se dig omkring. Tryk på opgaven for at finde næste spor. Brug punkterne eller Tab og Enter.',
+          : 'Træk eller brug pilene til at se dig omkring. Åbn skuffer, og kig efter spor. Brug Tab og Enter eller punkterne i stuen.',
       );
       button('close', 'Fortsæt spillet', 24, 214, 376, 54, false, true);
       button('mute', opts.muted ? 'Slå lyd til' : 'Slå lyd fra', 24, 280, 376);
       button('reset', 'Start forfra', 24, 344, 376);
-      button('home', 'Tilbage til Læringsstier', 24, 454, 376);
+      button('map', 'Udstyrsliste', 24, 409, 376, 46);
+      button('home', 'Tilbage til Læringsstier', 24, 466, 376, 46);
     }
   } else if (key === 'map') {
-    title('Stuen');
+    title('Undersøg stuen');
     for (const [i, [id, name]] of Object.entries(stations).entries()) {
-      button('go-' + id, name, 20 + (i % 2) * 195, 116 + Math.floor(i / 2) * 62, 188, 55);
+      button('go-' + id, name, 20 + (i % 2) * 195, 97 + Math.floor(i / 2) * 46, 188, 42);
     }
-    primary('hint', 'Vis et hint');
   } else if (key === 'hint') {
     title('Et spor');
-    const target = opts.task || next(s);
-    desc(tasks[target][1]);
-    para(tasks[target][2], 193, 21);
-    primary('guide', 'Vis mig stedet  →');
+    const target = opts.task;
+    const hint = items[target] || tasks[target];
+    para(hint[items[target] ? 2 : 1], 139, 22, white);
+    if (opts.more) {
+      para(hint[items[target] ? 3 : 2], 238, 19, accent);
+      primary('guide', opts.xr ? 'Undersøg stedet' : 'Vis mig stedet  →');
+    } else primary('morehint', 'Mere hjælp');
+    button(
+      opts.back ? 'back' : 'close',
+      opts.back ? 'Tilbage til opgaven' : 'Tilbage til stuen',
+      24,
+      381,
+      376,
+    );
   } else if (key === 'notes') {
     title('Vagtlog');
     const lines = [
-      ['band', 'Armbånd', 'Anna · SIM-713'],
+      ['band', 'Anna Lund', 'SIM-713'],
       ['chart', '02.00  /  Dræn', '40 ml'],
       ['drain', '02.13  /  Dræn', '340 ml'],
       ['flow', 'Kredsløb', 'Shockmistanke'],
@@ -452,12 +480,23 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
       ['bags', 'Erytrocytter', 'A− eller 0−'],
     ];
     lines.forEach(([a, b, f], i) => row(99 + i * 48, b, s.done.includes(a) ? f : '—'));
-    primary('map', 'Find udstyr  →');
+    button('finds', 'Dine fund  ·  ' + s.items.length, 24, 459, 175, 53, false, true);
+    button(
+      opts.back ? 'back' : opts.xr ? 'hint' : 'close',
+      opts.back ? 'Tilbage' : opts.xr ? 'Få et hint' : 'Til stuen',
+      211,
+      459,
+      189,
+      53,
+    );
+  } else if (key === 'blocked') {
+    title(opts.reason[0]);
+    para(opts.reason[1], 143, 20);
+    rect(26, 306, 372, 72, '#0c2431', 9, '#285364');
+    text(opts.reason[2], 212, 343, 18, amber, true, true, 352, true);
+    primary('close', 'Tilbage til stuen');
   } else {
-    title('Der mangler spor');
-    desc(opts.reason);
-    para(tasks[next(s)][1], 236, 20, accent);
-    primary('guide', 'Vis næste sted  →');
+    drawSearch(key, s, opts, { c, texts, title, desc, text, hit, rect, dot, button, primary });
   }
   return { areas, text: texts.join(' ') };
 }

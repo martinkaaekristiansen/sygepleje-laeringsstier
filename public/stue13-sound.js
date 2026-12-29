@@ -69,6 +69,10 @@ export function soundscape() {
     error() {
       tone(192, 0.26, 0.17, 102, 'triangle');
     },
+    slide() {
+      tone(128, 0.3, 0.25, 44, 'triangle');
+      tone(980, 0.15, 0.05, 172, 'triangle');
+    },
     latch() {
       tone(98, 0.44, 0.28, 46, 'triangle');
       tone(720, 0.12, 0.1, 78);

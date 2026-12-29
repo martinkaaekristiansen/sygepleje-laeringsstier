@@ -9,6 +9,12 @@ import {
   finish,
   limit,
   milestones,
+  items,
+  stations,
+  scales,
+  has,
+  requirements,
+  need,
   next,
   resume,
   tasks,
@@ -23,33 +29,79 @@ test('Stue 13 is a fifth semester game with one stable route', () => {
 });
 
 test('All reachable subsets have a playable next station, also in overtime and after resume', () => {
+  const keys = Object.keys(requirements);
   const seen = new Set();
-  function visit(s) {
-    const key = s.done.slice().sort().join();
-    if (seen.has(key)) return;
-    seen.add(key);
+  const mask = (s) => keys.reduce((bits, k, i) => bits + (has(s, k) ? 2 ** i : 0), 0);
+  function visit(s, code) {
+    if (seen.has(code)) return;
+    seen.add(code);
     const restored = resume(s);
-    assert.deepEqual(restored.done.slice().sort(), s.done.slice().sort());
+    assert.equal(mask(restored), code);
     assert.equal(clock(restored.time), 'Øvetid');
-    const current = next(restored);
+    const current = need(restored);
     if (!current) {
-      assert.equal(s.done.length, 13);
-      assert.ok(s.done.includes('win'));
+      assert.equal(restored.done.length, 13);
+      assert.equal(restored.items.length, Object.keys(items).length);
+      assert.ok(has(restored, 'win'));
+      assert.equal(next(restored), undefined);
       return;
     }
-    assert.ok(tasks[current][2]);
-    assert.ok(available(restored, current));
-    for (const id of milestones) {
+    const clue = tasks[current] || items[current];
+    assert.ok(clue[2] && stations[clue[0]]);
+    assert.ok(!has(restored, current) && available(restored, current));
+    keys.forEach((id, i) => {
+      if (has(s, id) || !available(s, id)) return;
+      const child = code + 2 ** i;
+      if (seen.has(child)) return;
       const b = resume(s);
-      if (finish(b, id)) visit(b);
-    }
+      assert.ok(finish(b, id));
+      visit(b, child);
+    });
   }
-  visit(resume({ time: limit + 100 }));
-  assert.ok(seen.size > 100);
-  assert.deepEqual(resume({ time: -1, done: ['win', 'dose', 'drain', 'invalid'] }), {
-    time: 0,
-    done: [],
+  visit(resume({ time: limit + 100 }), 0);
+  assert.ok(seen.size > 1000);
+  assert.equal(milestones.length, 13);
+  assert.deepEqual(resume({ time: -1, done: ['win', 'dose', 'drain', 'invalid'] }), resume());
+});
+
+test('Items are required, reusable, and can be found before visiting a station', () => {
+  const s = resume();
+  for (const key of Object.keys(requirements)) if (key !== 'call') assert.ok(!finish(s, key));
+  assert.ok(finish(s, 'call'));
+  for (const key of ['tube', 'vial', 'osmosis', 'flow', 'fluid', 'type', 'bags', 'dose'])
+    assert.ok(!finish(s, key));
+  for (const key of [
+    'key',
+    'tube',
+    'film',
+    'legend',
+    'match',
+    'osmosis',
+    'fluid',
+    'paper',
+    'curve',
+    'flow',
+  ])
+    assert.ok(finish(s, key));
+  assert.ok(!finish(s, 'type'));
+  assert.ok(!finish(s, 'tube'));
+  s.searched = ['two', 'right', 'five', 'invalid'];
+  const b = resume(s);
+  assert.deepEqual(b.searched, ['two', 'right']);
+  for (const key of ['bed', 'band', 'type', 'bags']) assert.ok(finish(b, key));
+  assert.equal(need(b, 'dose'), 'chart');
+  assert.ok(!finish(b, 'win'));
+  assert.ok(!has(resume({ done: ['call', 'flow'], items: ['tube', 'vial', 'invalid'] }), 'flow'));
+});
+
+test('First edition saves retain completed milestones and only their required finds', () => {
+  const saved = resume({
+    done: ['call', 'fluid', 'bed', 'find', 'chart', 'drain', 'lock', 'dose'],
   });
+  assert.deepEqual(saved.items.sort(), ['film', 'osmosis', 'paper', 'vial']);
+  assert.ok(saved.done.includes('dose'));
+  assert.equal(need(saved), 'band');
+  assert.equal(resume({ done: milestones }).done.length, 13);
 });
 
 test('Clock, escalation, team reassessment and independent simulation checks', () => {
@@ -83,7 +135,7 @@ test('Clock, escalation, team reassessment and independent simulation checks', (
     d.marked = [0, 1, 2, 3, 4, 5].filter((n) => i & (1 << n));
     assert.equal(!check('bags', d), i === 9);
   }
-  for (d.volume = 0; d.volume <= 20; d.volume++)
-    for (d.minutes = 0; d.minutes <= 20; d.minutes++)
+  for (d.volume = 0; d.volume <= scales.volume; d.volume++)
+    for (d.minutes = 0; d.minutes <= scales.minutes; d.minutes++)
       assert.equal(!check('dose', d), d.volume === 10 && d.minutes === 10);
 });

@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import { kit, batch, paint } from './stue13-model.js';
-import { vitals } from './stue13-engine.js';
+import { workbench } from './stue13-store.js';
+import { drawers, storage, vitals } from './stue13-engine.js';
 import { bedside } from './stue13-bed.js';
 
 export function buildRoom(root) {
@@ -62,11 +63,8 @@ export function buildRoom(root) {
   for (const x of [-1.5, 1.5]) {
     box(shell, steel, x, 2.95, 0.3, 0.58, 0.055, 1.14);
     box(shell, '!#ccf6ff', x, 2.92, 0.3, 0.51, 0.02, 1.08);
-    box(shell, steel, x, 1.3, 2.82, 1.2, 0.9, 0.09);
-    box(shell, ivory, x, 1.3, 2.75, 1.16, 0.86, 0.06);
-    for (let j = 0; j < 6; j++)
-      box(shell, j % 2 ? ivory : blue, x - 0.4 + j * 0.16, 1.38, 2.71, 0.12, 0.19, 0.01);
   }
+  const bench = workbench(k, solid, shell);
   box(solid, dark, -0.82, 0.075, -2.53, 4.96, 0.15, 0.06);
   box(solid, steel, -0.82, 0.86, -2.516, 4.96, 0.11, 0.08);
   function windowFrame(g, w) {
@@ -269,17 +267,34 @@ export function buildRoom(root) {
   box(iv, ivory, 0, 1.18, 0.064, 0.187, 0.245, 0.097, 0.022);
   label(iv, 'IV', 0, 1.2, 0.114, 0.133, 0.084);
   for (let j = 0; j < 4; j++) box(iv, blue, -0.053 + j * 0.036, 1.116, 0.115, 0.023, 0.02, 0.011);
-  // Cart with a sliding training drawer.
+  // Independent trays are kept outside the rigid room batch.
   const cart = group(root, 1.82, 0, -0.394);
   cart.rotation.y = -0.44;
   wheels(cart, 0, 0, 0.83, 0.52);
   box(cart, '#482535', 0, 0.596, 0, 0.864, 0.84, 0.564, 0.033);
   for (const x of [-0.445, 0.445]) box(cart, ivory, x, 0.596, 0, 0.062, 0.855, 0.61, 0.026);
-  const drawer = group(cart, 0, 0.904, 0);
-  for (let j = 0; j < 5; j++) {
-    const p = j === 0 ? drawer : cart,
-      y = j === 0 ? 0 : 0.904 - j * 0.155;
-    box(p, '#bd293a', 0, y, 0.021, 0.808, 0.144, 0.579, 0.017);
+  const pickups = {};
+  const trays = drawers.map((id, j) => {
+    const p = group(cart, 0, 0.904 - j * 0.155, 0),
+      y = 0;
+    box(p, '#bd293a', 0, y, 0.287, 0.808, 0.144, 0.048, 0.012);
+    box(p, '#798f9c', 0, -0.058, 0.01, 0.802, 0.023, 0.541);
+    for (const x of [-0.39, 0.39]) box(p, steel, x, 0, 0.01, 0.023, 0.12, 0.537);
+    const item = storage[id][1];
+    const contents = new T.Group();
+    if (id === 'three') box(contents, blue, 0, -0.04, 0.094, 0.291, 0.007, 0.23);
+    else if (id === 'five') {
+      post(contents, '#efa84d', -0.096, -0.034, 0.112, 0.058, 0.021);
+      post(contents, dark, -0.096, -0.022, 0.112, 0.029, 0.006);
+      box(contents, '#efa84d', 0.045, -0.034, 0.112, 0.197, 0.021, 0.028);
+      for (let i = 0; i < 3; i++)
+        box(contents, '#efa84d', 0.064 + i * 0.034, -0.034, 0.087, 0.018, 0.021, 0.06);
+    } else if (id === 'sim') {
+      post(contents, ivory, 0, -0.01, 0.094, 0.031, 0.236).rotation.z = Math.PI / 2;
+      post(contents, '#f08c32', 0.108, -0.01, 0.094, 0.032, 0.025).rotation.z = Math.PI / 2;
+    } else
+      for (let i = 0; i < 5; i++)
+        box(contents, ivory, -0.27 + i * 0.14, -0.024, 0.084, 0.126, 0.041, 0.217, 0.012);
     box(p, steel, 0, y + 0.016, 0.334, 0.488, 0.024, 0.053, 0.009);
     label(
       p,
@@ -293,7 +308,12 @@ export function buildRoom(root) {
       '#762d35',
       true,
     );
-  }
+    batch(p);
+    batch(contents);
+    p.add(contents);
+    if (item) pickups[item] = contents;
+    return p;
+  });
   box(cart, ivory, 0, 1.021, 0, 0.991, 0.062, 0.68, 0.019);
   wire(
     cart,
@@ -314,15 +334,41 @@ export function buildRoom(root) {
     post(cart, ivory, 0.322, 1.114, -0.212 + i * 0.091, 0.033, 0.125);
     post(cart, i % 2 ? blue : '#ee8836', 0.322, 1.18, -0.212 + i * 0.091, 0.03, 0.021);
   }
-  // A simulated blood bank terminal with test samples.
+  // A simulated blood bank terminal with a pair of hinged doors.
   const lab = group(solid, -2.27, 0, -0.705);
   lab.rotation.y = 0.666;
-  box(lab, '#315767', 0, 0.447, 0, 1.24, 0.878, 0.66, 0.024);
+  box(lab, '#315767', 0, 0.447, 0, 1.24, 0.878, 0.458, 0.024);
   glow(lab, 0, 0, 0.012, 0, 2.23, 1.58, 0.95, true);
-  for (let i = 0; i < 2; i++) {
-    box(lab, blue, -0.301 + 0.604 * i, 0.462, 0.331, 0.592, 0.761, 0.041, 0.009);
-    box(lab, steel, -0.11 + 0.22 * i, 0.55, 0.39, 0.028, 0.272, 0.05, 0.01);
-  }
+  const doors = ['left', 'right'].map((id, i) => {
+    const side = i ? 1 : -1;
+    const g = group(root, -2.27, 0, -0.705);
+    g.rotation.y = lab.rotation.y;
+    const leaf = group(g, side * 0.602, 0.462, 0.331);
+    box(leaf, blue, -side * 0.3, 0, 0, 0.592, 0.761, 0.041, 0.009);
+    box(leaf, steel, -side * 0.492, 0.088, 0.059, 0.028, 0.272, 0.05, 0.01);
+    if (!i) {
+      const card = group(leaf, 0.33, 0.041, -0.027);
+      card.rotation.y = Math.PI;
+      pickups.match = card;
+      label(card, 'AB0  /  RhD', 0, 0, 0, 0.31, 0.217, '#fdf1df', '#b83346');
+    }
+    const x = side * 0.302;
+    box(lab, dark, x, 0.462, 0.232, 0.56, 0.736, 0.012);
+    box(lab, ivory, x, 0.478, 0.251, 0.56, 0.024, 0.021);
+    for (let n = 0; n < 3; n++)
+      box(
+        lab,
+        i ? ivory : '#962c41',
+        x - 0.15 + 0.15 * n,
+        0.578,
+        0.256,
+        0.116,
+        0.173,
+        0.027,
+        0.009,
+      );
+    return leaf;
+  });
   box(lab, ivory, 0, 0.917, 0, 1.33, 0.074, 0.755, 0.021);
   const labScreen = group(lab, -0.163, 1.187, -0.104);
   labScreen.rotation.x = -0.143;
@@ -342,8 +388,9 @@ export function buildRoom(root) {
   let last = -1;
   return {
     shell,
+    rear: bench.rear,
     rain,
-    update(t, s, reduced) {
+    update(t, s, reduced, slot) {
       const has = (key) => s.done.includes(key),
         [hr, bp, sat, rf] = vitals(s);
       if (t - last > 0.075) {
@@ -356,7 +403,17 @@ export function buildRoom(root) {
       halo.material.opacity = 0.59 + 0.29 * wave;
       call.material.color.set(has('call') ? 0x42ebbf : 0xff362c);
       alarm.intensity = (has('win') ? 0.3 : 1.75 + 0.26 * wave) * root.scale.x ** 2;
-      drawer.position.z += ((has('lock') ? 0.23 : 0) - drawer.position.z) * (reduced ? 1 : 0.12);
+      const speed = reduced ? 1 : 0.18;
+      bench.update(s, slot, speed);
+      for (const id in pickups) pickups[id].visible = !s.items.includes(id);
+      trays.forEach(
+        (g, i) => (g.position.z += ((drawers[i] === slot ? 0.33 : 0) - g.position.z) * speed),
+      );
+      doors.forEach(
+        (g, i) =>
+          (g.rotation.y +=
+            ((['left', 'right'][i] === slot ? (i ? 1.57 : -1.57) : 0) - g.rotation.y) * speed),
+      );
       hall.visible = has('win');
       door.position.x += ((has('win') ? 1.014 : 2.34) - door.position.x) * (reduced ? 1 : 0.067);
       bed(t, has, rf, reduced);

@@ -6,7 +6,11 @@ import {
   finish,
   limit,
   milestones,
-  next,
+  scales,
+  need,
+  items,
+  requirements,
+  storage,
   resume,
   stations,
   tasks,
@@ -46,7 +50,70 @@ function control(act, name, symbol = act) {
     '</button>'
   );
 }
-const stationTask = { monitor: 'flow', iv: 'fluid', door: 'win', cart: 'lock', blood: 'type' };
+// These displays identify a missing input, without telling the player where to look.
+const faults = {
+  band: [
+    'Ubekræftet identitet',
+    'Systemet mangler en kontrol hos patienten.',
+    'PATIENT-ID   /   —',
+  ],
+  curve: [
+    'Kurve afbrudt',
+    'En stump af kredsløbsfiguren er revet af. Et lille ur er tegnet i margen.',
+    'BT ↓    /    MANGLER FIGUR',
+  ],
+  lock: [
+    'SIM-skuffe låst',
+    'På mærkaten står der “Δ ml”. Låsen kræver en registreret måling fra hvert tidspunkt.',
+    '02.00    →    02.13',
+  ],
+  vial: [
+    'RX-terminal',
+    'Øveampullens etiket er ikke scannet. Der står SIM på holderen.',
+    'STYRKE   /   — mg/ml',
+  ],
+  paper: [
+    'En revet seddel',
+    'På bordet er kun et afrevet hjørne. “g → mg”. Har nogen smidt resten væk?',
+    'RX    /    BEREGNING MANGLER',
+  ],
+  key: [
+    'Øveskab K7',
+    'Skabet med øveprøver er låst. En lille rød vogn er ridset ind under låsen.',
+    'K7    /    LÅST',
+  ],
+  tube: [
+    'Tom prøveholder',
+    'Annas prøve er ikke blandt rørene på bordet. Den står i en aflåst holder til øvemateriale.',
+    'SIM-713    /    K7',
+  ],
+  legend: [
+    'Manglende signatur',
+    'Navnene under testfelterne er utydelige. Du mangler et billede af laboratoriets aflæsningsskema.',
+    'AB0    /    RhD',
+  ],
+  match: [
+    'Blodtypen er bekræftet',
+    'A RhD-negativ. Til sorteringen skal du bruge donorkortet med oversigten over erytrocytter.',
+    'AB0 + RhD    /    DONORKORT',
+  ],
+  film: [
+    'Lyskasse',
+    'Lyset er tændt, men der mangler en gennemsigtig folie på de to tapper.',
+    'NaCl    /    0,9 %',
+  ],
+  osmosis: [
+    'Uskarpt billede',
+    'Cellemodellen på væskestativet mangler en gennemlyst kopi af saltserien.',
+    'H₂O    /    NaCl',
+  ],
+  win: [
+    'Overflytning',
+    'Teamet fortsætter behandlingen. Forbindelsen til journalen mangler stadig nogle af vagtens registreringer.',
+    'FORBINDELSE AFBRUDT',
+  ],
+};
+const puzzles = ['drain', 'flow', 'dose', 'lock', 'type', 'fluid', 'bags', 'win', 'blocked'];
 export function mountRoom(root, { homeHref, record, save }) {
   let s = resume(record.stue13),
     d = draft(),
@@ -60,7 +127,8 @@ export function mountRoom(root, { homeHref, record, save }) {
     now = performance.now(),
     elapsed = s.time,
     station,
-    guide,
+    view = {},
+    back,
     noticeTimer;
   const sound = soundscape(),
     events = new AbortController(),
@@ -88,8 +156,8 @@ export function mountRoom(root, { homeHref, record, save }) {
    <div class="s-left">${control('pause', 'Pause')}<strong>STUE <b>13</b></strong></div>
    <div class="s-time">${icon('timer')}<span></span></div>
    <div class="s-right">${control('mute', 'Slå lyd fra', 'volume')}${control('hint', 'Få et hint')}</div>
-   <div class="s-bottom"><button class="s-task" data-act="guide"><small></small><span></span></button>
-   <button class="s-log" data-act="notes">${icon('notes')}<span>Vagtlog</span></button></div>
+   <div class="s-bottom"><button class="s-task" data-act="turn"><small></small><span></span></button>
+   <button class="s-log" aria-label="Vagtlog og fund" data-act="notes">${icon('notes')}<span>Vagtlog</span><b hidden></b></button></div>
   </div>
   <div class="s-desk" hidden><div class="s-surface" role="dialog" aria-modal="true" tabindex="-1"><canvas width="${W * 2}" height="${H * 2}"></canvas><div class="s-keys"></div></div></div>
  </div><div class="s-toast" role="status" hidden></div>`;
@@ -127,7 +195,12 @@ export function mountRoom(root, { homeHref, record, save }) {
   }
   function store() {
     if (!playing) return;
-    record.stue13 = { time: s.time, done: [...s.done] };
+    record.stue13 = {
+      time: s.time,
+      done: [...s.done],
+      items: [...s.items],
+      searched: [...s.searched],
+    };
     record.updatedAt = Date.now();
     if (has('win')) record.done = ['nattevagt'];
     return save();
@@ -137,7 +210,19 @@ export function mountRoom(root, { homeHref, record, save }) {
     find('.s-time').classList.toggle('urgent', limit - s.time < 120);
     find('.s-task small').textContent =
       'NATTEVAGT   /   ' + String(s.done.length).padStart(2, '0') + ' AF ' + milestones.length;
-    find('.s-task span').textContent = tasks[next(s)]?.[1] || 'Afsluttet';
+    find('.s-task span').textContent = !has('call')
+      ? 'Aktivér akutkaldet'
+      : world && !host.classList.contains('simple')
+        ? 'Vend dig om  ↻'
+        : 'Udforsk stuen';
+    find('.s-log b').hidden = !s.items.length;
+    find('.s-log b').textContent = s.items.length;
+    if (host.classList.contains('simple'))
+      for (const [id, b] of Object.entries(markers)) {
+        b.hidden = !has('call')
+          ? id !== 'call'
+          : id === 'call' || (['band', 'drain'].includes(id) && !has('bed'));
+      }
   }
   function tick() {
     const stamp = performance.now(),
@@ -164,8 +249,13 @@ export function mountRoom(root, { homeHref, record, save }) {
     store();
     if (key === 'win') sound.quiet(true);
   }
-  function draw(opts) {
-    surface = drawPanel(instrument, panel, s, d, { muted: sound.muted, xr: world?.inXR, ...opts });
+  function draw() {
+    surface = drawPanel(instrument, panel, s, d, {
+      muted: sound.muted,
+      xr: world?.inXR,
+      back: !!back,
+      ...view,
+    });
     const focus = document.activeElement?.dataset?.cmd;
     keys.replaceChildren();
     for (const area of surface.areas) {
@@ -185,7 +275,9 @@ export function mountRoom(root, { homeHref, record, save }) {
     world?.changed();
   }
   function show(key, opts = {}) {
-    if (key === 'hint') guide = opts.task;
+    if (['hint', 'finds'].includes(key) && puzzles.includes(panel)) back = { panel, view };
+    if (!['hint', 'clue', 'finds', 'notes'].includes(key)) back = null;
+    view = opts;
     panel = key;
     d.error = '';
     desk.hidden = !key;
@@ -195,42 +287,90 @@ export function mountRoom(root, { homeHref, record, save }) {
     find('.s-hud').inert = host.inert = !!key;
     world?.setFocus(key === 'won' ? 'won' : key && station);
     if (key) {
-      draw(opts);
+      draw();
       find('.s-surface').focus({ preventScroll: true });
     } else {
       station = null;
-      guide = null;
+      back = null;
     }
+  }
+  function blocked(id) {
+    show('blocked', { reason: faults[id], task: need(s, id) });
+  }
+  function puzzle(key) {
+    if (has(key)) return show('result-' + key);
+    const missing = requirements[key].find((k) => !s.items.includes(k) && !has(k));
+    if (missing) return blocked(missing);
+    show(key);
+  }
+  function take(item, slot) {
+    if (available(s, item)) {
+      complete(item);
+      show('clue', { item, slot });
+    }
+  }
+  function open(slot) {
+    if (slot === 'sim' && !has('lock'))
+      return available(s, 'lock') ? show('lock') : blocked('lock');
+    if (slot === 'cupboard' && !s.items.includes('key')) return blocked('key');
+    if (!storage[slot][1] && !s.searched.includes(slot)) {
+      s.searched.push(slot);
+      store();
+    }
+    sound.slide();
+    show('tray', { slot });
   }
   function visit(id) {
     if (!has('call') && id !== 'call') return show('hint', { task: 'call' });
     if (['band', 'drain'].includes(id) && !has('bed')) return show('hint', { task: 'bed' });
+    back = null;
     station = id;
     sound.click();
-    const blocked = (reason) => show('blocked', { reason });
-    if (id === 'drain') {
-      complete('find');
-      show(has('drain') ? 'result-drain' : 'drain');
-    } else if (['call', 'bed', 'band'].includes(id)) {
-      complete(id);
-      show(id);
-    } else if (id === 'chart') show(has('chart') ? 'chart' : 'page');
-    else if (id === 'cart') {
-      if (has('dose')) return show('result-dose');
-      if (!available(s, 'lock'))
-        return blocked('Koden kræver to målinger. Find drænet og notatet i papirjournalen.');
-      show(has('lock') ? 'dose' : 'lock');
-    } else if (id === 'blood') {
-      if (has('bags')) return show('result-bags');
-      if (!has('band')) return blocked('Find patientens armbånd før du åbner prøvesvaret.');
-      show(has('type') ? 'bags' : 'type');
-    } else if (id === 'door') {
-      if (!available(s, 'win'))
-        return blocked(
-          'Overflytningen er i gang. Genskab de manglende oplysninger i vagtloggen for at afslutte spillet.',
-        );
-      show('win');
-    } else show((has(stationTask[id]) ? 'result-' : '') + stationTask[id]);
+    switch (id) {
+      case 'drain':
+        complete('find');
+        return show(has('drain') ? 'result-drain' : 'drain');
+      case 'call':
+      case 'bed':
+      case 'band':
+        complete(id);
+        return show(id);
+      case 'chart':
+        return show(has('chart') ? 'chart' : 'page');
+      case 'cart':
+        return puzzle('dose');
+      case 'monitor':
+        return puzzle('flow');
+      case 'iv':
+        return puzzle('fluid');
+      case 'blood':
+        return puzzle(has('type') ? 'bags' : 'type');
+      case 'drawers':
+        return show('drawers');
+      case 'left':
+      case 'right':
+        return open(id);
+      case 'poster':
+        return take('curve');
+      case 'chartAB':
+        return take('legend');
+      case 'floor':
+        return s.items.includes('paper') ? take('paper') : show('crumpled');
+      case 'cupboard':
+        return !s.items.includes('key')
+          ? blocked('key')
+          : s.items.includes('tube')
+            ? open(id)
+            : show('cupboard');
+      case 'light':
+        return !s.items.includes('film')
+          ? blocked('film')
+          : s.items.includes('osmosis')
+            ? take('osmosis')
+            : show('light');
+      case 'door':
+        return available(s, 'win') ? show('win') : blocked('win');
+    }
   }
   function toggle(a, i) {
     const j = a.indexOf(i);
@@ -253,14 +393,31 @@ export function mountRoom(root, { homeHref, record, save }) {
         return;
       case 'go':
         return visit(n);
+      case 'turn':
+        if (!has('call')) return act('guide');
+        if (!world || host.classList.contains('simple')) return show('notes');
+        return world.turn();
       case 'guide': {
-        const id = tasks[guide || next(s)]?.[0] || 'door';
+        const k = view.task || need(s);
+        const id = (items[k] || tasks[k])[0];
         if (!world || world.inXR || host.classList.contains('simple')) return visit(id);
         show('');
         world.guideTo(id);
         toast(stations[id] + ' · Tryk på punktet');
         return;
       }
+      case 'take':
+        return take(n, view.slot);
+      case 'open':
+        return open(n);
+      case 'read':
+        return show('clue', { item: n, review: true });
+      case 'back':
+        return back ? show(back.panel, back.view) : show('');
+      case 'morehint':
+        return show('hint', { task: view.task, more: true });
+      case 'drawers':
+      case 'finds':
       case 'notes':
       case 'map':
       case 'pause':
@@ -268,11 +425,7 @@ export function mountRoom(root, { homeHref, record, save }) {
         show(op);
         return;
       case 'hint':
-        return show('hint', {
-          task: ['drain', 'flow', 'lock', 'dose', 'fluid', 'type', 'bags', 'win'].includes(panel)
-            ? panel
-            : next(s),
-        });
+        return show('hint', { task: view.task || (puzzles.includes(panel) ? panel : need(s)) });
       case 'home':
         if (world?.inXR) world.dispose();
         location.hash = homeHref;
@@ -314,10 +467,10 @@ export function mountRoom(root, { homeHref, record, save }) {
         break;
       case 'less':
       case 'more':
-        d[n] = Math.max(0, Math.min(20, d[n] + (op === 'less' ? -1 : 1)));
+        d[n] = Math.max(0, Math.min(scales[n], d[n] + (op === 'less' ? -1 : 1)));
         break;
       case 'slide':
-        d[n] = Math.round(20 * Math.max(0, Math.min(1, percent ?? 0.5)));
+        d[n] = Math.round(scales[n] * Math.max(0, Math.min(1, percent ?? 0.5)));
         break;
       case 'cell':
         d.cells[i] = (d.cells[i] + 1) % 4;
@@ -348,8 +501,8 @@ export function mountRoom(root, { homeHref, record, save }) {
           break;
         }
         complete(panel);
-        if (panel === 'lock') return show('dose');
-        if (panel === 'type') return show('bags');
+        if (panel === 'lock') return open('sim');
+        if (panel === 'type') return puzzle('bags');
         if (panel === 'win') return show('won');
         return show('result-' + panel);
       }
@@ -369,7 +522,7 @@ export function mountRoom(root, { homeHref, record, save }) {
   function fallback() {
     if (disposed) return;
     host.classList.add('simple');
-    Object.values(markers).forEach((b) => (b.hidden = false));
+    progress();
     toast('3D er utilgængelig. Du kan fortsætte med rummets genstandsliste.');
   }
   async function start(kind) {
@@ -378,15 +531,21 @@ export function mountRoom(root, { homeHref, record, save }) {
     sound.start();
     find('.s-play').hidden = false;
     try {
-      world = createWorld(host, instrument, markers, () => ({ s, panel, paused }), {
-        act,
-        visit,
-        press,
-        lost: fallback,
-        exitXR() {
-          if (playing && !has('win')) show('pause');
+      world = createWorld(
+        host,
+        instrument,
+        markers,
+        () => ({ s, panel, paused, slot: view.slot }),
+        {
+          act,
+          visit,
+          press,
+          lost: fallback,
+          exitXR() {
+            if (playing && !has('win')) show('pause');
+          },
         },
-      });
+      );
     } catch (e) {
       console.warn('Stue 13', e);
       fallback();
@@ -430,12 +589,13 @@ export function mountRoom(root, { homeHref, record, save }) {
     const position = vertical
       ? (((e.clientY - r.top) * H) / r.height - slider.y) / slider.h
       : (((e.clientX - r.left) * W) / r.width - slider.x) / slider.w;
-    const value = Math.round(20 * Math.max(0, Math.min(1, position)));
+    const steps = vertical ? 20 : scales[slider.action.slice(6)];
+    const value = Math.round(steps * Math.max(0, Math.min(1, position)));
     if (vertical) {
       if (d.level !== 500 - 20 * value) act('gauge', value / 20);
       return;
     }
-    if (d[slider.action.slice(6)] !== value) act(slider.action, value / 20);
+    if (d[slider.action.slice(6)] !== value) act(slider.action, value / steps);
   }
   keys.onpointerdown = (e) => {
     slider = surface.areas.find(

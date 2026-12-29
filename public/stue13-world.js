@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import { buildRoom } from './stue13-room.js';
 import { paint } from './stue13-model.js';
-import { clock, next, tasks, vitals } from './stue13-engine.js';
+import { clock, milestones, vitals } from './stue13-engine.js';
 
 // Target, pick volume and close-up viewpoint in room coordinates.
 const spots = {
@@ -39,6 +39,46 @@ const spots = {
     [1.74, 1.123, -0.216],
     [1, 0.68, 0.622],
     [0.9, 1.46, 0.75],
+  ],
+  drawers: [
+    [1.68, 0.608, -0.083],
+    [0.83, 0.8, 0.39],
+    [0.84, 1.21, 1.182],
+  ],
+  left: [
+    [-2.265, 0.48, -0.242],
+    [0.412, 0.692, 0.366],
+    [-1.28, 1.052, 0.748],
+  ],
+  right: [
+    [-1.81, 0.48, -0.598],
+    [0.382, 0.692, 0.336],
+    [-1.25, 1.095, 0.59],
+  ],
+  poster: [
+    [-1.96, 1.56, 2.77],
+    [0.99, 0.91, 0.089],
+    [-1.833, 1.586, 1.187],
+  ],
+  chartAB: [
+    [3.16, 1.62, 1.31],
+    [0.123, 0.928, 1.009],
+    [1.488, 1.554, 1.41],
+  ],
+  cupboard: [
+    [-0.555, 1.56, 2.376],
+    [0.834, 0.871, 0.228],
+    [-0.706, 1.51, 0.91],
+  ],
+  light: [
+    [0.597, 1.435, 2.55],
+    [1.047, 0.973, 0.182],
+    [0.427, 1.45, 0.95],
+  ],
+  floor: [
+    [1.64, 0.086, 1.54],
+    [0.383, 0.265, 0.368],
+    [1.186, 0.524, 1.121],
   ],
   iv: [
     [0.96, 1.88, -1.28],
@@ -103,7 +143,8 @@ export function createWorld(host, panel, markers, read, actions) {
     const box = new T.Mesh(new T.BoxGeometry(...size), invisible);
     box.name = id;
     box.position.set(...pos);
-    world.add(box);
+    const parent = ['poster', 'light', 'cupboard'].includes(id) ? room.rear : world;
+    parent.add(box);
     picks.push(box);
     const pin = new T.Sprite(
       new T.SpriteMaterial({
@@ -116,19 +157,21 @@ export function createWorld(host, panel, markers, read, actions) {
     pin.position.copy(box.position);
     pin.scale.setScalar(0.156);
     pin.renderOrder = 10;
-    world.add(pin);
+    parent.add(pin);
     pins[id] = pin;
   }
   const sight = V(),
     eye = V(),
     aim = V(),
-    look = V(),
+    orientation = new T.Quaternion(),
+    basis = new T.Matrix4(),
     temp = V(),
     up = V(0, 1, 0);
   let width,
     height,
     ratio = software ? 0.68 : 1,
     angle = 0,
+    highlighted = null,
     pitch = 0,
     previous = 0,
     focus = null,
@@ -149,6 +192,13 @@ export function createWorld(host, panel, markers, read, actions) {
     renderer.setSize(width, height, false);
     frame();
   }
+  // The starting viewpoint is by the wall. Step clear of the worktop as
+  // the player turns around, keeping both walls in reach on a narrow phone.
+  const forward = Math.atan2(0.93, 3.91);
+  function setEye(yaw) {
+    const shift = T.MathUtils.smoothstep(-Math.cos(yaw), -0.74, -0.04);
+    eye.set(-1.11 + 0.49 * shift, 1.68, 2.183 - 1.328 * shift);
+  }
   function frame() {
     dirty = true;
     if (!width || !height) return;
@@ -160,7 +210,7 @@ export function createWorld(host, panel, markers, read, actions) {
             [2.25, 1.4, -0.78],
           ]
         : focus && spots[focus];
-    camera.fov = target ? (wide ? 42 : 55) : clamp(89 / camera.aspect, 51, 70);
+    camera.fov = target ? (wide ? 42 : 55) : clamp(101 / camera.aspect, 55, 74);
     if (target) {
       eye.set(...target.at(-1));
       aim.set(...target[0]);
@@ -173,39 +223,49 @@ export function createWorld(host, panel, markers, read, actions) {
       else if (height > width)
         aim.y -= eye.distanceTo(aim) * Math.min(0.36, (Math.min(width - 12, 490) * 0.63) / height);
     } else {
-      eye.set(-1.11, 1.68, 2.71);
-      aim.set(-0.18, 1.13, -1.2);
-      temp.copy(aim).sub(eye).applyAxisAngle(up, angle);
-      temp.y += pitch;
-      aim.copy(eye).add(temp);
+      const yaw = angle - forward;
+      setEye(yaw);
+      aim.copy(eye).add(temp.set(-4.02 * Math.sin(yaw), pitch - 0.55, -4.02 * Math.cos(yaw)));
     }
+    orientation.setFromRotationMatrix(basis.lookAt(eye, aim, up));
     camera.updateProjectionMatrix();
   }
   const watcher = new ResizeObserver(resize);
   watcher.observe(host);
   resize();
   camera.position.copy(eye);
-  look.copy(aim);
+  camera.quaternion.copy(orientation);
   function setFocus(key) {
     if (key === focus) return;
     focus = key;
+    if (key) highlighted = null;
     if (!mode) frame();
   }
   function steer(dx, dy) {
-    angle = clamp(angle + dx, -0.99, 1.27);
-    pitch = clamp(pitch + dy, -1.34, 1.7);
+    angle += dx;
+    pitch = clamp(pitch + dy, -4.64, 2.65);
+    highlighted = null;
     frame();
   }
   function centre() {
+    highlighted = null;
     angle = pitch = 0;
     frame();
   }
+  function turn() {
+    highlighted = null;
+    angle = Math.cos(angle - forward) > 0 ? Math.PI + forward : 0;
+    pitch = 0;
+    frame();
+  }
   function guideTo(id) {
-    // Turn toward a clue without collecting it for the player.
     if (!spots[id]) return;
     const [x, y, z] = spots[id][0];
-    angle = Math.atan2(0.93, 3.91) - Math.atan2(x + 1.11, 2.71 - z);
-    pitch = 0.55 + ((y - 1.68) * 4.02) / Math.hypot(x + 1.11, 2.71 - z);
+    setEye(z > 1 ? Math.PI : 0);
+    const yaw = Math.atan2(eye.x - x, eye.z - z);
+    angle = forward + yaw;
+    pitch = 0.55 + ((y - eye.y) * 4.02) / Math.hypot(x - eye.x, eye.z - z);
+    highlighted = id;
     frame();
   }
   function cast() {
@@ -216,7 +276,9 @@ export function createWorld(host, panel, markers, read, actions) {
   function visible(id, s) {
     return !s.done.includes('call')
       ? id === 'call'
-      : !down(id, s) && (!['band', 'drain'].includes(id) || s.done.includes('bed'));
+      : !(id === 'floor' && s.items.includes('paper')) &&
+          !down(id, s) &&
+          (!['band', 'drain'].includes(id) || s.done.includes('bed'));
   }
   function pointing(e) {
     ray.setFromCamera({ x: (e.clientX / width) * 2 - 1, y: 1 - (e.clientY / height) * 2 }, camera);
@@ -236,7 +298,7 @@ export function createWorld(host, panel, markers, read, actions) {
       dy = e.clientY - drag.y;
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
     drag = { x: e.clientX, y: e.clientY, moved: true };
-    steer(dx / height, (dy * 4) / height);
+    steer(dx / Math.min(height, width * 0.91), (dy * 5) / height);
   };
   canvas.onpointerup = (e) => {
     if (drag && !drag.moved) {
@@ -288,7 +350,12 @@ export function createWorld(host, panel, markers, read, actions) {
       }
       recenter = false;
     }
-    const text = clock(s.time) + '   /   ' + (tasks[next(s)]?.[1] || 'Afsluttet');
+    const text =
+      clock(s.time) +
+      '   /   ' +
+      (!s.done.includes('call')
+        ? 'Aktivér akutkaldet'
+        : 'Nattevagt   ' + s.done.length + ' af ' + milestones.length);
     if (lastHud !== text) {
       const c = hud.image.getContext('2d');
       c.fillStyle = '#081921';
@@ -348,12 +415,15 @@ export function createWorld(host, panel, markers, read, actions) {
       }
     });
     room.shell.visible = true;
+    room.rear.position.set(0, 0, 0);
+    room.rear.rotation.y = 0;
+    room.rear.scale.setScalar(1);
     display.visible = bar.visible = false;
     controllers.forEach(({ line }) => (line.visible = false));
     if (!disposed) {
       resize();
       camera.position.copy(eye);
-      look.copy(aim);
+      camera.quaternion.copy(orientation);
       actions.exitXR();
     }
   }
@@ -369,8 +439,15 @@ export function createWorld(host, panel, markers, read, actions) {
     const ar = mode === 'immersive-ar',
       scale = ar ? 0.205 : 1;
     world.scale.setScalar(scale);
-    world.position.set(ar ? 0 : 0.7, ar ? -0.39 : -1.62, ar ? -1.31 : -2.27);
+    world.position.set(ar ? 0 : 0.7, ar ? -0.39 : -1.62, ar ? -1.31 : -1.84);
     room.shell.visible = !ar;
+    if (ar) {
+      // Fold the rear wall down to a low, front-facing display in the open
+      // miniature. Its targets and lights share the same transformation.
+      room.rear.position.set(-0.48, -0.45, 3.8);
+      room.rear.rotation.y = Math.PI;
+      room.rear.scale.setScalar(0.49);
+    }
     // Preserve the photometry of the miniature when using passthrough.
     if (ar)
       world.traverse((o) => {
@@ -419,8 +496,7 @@ export function createWorld(host, panel, markers, read, actions) {
       }
       const a = reduced || step <= 0 ? 1 : 1 - Math.exp(-step * 0.012);
       camera.position.lerp(eye, a);
-      look.lerp(aim, a);
-      camera.lookAt(look);
+      camera.quaternion.slerp(orientation, a);
       camera.updateMatrixWorld();
     } else {
       updateVR(now);
@@ -433,7 +509,7 @@ export function createWorld(host, panel, markers, read, actions) {
         }
       }
     }
-    const task = tasks[next(s)]?.[0];
+    const task = !s.done.includes('call') ? 'call' : highlighted;
     for (const [id, pin] of Object.entries(pins)) {
       const show = !panel && visible(id, s),
         mark = markers[id];
@@ -446,8 +522,6 @@ export function createWorld(host, panel, markers, read, actions) {
       const x = ((sight.x + 1) * width) / 2,
         y = ((1 - sight.y) * height) / 2;
       mark.hidden = !show || sight.z > 1 || x < 8 || x > width - 8 || y < 55 || y > height - 79;
-      if (id === task)
-        host.parentElement.dataset.side = mark.hidden && show ? (x < 0 ? 'left' : 'right') : '';
       if (!mark.hidden) {
         mark.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
         mark.classList.toggle('target', id === task);
@@ -459,7 +533,9 @@ export function createWorld(host, panel, markers, read, actions) {
       previousHR = hr;
       count = s.done.length;
     }
-    const moving = look.distanceToSquared(aim) + camera.position.distanceToSquared(eye) > 0.00001;
+    const moving =
+      1 - Math.abs(camera.quaternion.dot(orientation)) + camera.position.distanceToSquared(eye) >
+      0.00001;
     if (!mode && !dirty && !moving) {
       if (reduced && room.rain.image && room.rain.userData.drawn) return;
       if (ms - lastRender < (software ? 360 : panel ? 50 : 16)) return;
@@ -467,7 +543,7 @@ export function createWorld(host, panel, markers, read, actions) {
     if (room.rain.image) room.rain.userData.drawn = true;
     dirty = false;
     lastRender = ms;
-    room.update(ms * 0.001, s, reduced);
+    room.update(ms * 0.001, s, reduced, now.slot);
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(tick);
@@ -480,12 +556,14 @@ export function createWorld(host, panel, markers, read, actions) {
     setFocus,
     centre,
     steer,
+    turn,
     guideTo,
     enter,
     get inXR() {
       return !!mode;
     },
     changed() {
+      dirty = true;
       instruments.needsUpdate = true;
     },
     dispose() {

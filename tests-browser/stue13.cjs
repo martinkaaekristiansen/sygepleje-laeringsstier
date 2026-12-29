@@ -32,13 +32,20 @@ async function play(browser, mobile) {
         quality: 92,
       });
   };
-  async function go(id) {
-    if (await page.locator('[data-station="' + id + '"]').isVisible()) await spot(id);
-    else {
-      await act('notes');
-      await cmd('map');
-      await cmd('go-' + id);
-    }
+  let heading = 0;
+  async function look(n) {
+    for (let i = 0; i < Math.abs(n - heading); i++)
+      await page.keyboard.press(n > heading ? 'ArrowLeft' : 'ArrowRight');
+    heading = n;
+  }
+  async function turn() {
+    await act('turn');
+    heading = 0;
+  }
+  async function inspect(id, match) {
+    await spot(id);
+    await expect(match);
+    await close();
   }
   const drag = async (action, to, vertical = false) => {
     const b = await page.locator('[data-cmd="' + action + '"]').boundingBox();
@@ -69,26 +76,40 @@ async function play(browser, mobile) {
     await expect(/Slå lyd til/);
     await close();
     if (!mobile) {
-      await go('door');
-      await expect(/mangler spor/);
-      await close();
-      await go('chart');
+      await inspect('door', /FORBINDELSE AFBRUDT/);
+      await spot('chart');
       await cmd('flip');
       await expect(/40 ml/);
       await close();
-      await go('cart');
-      await expect(/mangler spor/);
+      await inspect('cart', /STYRKE/);
+      await inspect('blood', /Ubekræftet/);
+      await inspect('iv', /gennemlyst/);
+      await spot('drawers');
+      await cmd('open-sim');
+      await expect(/låst/);
       await close();
-      await go('blood');
-      await expect(/armbånd/);
+      await spot('monitor');
+      await expect(/MANGLER FIGUR/);
+      await cmd('hint');
+      await expect(/vægopslag/);
+      await cmd('morehint');
+      await expect(/uret på bagvæggen/);
+      await cmd('back');
+      await expect(/MANGLER FIGUR/);
       await close();
+    } else {
+      await turn();
+      await inspect('cupboard', /LÅST/);
+      await look(-5);
+      await inspect('poster', /Middelblodtryk/);
+      await look(5);
+      await inspect('light', /folie/);
+      await turn();
     }
     await spot('bed');
     await shot('bed');
     await close();
-    await spot('band');
-    await expect(/SIM-713/);
-    await close();
+    await inspect('band', /SIM-713/);
     await spot('drain');
     await cmd('check');
     await expect(/øjenhøjde/);
@@ -104,36 +125,111 @@ async function play(browser, mobile) {
       await cmd('flip');
       await close();
     } else {
+      await inspect('blood', /Tom prøveholder/);
+    }
+    console.log('PASS observations, ID, chart, drain', mobile);
+    await look(-5);
+    await spot('drawers');
+    await shot('drawers');
+    for (const slot of ['two', 'four']) {
+      await cmd('open-' + slot);
+      await cmd('drawers');
+    }
+    await cmd('open-five');
+    await shot('key');
+    await cmd('take-key');
+    await cmd('drawers');
+    await cmd('open-three');
+    await cmd('take-film');
+    await cmd('drawers');
+    await cmd('open-sim');
+    assert.doesNotMatch(await dialog.getAttribute('aria-label'), /340 ml|300 ml/);
+    await cmd('check');
+    await expect(/Låst/);
+    for (let i = 0; i < 3; i++) await cmd('up-0');
+    await cmd('finds');
+    await cmd('notes');
+    await expect(/340 ml/);
+    await cmd('back');
+    await cmd('check');
+    await expect(/Skuffe SIM/);
+    await cmd('take-vial');
+    await expect(/100 mg/);
+    await close();
+    await inspect('cart', /revet seddel/);
+    await look(-13);
+    await spot('chartAB');
+    await expect(/Anti-D/);
+    await shot('legend');
+    await close();
+    for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowDown');
+    await shot('floor');
+    await spot('floor');
+    await cmd('take-paper');
+    await expect(/1.000 mg/);
+    await shot('paper');
+    await close();
+    await page.locator('[data-station=floor]').waitFor({ state: 'hidden' });
+    await look(-5);
+    await turn();
+    await shot('rear');
+    await spot('cupboard');
+    await cmd('open-cupboard');
+    await shot('tube');
+    await cmd('take-tube');
+    await expect(/SIM-713/);
+    await close();
+    if (!mobile) await inspect('poster', /Middelblodtryk/);
+    await look(5);
+    await spot('light');
+    await cmd('take-osmosis');
+    await expect(/Hypoton/);
+    await shot('osmosis');
+    await close();
+    if (mobile) await turn();
+    else {
       await page.reload();
       await page.getByText('Fortsæt vagten').waitFor();
       await act('start');
       await page.locator('.s-world canvas').waitFor();
+      heading = 0;
+      await act('notes');
+      await expect(/Dine fund  ·  8/);
+      await close();
     }
-    console.log('PASS observations, ID, chart, drain', mobile);
+    console.log('PASS drawer search, combination lock, rear wall, paper, lightbox', mobile);
     await spot('monitor');
     await cmd('chain-1');
     await cmd('check');
-    await expect(/Start med/);
+    await expect(/hjertet/);
     await cmd('chain-1');
-    for (let i = 0; i < 4; i++) await cmd('chain-' + i);
+    await cmd('chain-0');
+    await cmd('finds');
+    await cmd('read-curve');
+    await expect(/Blodvolumen/);
+    await cmd('finds');
+    await cmd('back');
+    for (let i = 1; i < 4; i++) await cmd('chain-' + i);
     await shot('flow');
     await cmd('check');
     await expect(/Kredsløbssvigt/);
     await close();
-    await go('cart');
-    await cmd('check');
-    await expect(/stigningen/);
-    for (let i = 0; i < 3; i++) await cmd('up-0');
-    await cmd('check');
+    await look(-5);
+    await spot('cart');
     await expect(/Dobbeltkontrol/);
     await cmd('check');
     await expect(/styrken/);
     if (mobile) {
-      await cmd('slide-volume');
-      await cmd('slide-minutes');
+      for (const [field, steps] of [
+        ['volume', 25],
+        ['minutes', 30],
+      ]) {
+        const area = await page.locator('[data-cmd=slide-' + field + ']').boundingBox();
+        await page.touchscreen.tap(area.x + (area.width * 10) / steps, area.y + area.height / 2);
+      }
     } else {
-      await drag('slide-volume', 0.5);
-      await drag('slide-minutes', 0.5);
+      await drag('slide-volume', 10 / 25);
+      await drag('slide-minutes', 10 / 30);
     }
     await cmd('more-minutes');
     await cmd('check');
@@ -144,7 +240,8 @@ async function play(browser, mobile) {
     await expect(/fibrinolyse/);
     await close();
     console.log('PASS circulation, lock, pump', mobile);
-    await go('iv');
+    await look(-2);
+    await spot('iv');
     await cmd('check');
     await expect(/partikler/);
     for (let i = 0; i < 3; i++) for (let j = 0; j <= i; j++) await cmd('cell-' + i);
@@ -152,7 +249,16 @@ async function play(browser, mobile) {
     await cmd('check');
     await expect(/krystalloid/);
     await close();
-    await go('blood');
+    await look(5);
+    await inspect('right', /tape/);
+    async function card() {
+      await spot('left');
+      await cmd('take-match');
+      await expect(/donorer/);
+      await close();
+    }
+    if (!mobile) await card();
+    await spot('blood');
     await cmd('check');
     await expect(/tre felter/);
     for (let i = 0; i < 3; i++) await cmd('well-' + i);
@@ -160,24 +266,32 @@ async function play(browser, mobile) {
     await cmd('rh');
     await shot('blood');
     await cmd('check');
+    if (mobile) {
+      await expect(/DONORKORT/);
+      await close();
+      await card();
+      await spot('blood');
+    }
     await cmd('bag-2');
     await cmd('check');
-    await expect(/D-antigen/);
+    await expect(/donorkortet/);
     for (const i of [2, 0, 3]) await cmd('bag-' + i);
     await cmd('check');
     await expect(/Blodbanken svarer/);
     await close();
     await act('hint');
-    await expect(/afvi|afvig|rækkefølge/);
+    await expect(/sedlen/);
     await close();
-    await go('door');
+    await look(-4);
+    await spot('door');
     await cmd('name');
     await cmd('check');
-    await expect(/rækkefølgen/);
+    await expect(/cifrene/);
     await cmd('id');
     await cmd('check');
     await expect(/Døren er åben/);
     await shot('won');
+    console.log('Time remaining', await page.locator('.s-time span').textContent());
     await cmd('home');
     await page.waitForSelector('#catalog-title');
     await page.goto(entry);
@@ -188,6 +302,7 @@ async function play(browser, mobile) {
       mobile ? 'touch' : 'desktop',
     );
   } catch (e) {
+    await shot('failed');
     console.error(await dialog.getAttribute('aria-label', { timeout: 1000 }).catch(() => ''));
     throw e;
   } finally {

@@ -4,77 +4,143 @@ export const stations = {
   call: 'Akutkald',
   bed: 'Undersøg patienten',
   band: 'ID-armbånd',
-  drain: 'Under lagenet',
+  drain: 'Lagenets kant',
   chart: 'Papirjournal',
   monitor: 'Patientmonitor',
-  cart: 'Medicinvogn',
+  cart: 'RX-terminal',
+  drawers: 'Røde skuffer',
   iv: 'Væskestativ',
   blood: 'Blodbank',
+  left: 'Venstre skabslåge',
+  right: 'Højre skabslåge',
   door: 'Overflytning',
+  poster: 'Opslag ved væguret',
+  chartAB: 'Plakat ved gardinet',
+  cupboard: 'Vægskab K7',
+  light: 'Lyskasse',
+  floor: 'På gulvet',
 };
+// Hints go from a question to a location. No answers are displayed by default.
 export const tasks = {
   call: [
     'call',
     'Aktivér akutkaldet',
     'Tryk på det røde kald ved sengens hovedgærde. Din vejleder er allerede hos patienten.',
   ],
-  bed: [
-    'bed',
-    'Undersøg patienten',
-    'Se til patienten i sengen. Find ID og følg slangen fra maven.',
-  ],
-  band: ['band', 'Find patientens identitet', 'Undersøg armbåndet, og inddrag patienten.'],
-  find: [
-    'drain',
-    'Følg slangen fra maven',
-    'Løft kanten af lagenet ved sengehesten. Aflæs drænet uden at åbne det.',
-  ],
+  bed: ['bed', 'Hvorfor fryser Anna?', 'Undersøg Anna i sengen sammen med din vejleder.'],
+  band: ['band', 'Hvem er patienten?', 'Tal med Anna, og sammenhold hendes svar med armbåndet.'],
+  find: ['drain', 'Hvad gemmer lagenet?', 'Følg slangen fra Annas mave til sengehesten.'],
   drain: [
     'drain',
-    'Aflæs drænets volumen',
-    'Flyt målelinjen til væskeoverfladen. Hver lille streg svarer til 20 ml. Niveauet er 340 ml.',
+    'Hvor står væsken?',
+    'Læg målelinjen i overfladen. Der er fem intervaller pr. 100 ml.',
   ],
-  chart: [
-    'chart',
-    'Find den sidste måling',
-    'Vend arket på skrivepladen ved fodenden. Sammenlign drænet med kl. 02.00.',
-  ],
+  chart: ['chart', 'Hvad skete der kl. 02.00?', 'Vend journalarket ved fodenden.'],
   flow: [
     'monitor',
-    'Genskab kredsløbets kæde',
-    'Blodtab giver mindre volumen, så mindre blod løber tilbage til hjertet, som derfor pumper mindre ud pr. slag. Så falder minutvolumen ved uændret puls.',
+    'Hvad får trykket til at falde?',
+    'Genskab kæden på monitoren. Sammenhold leddene med figuren i dine fund.',
   ],
   lock: [
-    'cart',
-    'Bryd koden på medicinvognen',
-    'Træk journalens 40 ml fra de 340 ml i drænet. Indstil låsen på 300.',
+    'drawers',
+    'Hvad har ændret sig på 13 minutter?',
+    'Se på de to tidspunkter i vagtloggen. Indstil forskellen i ml på SIM-skuffen.',
   ],
   dose: [
     'cart',
-    'Kontrollér ordinationen',
-    '1 g er 1.000 mg. Del med 100 mg/ml. Ved 1 ml/min tager 10 ml mindst 10 minutter.',
+    'Hvor hurtigt må det gå?',
+    'Brug formelsedlen og ampullens etiket sammen med ordinationen på RX-terminalen.',
   ],
   fluid: [
     'iv',
-    'Undersøg vandets vej',
-    'Hypoton → vand ind. Isoton → ingen nettoændring. Hyperton → vand ud. Tryk på cellerne for at skifte.',
+    'Hvilken vej går vandet?',
+    'Prøv cellemodellen på væskestativet. Sammenlign saltindholdet udenfor med den isotone reference.',
   ],
   type: [
     'blood',
-    'Aflæs blodprøven',
-    'Tryk på alle tre felter. Klumper med anti-A alene viser A uden D-antigen, altså A negativ.',
+    'Hvad viser klumperne?',
+    'Aktivér alle tre prøvefelter på blodbankens skærm. Sammenlign dem med plakaten i dine fund.',
   ],
   bags: [
     'blood',
-    'Sortér erytrocytterne',
-    'Til en A RhD-negativ modtager passer normalt A− og 0− efter AB0/RhD. Markér begge.',
+    'Hvilke røde blodlegemer passer?',
+    'Brug både modtagerens række og RhD-reglen på donorkortet ved blodbankens skærm.',
   ],
   win: [
     'door',
-    'Kontrollér følgesedlen ved døren',
-    'Sammenlign ID på armbånd og følgeseddel. Markér det felt, der afviger. Stop og kontakt blodbanken.',
+    'Hvem er sedlen til?',
+    'Tjek følgesedlen ved døren mod oplysningerne fra Anna i vagtloggen.',
   ],
 };
+export const items = {
+  curve: [
+    'poster',
+    'Blodtab',
+    'Kan et vægopslag forklare faldet i trykket?',
+    'Vend dig om. Se ved uret på bagvæggen.',
+  ],
+  key: [
+    'drawers',
+    'Nøgle K7',
+    'Noget rasler nederst i vognen.',
+    'Åbn den nederste røde skuffe, og tag nøglen.',
+  ],
+  tube: [
+    'cupboard',
+    'Prøverør',
+    'Hvilken lås har samme mærke som nøglen?',
+    'Vend dig om, og åbn K7 på bagvæggen. Tag det forseglede øverør.',
+  ],
+  legend: [
+    'chartAB',
+    'AB0 og RhD',
+    'Hvilket opslag viser både glatte og kornede dråber?',
+    'Kig på højre væg forbi det blå gardin.',
+  ],
+  match: [
+    'left',
+    'Donorkort',
+    'Et kort sidder på indersiden af en blå låge.',
+    'Åbn venstre låge under blodbankens skærm. Tag kortet.',
+  ],
+  film: [
+    'drawers',
+    'Folie',
+    'Et gennemsigtigt ark ser tomt ud uden lys.',
+    'Kig i rød skuffe 03. Tag folien.',
+  ],
+  osmosis: [
+    'light',
+    'Vandets vej',
+    'Hvor kan du få lys bag folien?',
+    'Læg folien på den lysende plade ved arbejdsbordet bag dig.',
+  ],
+  paper: [
+    'floor',
+    'Formelseddel',
+    'En krøllet seddel er blæst hen mod papirkurven.',
+    'Se ned ved papirkurven til højre for den røde vogn. Fold papiret ud.',
+  ],
+  vial: [
+    'drawers',
+    'Ampul',
+    'Hvilken styrke står der på etiketten?',
+    'Tag øveampullen fra SIM-skuffen i vognen.',
+  ],
+};
+// All drawers and both doors can be searched independently. A dash in the
+// inventory would reveal what is hidden, so only collected items are listed.
+export const storage = {
+  sim: ['SIM', 'vial'],
+  two: ['02', '', 'Pakkede øvesprøjter'],
+  three: ['03', 'film'],
+  four: ['04', '', 'Sterile kompresser'],
+  five: ['05', 'key'],
+  left: ['Venstre låge', 'match'],
+  right: ['Højre låge', '', 'Ekstra ruller med tape'],
+  cupboard: ['K7', 'tube'],
+};
+export const drawers = ['sim', 'two', 'three', 'four', 'five'];
 export const requirements = {
   call: [],
   bed: ['call'],
@@ -82,35 +148,70 @@ export const requirements = {
   find: ['bed'],
   drain: ['find'],
   chart: ['call'],
-  flow: ['call'],
+  flow: ['curve'],
   lock: ['chart', 'drain'],
-  dose: ['lock'],
-  fluid: ['call'],
-  type: ['band'],
-  bags: ['type'],
+  dose: ['vial', 'paper'],
+  fluid: ['osmosis'],
+  type: ['band', 'tube', 'legend'],
+  bags: ['type', 'match'],
   win: ['band', 'drain', 'chart', 'flow', 'dose', 'fluid', 'bags'],
+  curve: ['call'],
+  key: ['call'],
+  tube: ['key'],
+  legend: ['call'],
+  match: ['call'],
+  film: ['call'],
+  osmosis: ['film'],
+  paper: ['call'],
+  vial: ['lock'],
 };
 export const milestones = Object.keys(tasks);
+export const has = (s, key) => (Object.hasOwn(items, key) ? s.items : s.done).includes(key);
 export function resume(raw) {
-  const done = [];
-  for (const key of milestones)
-    if (
-      Array.isArray(raw?.done) &&
-      raw.done.includes(key) &&
-      requirements[key].every((k) => done.includes(k))
-    )
-      done.push(key);
-  return { done, time: Number.isFinite(raw?.time) ? Math.max(0, Math.floor(raw.time)) : 0 };
+  const s = {
+    done: [],
+    items: [],
+    searched: [],
+    time: Number.isFinite(raw?.time) ? Math.max(0, Math.floor(raw.time)) : 0,
+  };
+  const old = !Array.isArray(raw?.items);
+  // Keep completed work from the first edition. Only grant the objects that
+  // would have been needed for milestones the player actually completed.
+  function restore(key) {
+    if (has(s, key)) return true;
+    const item = Object.hasOwn(items, key);
+    if (!(item && old)) {
+      const list = item ? raw.items : raw?.done;
+      if (!Array.isArray(list) || !list.includes(key)) return false;
+    }
+    const before = s.items.length;
+    if (!requirements[key].every(restore)) {
+      if (old) s.items.length = before;
+      return false;
+    }
+    (item ? s.items : s.done).push(key);
+    return true;
+  }
+  milestones.forEach(restore);
+  if (!old) for (const id of raw.items) if (Object.hasOwn(items, id)) restore(id);
+  if (Array.isArray(raw?.searched) && has(s, 'call'))
+    s.searched = Object.keys(storage).filter((k) => raw.searched.includes(k) && !storage[k][1]);
+  return s;
 }
 export function next(s) {
-  return milestones.find((k) => !s.done.includes(k));
+  return milestones.find((k) => !has(s, k));
+}
+export function need(s, key = next(s)) {
+  if (!key) return;
+  const missing = requirements[key].find((k) => !has(s, k));
+  return missing ? need(s, missing) : key;
 }
 export function available(s, key) {
-  return requirements[key].every((k) => s.done.includes(k));
+  return requirements[key].every((k) => has(s, k));
 }
 export function finish(s, key) {
-  if (!available(s, key) || s.done.includes(key)) return false;
-  s.done.push(key);
+  if (!available(s, key) || has(s, key)) return false;
+  (Object.hasOwn(items, key) ? s.items : s.done).push(key);
   return true;
 }
 export function clock(time) {
@@ -127,6 +228,7 @@ export function vitals(s) {
 }
 export const chain = ['Blodvolumen', 'Venøst tilbageløb', 'Slagvolumen', 'Minutvolumen'];
 export const units = ['0−', 'A+', 'B−', 'A−', 'AB−', '0+'];
+export const scales = { volume: 25, minutes: 30 };
 export const fluids = ['0,45 %', '0,9 %', '3 %'];
 export const water = ['Vælg', 'Ind', 'Ligevægt', 'Ud'];
 export const groups = ['0', 'A', 'B', 'AB'];
@@ -155,12 +257,14 @@ export function check(key, d) {
     case 'flow':
       return d.order.join() === '0,1,2,3'
         ? ''
-        : 'Start med blodvolumen. Hvad fylder hjertet inden næste slag?';
+        : 'Hvad fylder hjertet inden næste slag? Se pilene i kredsløbsfiguren.';
     case 'lock':
-      return d.digits.join('') === '300' ? '' : 'Brug kun stigningen i ml fra kl. 02.00 til 02.13.';
+      return d.digits.join('') === '300'
+        ? ''
+        : 'Låst. Hvad forbinder de to tidspunkter i journalen?';
     case 'dose':
       return d.volume !== 10
-        ? 'Kontrollér g → mg. Del så dosis med styrken.'
+        ? 'Tjek enhederne på formelsedlen og styrken på ampullen.'
         : d.minutes !== 10
           ? 'Find korteste tid ved den angivne maks. hastighed.'
           : '';
@@ -177,8 +281,8 @@ export function check(key, d) {
     case 'bags':
       return d.marked.length === 2 && [0, 3].every((i) => d.marked.includes(i))
         ? ''
-        : 'Undgå erytrocytter med B- eller D-antigen. Find begge muligheder.';
+        : 'Sammenlign både AB0 og RhD med donorkortet. Har du alle muligheder?';
     case 'win':
-      return d.id ? '' : 'Se nøje på rækkefølgen af cifrene. Markér fejlen på følgesedlen.';
+      return d.id ? '' : 'Kontrollér alle cifrene mod armbåndet i vagtloggen.';
   }
 }
