@@ -27,11 +27,21 @@ export function replaceMissingCover(event) {
   img.src = coverURL('default');
 }
 
+function actions(id, title, link) {
+  return `<span class="activity-actions">${link}
+    <button type="button" class="secondary share-activity" data-share="${esc(id)}" aria-label="Del ${esc(title)}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M8.7 10.6 15.3 7M8.7 13.4l6.6 3.6"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5.5" r="3"/><circle cx="18" cy="18.5" r="3"/>
+      </svg>Del
+    </button>
+  </span>`;
+}
+
 function action(entry, className = 'primary') {
   const { path, started, complete, inSession } = entry;
   const label =
     complete && !inSession ? 'Gennemgå igen' : started ? 'Fortsæt' : cardDetails(path).action;
-  return `<a class="${className} activity-action" href="${esc(activityRoute(path, entry))}" data-open="${esc(path.id)}" aria-label="${esc(label + ' – ' + path.title)}">${label} ${arrow}</a>`;
+  return actions(path.id, path.title, `<a class="${className} activity-action" href="${esc(activityRoute(path, entry))}" data-open="${esc(path.id)}" aria-label="${esc(label + ' – ' + path.title)}">${label} ${arrow}</a>`);
 }
 
 function progress(entry) {
@@ -70,7 +80,7 @@ function resumeCard(entry) {
       <p class="resume-status">${path.semester}. semester · ${esc(entry.label)}</p>
       ${entry.context ? `<p class="resume-context">${esc(entry.context)}</p>` : ''}
     </div>
-    <a class="primary activity-action" data-resume="${esc(path.id)}" href="${esc(activityRoute(path, entry))}" aria-label="Fortsæt ${esc(path.title)}">Fortsæt ${arrow}</a>
+    ${actions(path.id, path.title, `<a class="primary activity-action" data-resume="${esc(path.id)}" href="${esc(activityRoute(path, entry))}" aria-label="Fortsæt ${esc(path.title)}">Fortsæt ${arrow}</a>`)}
   </section>`;
 }
 
@@ -169,7 +179,7 @@ function reviewList(items) {
         .filter(Boolean)
         .map(encodeURIComponent);
       return `<li><div><h3>${esc(item.title)}</h3><p>${esc(item.pathTitle)} · ${esc(item.reason)}</p></div>
-    <a class="secondary activity-action" href="#/${parts.join('/')}" aria-label="Repetér ${esc(item.title)}">Repetér ${arrow}</a></li>`;
+    ${actions(item.pathId, item.pathTitle, `<a class="secondary activity-action" href="#/${parts.join('/')}" aria-label="Repetér ${esc(item.title)}">Repetér ${arrow}</a>`)}</li>`;
     })
     .join('')}</ul>`;
 }

@@ -24,7 +24,7 @@ import { pathRoute } from './learning-status.js';
 import { renderLearn } from './learner.js';
 import { esc, download } from './ui.js';
 import { openStorage } from './storage.js';
-import { emptyState, validateState } from './model.js';
+import { builtins, emptyState, validateState } from './model.js';
 function mountActivity(id, root, exportedName, options) {
   const { load, styles = [] } = activityRuntime[id];
   return mountLazy(root, load, exportedName, options, styles.map(
@@ -455,6 +455,7 @@ async function click(event) {
   const d = button.dataset,
     a = d.action;
   if (a) event.preventDefault();
+  if (d.share) return shareActivity(d.share);
   if (button.hasAttribute('data-podcast')) return openPodcast();
   if (busy) return;
   busy = true;
@@ -467,6 +468,38 @@ async function click(event) {
     busy = false;
   }
 }
+async function shareActivity(id) {
+  const path = builtins.find((item) => item.id === id);
+  if (!path) {
+    alert('Denne aktivitet findes kun på din enhed og kan ikke deles med et link.');
+    return;
+  }
+  const url = new URL(location.pathname, location.origin);
+  url.hash = pathRoute(path, path.steps[0]);
+  const data = { title: path.title, url: url.href };
+  try {
+    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+      await navigator.share(data);
+      return;
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+  }
+  try {
+    await navigator.clipboard.writeText(data.url);
+  } catch {
+    window.prompt('Kopiér linket til ' + path.title, data.url);
+    return;
+  }
+  document.querySelector('.share-status')?.remove();
+  const status = document.createElement('div');
+  status.className = 'share-status';
+  status.setAttribute('role', 'status');
+  document.body.append(status);
+  status.textContent = 'Linket er kopieret';
+  setTimeout(() => status.remove(), 3000);
+}
+
 async function handle(d, a) {
   notice = '';
   if (a === 'export-backup') {
