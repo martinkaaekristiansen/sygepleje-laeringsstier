@@ -31,6 +31,9 @@ const select = async (page, n) => {
     assert.equal(await semester(page, 1).getAttribute('aria-pressed'), 'true');
     assert.equal(await nav(page, 'Forside').count(), 0);
     assert.equal(await page.getByRole('link', { name: /Gå på opdagelse/ }).count(), 0);
+    await page.evaluate(() => {
+      navigator.share = async (data) => { window.shared = data; };
+    });
     const intro = await page.locator('.intro-banner').elementHandle();
     assert.equal(await page.locator('.continue-card, .path-card progress').count(), 0);
     assert.ok(
@@ -61,6 +64,15 @@ const select = async (page, n) => {
         const link = card(page, item.id);
         const href = await link.getAttribute('href');
         assert.equal(decodeURIComponent(href), `#/sti/${item.id}/${item.steps[0].id}`);
+        const share = page.locator(`.path-card [data-share="${item.id}"]`);
+        assert.equal(await share.getAttribute('aria-label'), 'Del ' + item.title);
+        const before = page.url();
+        await share.click();
+        assert.equal(page.url(), before);
+        assert.deepEqual(await page.evaluate(() => window.shared), {
+          title: item.title,
+          url: base + href,
+        });
         const img = link.locator('xpath=ancestor::article').locator('img');
         await img.scrollIntoViewIfNeeded();
         const src = await img.evaluate(async (el) => {
@@ -100,6 +112,19 @@ const select = async (page, n) => {
       'true',
     );
 
+    await page.evaluate(() => {
+      navigator.share = undefined;
+      navigator.clipboard.writeText = async (url) => { window.copied = url; };
+    });
+    await page.locator('.path-card [data-share="medicinregning"]').click();
+    await page.locator('.share-status').waitFor();
+    const shared = await page.evaluate(() => window.copied);
+    assert.equal(shared, base + '#/sti/medicinregning/oversigt');
+    const recipient = await browser.newPage({ viewport: { width: 360, height: 800 } });
+    await recipient.goto(shared);
+    await recipient.locator('[data-med=element]').first().waitFor();
+    assert.equal(await recipient.locator('[data-share]').count(), 0);
+    await recipient.close();
     await card(page, 'medicinregning').click();
     await page.locator('[data-med=element]').first().click();
     await page.locator('#med-work').fill('Min mellemregning bevares');
@@ -110,6 +135,8 @@ const select = async (page, n) => {
       .waitFor();
     assert.equal(await semester(page, 3).getAttribute('aria-pressed'), 'true');
     await page.locator('.intro-banner').waitFor();
+    await page.locator('.continue-card [data-share=medicinregning]').click();
+    assert.equal(await page.evaluate(() => window.copied), shared);
     await page.locator('[data-resume=medicinregning]').click();
     assert.equal(await page.locator('#med-work').inputValue(), 'Min mellemregning bevares');
     await page.locator('#med-answer').fill('99');
@@ -117,6 +144,10 @@ const select = async (page, n) => {
     await page.locator('#med-answer-form button[type=submit]').click();
     await nav(page, 'Min læring').click();
     await page.locator('.review-list').getByText('1 opgave klar til repetition').waitFor();
+    assert.equal(await page.locator('.learning-list [data-share=medicinregning]').count(), 2);
+    await page.evaluate(() => { window.copied = null; });
+    await page.locator('.review-list [data-share=medicinregning]').click();
+    assert.equal(await page.evaluate(() => window.copied), shared);
     await page.getByRole('link', { name: /Repetér 1 opgave/ }).click();
     await page.getByRole('heading', { name: 'Træn dine fejl', exact: true }).waitFor();
     await page.goBack();
