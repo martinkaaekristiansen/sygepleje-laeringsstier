@@ -78,6 +78,34 @@ const base = process.env.APP_URL || 'http://127.0.0.1:3000/';
     await card.waitFor();
     await page.getByText('1 af 3 sværhedsgrader gennemført').first().waitFor();
     assert.deepEqual(errors, []);
+
+    // On devices without WebGL the map takes the place of the 3D view.
+    const simple = await browser.newPage({
+      viewport: { width: 320, height: 568 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    simple.on('pageerror', (e) => errors.push(e.message));
+    await simple.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...options) {
+        return type.includes('webgl') ? null : get.call(this, type, ...options);
+      };
+    });
+    await simple.goto(base + '#/sti/' + id + '/creatinine-easy');
+    await simple.locator('[data-cr=start]').tap();
+    const map = simple.locator('.cr-fallback .cr-map svg');
+    await map.waitFor();
+    const bounds = await map.boundingBox();
+    assert.ok(
+      bounds.height > 120 &&
+        bounds.y + bounds.height <= (await simple.locator('.cr-answers').boundingBox()).y + 1,
+    );
+    for (const step of levels.easy.steps.slice(1)) {
+      await simple.locator('.cr-options button').filter({ hasText: step.name }).tap();
+    }
+    await simple.locator('[data-mode=won] .cr-result').waitFor();
+    assert.deepEqual(errors, []);
     console.log(
       'Kreatininets rejse: valg, liv, pause, genoptagelse, nyre, vandladning og gennemførelse OK',
     );

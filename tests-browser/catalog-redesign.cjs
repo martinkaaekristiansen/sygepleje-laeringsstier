@@ -194,7 +194,7 @@ const select = async (page, n) => {
     assert.equal(await semester(page, 1).getAttribute('aria-pressed'), 'true');
     assert.deepEqual(errors, []);
     console.log(
-      'PASS: semester, subject, history, twelve individual images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
+      'PASS: semester, subject, history, individual cover images, fallback, medication draft and repetition, dose notes, 3D resume, 10 widths, 200% text and reduced motion',
     );
   } finally {
     await browser.close();
