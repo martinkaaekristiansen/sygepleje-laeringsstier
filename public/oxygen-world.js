@@ -1,3 +1,4 @@
+import { bindLook, journeyView } from './journey-view.js';
 import { buildAirCurrent } from './oxygen-flow.js';
 import * as T from './three.module.min.js';
 import { createOxygenNetwork, alveolarLandmarks, sideSign } from './oxygen-network.js';
@@ -282,7 +283,9 @@ export function createOxygenWorld(
   const labels = createAnatomicalLabelLayer(canvas, request),
     labelRoot = new T.Group();
   scene.add(labelRoot);
+  const display = journeyView(renderer, () => resize());
   const resize = () => {
+    if (display.active) return;
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
     lastWidth = r.width;
@@ -312,7 +315,7 @@ export function createOxygenWorld(
   observer.observe(canvas);
   function request() {
     dirty = true;
-    if (!raf && !disposed) raf = requestAnimationFrame(frame);
+    if (!raf && !disposed) raf = display.request(frame);
   }
   function coreKey(stage, r) {
     const id = stage.anatomy || stage.id;
@@ -782,6 +785,7 @@ export function createOxygenWorld(
     camera.lookAt(corrected.look);
     // Rotate in the local view, including when looking straight down the
     // trachea. Pointer deltas must never change the underlying path frame.
+    canvas.dataset.look = JSON.stringify({ yaw: run.yaw, pitch: run.pitch });
     camera.rotateY(run.yaw);
     camera.rotateX(run.pitch);
     camera.updateMatrixWorld(true);
@@ -917,7 +921,7 @@ export function createOxygenWorld(
           return { x: ((p.x + 1) * lastWidth) / 2, y: ((1 - p.y) * lastHeight) / 2, radius: 30 };
         }),
     );
-    renderer.render(scene, camera);
+    display.render(scene, camera);
     if (performance.now() - reportAt > 180) {
       reportAt = performance.now();
       const f = camera.getWorldDirection(V()),
@@ -992,7 +996,7 @@ export function createOxygenWorld(
       paused = true;
       onError(e);
     }
-    if (!paused && !raf) raf = requestAnimationFrame(frame);
+    if (!paused && !raf) raf = display.request(frame);
   }
   const down = (e) => {
     if (paused || !run || drag || !e.isPrimary || e.button !== 0) return;
@@ -1017,6 +1021,19 @@ export function createOxygenWorld(
     onLook();
     request();
   };
+  function setLook(x, y) {
+    if (!run) return;
+    run.yaw = x;
+    run.pitch = T.MathUtils.clamp(y, -1.25, 1.25);
+    returnDelay = x || y ? 1.5 : 0;
+    onLook();
+    request();
+  }
+  const detachLook = bindLook(canvas, {
+    read: () => run,
+    change: setLook,
+    center: () => setLook(0, 0),
+  });
   canvas.addEventListener('pointerdown', down);
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', end);
@@ -1106,7 +1123,9 @@ export function createOxygenWorld(
     },
     dispose() {
       disposed = true;
-      cancelAnimationFrame(raf);
+      display.cancel(raf);
+      detachLook();
+      display.dispose();
       observer.disconnect();
       labels.dispose();
       bloodBuilder.dispose();

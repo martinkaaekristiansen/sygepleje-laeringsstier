@@ -10,6 +10,8 @@ Vælg næste stop med mus eller touch. Med tastatur vælger du side med piletast
 - **Mellem** har 23 valg med hjertekamre og nefronets enkelte afsnit.
 - **Svær** har 32 valg med hjerteklapper, nyrepapil, nyrebæger og latinske betegnelser.
 
+Træk med fingeren eller musen, eller brug W, A, S og D for at kigge rundt. Dobbelttryk, dobbeltklik eller tryk på Home for at se frem igen. Med et kompatibelt VR-headset kan du vælge **Start VR** i spillet og pege på svarene.
+
 Vælg **Spring frem** for at komme direkte til næste stop. **Spilmenu** sætter bevægelsen på pause. Spillet følger også enhedens indstilling for reduceret bevægelse. Hvis WebGL mangler, kan du fortsætte med kropskort og tekst.
 
 ## Hvilken vej følger vi?
@@ -20,7 +22,7 @@ Vi følger ét molekyle, der filtreres fra glomerulus til kapselrummet i Bowmans
 
 Gennem proksimale tubulus, Henles slynge og distale tubulus når molekylet samlerøret. Urinen fortsætter via papil og nyrebægre til nyrebækkenet. Urinlederen fører urinen til blæren. Ved vandladning løber den ud gennem urinrøret.
 
-Kameraet skifter målestok mellem blodkar, organer, nefron og filtrationsbarriere. Transporttider, farver, afstande og molekylets størrelse er tilpasset undervisning. Karforgreninger og filterets lag er forenklede.
+Kameraet følger molekylet indefra hele vejen gennem nyren og urinvejene. I nyren skifter kropskortet til et nefron. Den gule prik viser, hvor molekylet er. Når molekylet forlader urinrøret, ser du det falde ned i toilettet. Transporttider, farver, afstande og molekylets størrelse er tilpasset undervisning. Karforgreninger og filterets lag er forenklede.
 
 ## Test
 

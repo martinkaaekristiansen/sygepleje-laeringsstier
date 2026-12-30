@@ -1,0 +1,699 @@
+.digest-anatomy-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+  contain: layout paint;
+}
+.digest-anatomy-labels[hidden] {
+  display: none;
+}
+.digest-anatomy-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  box-sizing: border-box;
+  max-width: min(290px, calc(100vw - 24px));
+  padding: 4px 8px;
+  border: 1px solid #f2d4ba9e;
+  border-radius: 7px;
+  background: #27121bf5;
+  color: #fff1df;
+  font:
+    600 var(--anatomy-label-font, 18px) / 1.2 system-ui,
+    sans-serif;
+  text-align: center;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+.digest-anatomy-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.digest-anatomy-leaders line {
+  stroke: #f2d4bacc;
+  stroke-width: 1.2;
+}
+@media (max-width: 600px) {
+  .digest-anatomy-label {
+    max-width: min(230px, calc(100vw - 24px));
+  }
+}
+
+.journey-game :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.journey-game :is(button, a) {
+  cursor: pointer;
+  text-decoration: none;
+}
+.journey-game button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.journey-game :is(h1, h2, h3, p) {
+  overflow-wrap: anywhere;
+}
+.journey-game .cr-levels button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-width: 0;
+}
+.cr-levels button > span {
+  width: 100%;
+  height: 100%;
+}
+.cr-levels button:hover span {
+  border-color: var(--mint);
+}
+.cr-levels label input {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  cursor: pointer;
+}
+.journey-sr,
+.cr-map figcaption,
+.cr-map figure > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cr-map figure {
+  margin: 0;
+  pointer-events: none;
+}
+.blood-map-marker circle:last-child {
+  fill: var(--gold);
+  stroke: white;
+}
+.journey-game .cr-map svg {
+  height: auto;
+}
+.journey-game.cr-fallback .cr-map svg {
+  height: 100%;
+}
+.cr-bar {
+  justify-content: space-between;
+  align-items: center;
+}
+.cr-tools {
+  align-items: center;
+}
+.blood-foot {
+  display: flex;
+}
+.blood-play,
+.blood3d-viewport,
+.journey-game canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.journey-game canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.journey-game canvas:active {
+  cursor: grabbing;
+}
+.journey-game canvas:focus {
+  outline: 0;
+}
+.cr-shade,
+.cr-play,
+.cr-status,
+.cr-answers {
+  pointer-events: none;
+}
+.cr-play {
+  z-index: 3;
+  gap: 12px;
+  overflow: visible;
+}
+.cr-play
+  :is(
+    button,
+    a,
+    label,
+    details,
+    .cr-explain,
+    .cr-panel,
+    .digest-result,
+    .digest-learning,
+    .digest-exam-question
+  ) {
+  pointer-events: auto;
+}
+.cr-play:has(.cr-panel) .cr-status,
+.blood3d-viewport:has([data-overlay]:not([hidden])) .cr-play {
+  display: none;
+}
+.cr-answers:not(:has(button:not([hidden]))) {
+  display: none;
+}
+.cr-answers > :is(h2, p) {
+  font-family: inherit;
+  line-height: 1.24;
+  margin: 0;
+  color: white;
+  letter-spacing: normal;
+}
+.cr-answers > h2 {
+  font-weight: 650;
+}
+.cr-answers > .digest-eyebrow {
+  display: none;
+}
+.cr-answers .cr-explain p {
+  font: inherit;
+  margin: 0;
+  color: white;
+}
+.cr-explain h2 {
+  font: 700 1rem/1.35 var(--catalog-font);
+  margin: 0 0 3px;
+  color: #ffb6a7;
+}
+.cr-answers .cr-options button {
+  font-size: clamp(1rem, 1.8vw, 1.26rem);
+}
+.cr-options button.highlight {
+  background: #12525b;
+  border-color: var(--mint);
+}
+.cr-options:has(button:nth-child(3)):not(:has(button:nth-child(4))) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cr-options button > svg {
+  width: 42px;
+  height: 40px;
+  flex: none;
+}
+.cr-answers .cr-options button strong {
+  min-width: 0;
+  hyphens: auto;
+}
+.cr-stats .blood-progress {
+  flex: 1;
+  min-width: 60px;
+  width: clamp(100px, 18vw, 420px);
+  height: 7px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #d5ffff3b;
+}
+.blood-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--gold);
+}
+.cr-location > div:first-child {
+  min-width: 0;
+}
+.blood3d-gas {
+  font-size: 0.92rem;
+  color: var(--mint);
+  margin-top: 5px;
+}
+.blood3d-gas span + span {
+  margin-left: 10px;
+}
+.digest-latin {
+  display: block;
+  font-style: italic;
+  color: var(--mint);
+  margin: -4px 0 4px;
+}
+.digest-learning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: auto;
+  max-height: 24vh;
+  line-height: 1.4;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  text-shadow: 0 1px 5px #000;
+}
+.digest-learning > svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.digest-point-title {
+  display: block;
+  font-size: 0.95em;
+  color: var(--mint);
+}
+.digest-learning.oxygen-feedback,
+.digest-learning:has(.digest-feedback) {
+  background: #411e24ed;
+  border: 1px solid #fb978c;
+  padding: 8px 12px;
+  border-radius: 14px;
+  align-items: start;
+}
+.oxygen-gradient {
+  display: flex;
+  gap: 12px;
+  color: var(--mint);
+}
+.oxygen-repeat {
+  position: absolute;
+  z-index: 4;
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.journey-game
+  :is(
+    .oxygen-repeat,
+    .digest-panel:not(.cr-panel) > button,
+    .journey-extras button,
+    .blood3d-overlay:not(.cr-panel) button,
+    .blood-drawer button
+  ) {
+  background: #092632ed;
+  color: white;
+  border: 1px solid #bdedeba6;
+}
+.journey-game
+  :is(.digest-result, .blood3d-overlay:not(.cr-panel), .blood-drawer, .oxygen-announcement) {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: calc(68px + var(--top));
+  transform: translateX(-50%);
+  width: min(580px, 94%);
+  max-height: calc(100% - var(--top) - 85px);
+  border: 1px solid #8ccacd59;
+  background: #041f2df7;
+  border-radius: 20px;
+  box-shadow: 0 16px 76px #03161e70;
+  color: #f4feff;
+  padding: clamp(14px, 3vw, 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  text-align: left;
+  pointer-events: auto;
+}
+.journey-game .blood-drawer {
+  z-index: 9;
+  left: auto;
+  right: var(--space);
+  transform: none;
+  width: min(410px, calc(100% - var(--space) * 2));
+}
+.blood-drawer :is(input[type='checkbox'], input[type='range']) {
+  accent-color: var(--mint);
+}
+.blood-drawer label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+}
+.blood-drawer select,
+.blood-drawer input[type='range'] {
+  max-width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+.blood-drawer fieldset {
+  border: 1px solid #8ccacd59;
+  border-radius: 12px;
+}
+.blood-audio {
+  display: grid;
+  gap: 14px;
+}
+.blood-drawer details,
+.digest-result details {
+  padding: 10px 0;
+}
+.journey-game summary {
+  cursor: pointer;
+  color: var(--mint);
+}
+.journey-game :is(.digest-result, .blood3d-overlay, .blood-drawer, .oxygen-announcement) h2 {
+  color: white;
+  margin: 0;
+}
+.journey-game :is(.digest-result, .blood3d-overlay, .blood-drawer) :is(dt, h3, small, a) {
+  color: var(--mint);
+}
+.journey-game :is(.digest-result, .blood3d-overlay) :is(dl, .toolbar),
+.journey-extras {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.journey-extras {
+  margin-top: 16px;
+}
+.journey-game .journey-extras button {
+  font-size: 0.92rem;
+  padding: 8px 10px;
+}
+.journey-game :is(.digest-result, .blood3d-overlay) dd {
+  margin: 0 12px 0 0;
+}
+.journey-game .oxygen-announcement {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.blood-save-error,
+.digest-save:not(:empty),
+.oxygen-loading,
+.journey-notice {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  top: 30%;
+  transform: translateX(-50%);
+  border-radius: 16px;
+  color: white;
+  background: #092632ed;
+  padding: 12px;
+  text-align: center;
+}
+.journey-game .digest-exam-question {
+  font-size: 1.1rem;
+  overflow: auto;
+  max-height: 20vh;
+}
+.cr-answers:has(.digest-exam-question) {
+  background: #041f2df2;
+  padding: 16px;
+  border-radius: 16px;
+  pointer-events: auto;
+  overflow: auto;
+  max-height: calc(100% - 12px);
+}
+.cr-play:has(.digest-exam-question) {
+  justify-content: flex-end;
+}
+.cr-play:has(.digest-exam-question) .cr-status:has(.digest-learning[hidden]) {
+  display: none;
+}
+.journey-game .cr-bar button {
+  font-size: 1rem;
+}
+.blood-game .cr-intro h1,
+.digestion-game .cr-intro h1 {
+  font-size: clamp(2rem, min(6.1vw, 10.8vh), 6.2rem);
+}
+.blood-game .cr-intro em,
+.digestion-game .cr-intro em {
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .cr-levels button {
+    flex: 1;
+  }
+  .blood-game .cr-intro h1,
+  .digestion-game .cr-intro h1 {
+    font-size: clamp(2rem, 10.7vw, 4.6rem);
+  }
+  .digestion-game .cr-intro h1 em {
+    display: block;
+  }
+  .cr-answers .cr-options button {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .cr-options button > svg {
+    width: 33px;
+    height: 33px;
+  }
+  .digest-characters span {
+    padding-inline: 3px;
+    font-size: clamp(0.85rem, 3.8vw, 1rem);
+  }
+  .cr-stats .blood-progress {
+    width: auto;
+  }
+}
+@media (max-width: 480px) {
+  .cr-bar .cr-tools {
+    gap: 5px;
+  }
+  .journey-game .cr-bar button:not(.cr-back) {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .journey-game .cr-bar .cr-back {
+    font-size: 1rem;
+    padding: 10px 12px 10px 7px;
+    gap: 3px;
+  }
+  .cr-options button:has(> svg) {
+    flex-direction: column;
+  }
+  .digest-learning {
+    font-size: 1rem;
+  }
+  .cr-answers .cr-options button {
+    font-size: 1rem;
+  }
+  .cr-options:has(button:nth-child(3)):not(:has(button:nth-child(4))) {
+    gap: 6px;
+  }
+  .cr-answers .cr-options:has([data-exam-answer]) {
+    grid-template-columns: 1fr;
+  }
+  .cr-answers .cr-options [data-exam-answer] {
+    min-height: 44px;
+    padding: 9px;
+  }
+  .digest-latin,
+  .digest-learning > svg {
+    display: none;
+  }
+}
+@media (max-height: 650px) {
+  .cr-play {
+    gap: 6px;
+  }
+  .cr-location h1 {
+    font-size: clamp(1.25rem, 3.8vw, 1.6rem);
+    margin-block: 3px;
+  }
+  .cr-location {
+    max-height: 100%;
+  }
+  .cr-explain {
+    padding: 6px 10px;
+  }
+  .digest-learning {
+    max-height: 31vh;
+    align-items: start;
+  }
+  .digest-latin,
+  .digest-point-title:not(.digest-feedback strong) {
+    display: none;
+  }
+  .cr-options button > svg {
+    width: 30px;
+    height: 29px;
+  }
+  .cr-answers .cr-options button {
+    min-height: 52px;
+    padding: 8px 4px;
+  }
+  .cr-levels span {
+    padding-block: 10px;
+  }
+  .blood3d-gas {
+    display: none;
+  }
+}
+@media (max-height: 525px) and (orientation: landscape) {
+  .cr-location > div:first-child {
+    max-width: calc(100% - 76px);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .cr-location .digest-hud {
+    flex: 0 0 40%;
+  }
+  .cr-location .digest-learning {
+    max-height: 36vh;
+    line-height: 1.28;
+  }
+  .cr-location .digest-learning > svg {
+    display: none;
+  }
+  .cr-location > .blood-location {
+    display: block;
+    max-height: 30vh;
+    overflow: auto;
+    pointer-events: auto;
+  }
+  .cr-location .cr-map {
+    width: 52px;
+  }
+  .cr-stats {
+    width: 35%;
+    font-size: 0.82rem;
+    gap: 5px;
+  }
+  .cr-bar .cr-tools {
+    gap: 4px;
+  }
+  .cr-answers .cr-options {
+    gap: 7px;
+  }
+  .cr-answers .cr-options button {
+    min-height: 44px;
+    padding: 6px 4px;
+    font-size: 1rem;
+  }
+  .cr-answers .cr-options button > svg {
+    width: 28px;
+    height: 28px;
+  }
+  .cr-explain {
+    max-height: 28vh;
+    font-size: 1rem;
+  }
+  .cr-answers > h2 {
+    font-size: 1rem;
+  }
+  .cr-answers .digest-eyebrow {
+    display: none;
+  }
+  .cr-intro {
+    padding-bottom: 18px;
+  }
+  .cr-levels {
+    max-width: 420px;
+  }
+  .cr-play:has(.digest-exam-question) .cr-status {
+    max-height: 25vh;
+  }
+  .journey-game .cr-answers:has(.digest-exam-question) {
+    padding: 8px;
+  }
+}
+
+.journey-game .cr-bar .cr-back {
+  margin: 0;
+  color: white;
+  width: auto;
+  border-radius: 14px;
+}
+@media (max-width: 395px) {
+  .journey-game .cr-bar:has([data-oxygen='pause']:not([hidden]), [data-xr]:not([hidden])) .cr-back {
+    width: 44px;
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+  }
+}
+@media (max-height: 525px) and (orientation: landscape) {
+  .journey-game .cr-bar .cr-back {
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+    width: 44px;
+  }
+  .cr-location > div.blood-location {
+    display: block;
+  }
+  .cr-location > div:first-child:not(:has(.digest-hud)) {
+    display: block;
+  }
+}
+
+/* Only offer headset entry once the learner is in the 3D world. */
+.journey-game:has(
+    .cr-panel:not([hidden]) .cr-intro,
+    .digest-result:not([hidden]),
+    [data-overlay]:not([hidden]),
+    dialog[open]
+  )
+  [data-xr],
+.journey-game:not([data-mode='play']).creatinine-game [data-xr],
+.cr-fallback [data-xr],
+.journey-game:has(
+    .blood-drawer:not([hidden]),
+    [data-blood='motion'][aria-pressed='true'],
+    [data-digest='pause'][aria-pressed='true'],
+    [data-oxygen='pause'][aria-pressed='true']
+  )
+  [data-xr] {
+  display: none;
+}
+.journey-game .cr-tools [data-xr] {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.journey-game .cr-bar .cr-back svg {
+  flex: none;
+}
+@media (min-width: 781px) and (max-width: 1070px),
+  (max-height: 525px) and (orientation: landscape) {
+  .journey-game:has([data-xr]:not([hidden])) .cr-stats {
+    left: 42%;
+    min-width: 24%;
+  }
+  .journey-game:has([data-xr]:not([hidden])) .cr-bar .cr-back {
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+    width: 44px;
+  }
+}
+
+.cr-scenery canvas {
+  pointer-events: auto;
+}
+.journey-game .cr-map [data-nephron] {
+  filter: drop-shadow(0 1px 3px #162538);
+}
+.cr-map:has([data-nephron]) {
+  width: clamp(88px, 11vw, 168px);
+}
+@media (max-width: 430px) {
+  .cr-location .cr-map:has([data-nephron]) {
+    width: 72px;
+  }
+}
+@media (max-height: 525px) {
+  .cr-location .cr-map:has([data-nephron]) {
+    width: 63px;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 525px) and (orientation: landscape) {
+  .journey-game:has([data-oxygen='pause']:not([hidden]), [data-xr]:not([hidden])) .cr-stats {
+    left: 36%;
+    width: 35%;
+  }
+  .journey-game:has([data-xr]:not([hidden])) .cr-stats .blood-progress {
+    display: none;
+  }
+}

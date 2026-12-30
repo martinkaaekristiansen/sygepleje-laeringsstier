@@ -207,7 +207,7 @@ async function visibleControl(page, selector) {
           await visibleControl(page, `[data-passage="${side}"]`);
           const box = await page.locator(`[data-passage="${side}"]`).boundingBox();
           assert.ok(
-            box.x >= map.x + map.width || box.y + box.height <= map.y,
+            box.y >= map.y + map.height && map.x > page.viewportSize().width / 2,
             'long anatomical labels clear the map',
           );
         }

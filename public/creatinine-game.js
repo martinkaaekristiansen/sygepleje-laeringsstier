@@ -15,23 +15,18 @@ import {
 import { lockGameViewport } from './blood-viewport.js';
 import { createJourneyAudio } from './journey-audio.js';
 import { createBloodWorld } from './journey-3d-world.js';
-import { bodySilhouette, routeButtons } from './journey-ui.js';
+import {
+  bodySilhouette,
+  routeButtons,
+  icon,
+  livesHTML,
+  journeyIntro,
+  journeyStart,
+} from './journey-ui.js';
 import { JOURNEY_GUIDE } from './journey-guide.js';
 import { createCreatinineWorld } from './creatinine-world.js';
 import { esc } from './ui.js';
 
-const icons = {
-  back: '<path d="m15 5-7 7 7 7"/>',
-  play: '<path fill="currentColor" d="M7 4v16l13-8z"/>',
-  sound: '<path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/>',
-  silent: '<path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m0-5-5 5"/>',
-  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-  skip: '<path d="M5 5v14l10-7zm13 0v14"/>',
-  heart: '<path fill="currentColor" d="M12 20 4 12C-2 5 7 0 12 7c5-7 14-2 8 5Z"/>',
-  reset: '<path d="M4 6v5h5M4 11a8 8 0 1 1 2 7"/>',
-};
-const icon = (id) =>
-  `<svg viewBox="0 0 24 24" height="22" width="22" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">${icons[id]}</svg>`;
 const focus = (el) => el?.focus({ preventScroll: true });
 const extraStops = {
   filter: {
@@ -47,10 +42,40 @@ function fluid(id) {
   if (renalOrder.indexOf(id) >= renalOrder.indexOf('capsule')) return 'Forurin';
   return 'Blodplasma';
 }
+const nephronRoutes = {
+  renal: 'M3 19 Q14 16 24 24',
+  afferent: 'M24 24 Q35 27 38 38',
+  glomerulus: 'M38 38 C28 44 24 24 39 29 S50 49 34 46 S32 30 47 39',
+  filter: 'M47 39 L54 42',
+  capsule: 'M54 42 Q55 57 40 58',
+  proximal: 'M40 58 C28 67 11 46 9 65 S40 66 40 82',
+  loop: 'M40 82 L40 140 C40 160 60 160 60 140 L60 66',
+  distal: 'M60 66 C60 56 73 58 73 49 C73 40 60 34 72 26 S94 29 92 44 L101 52',
+  collecting: 'M101 52 L101 146',
+  papilla: 'M101 146 L101 161',
+};
+function nephronMap(id) {
+  const paths = Object.entries(nephronRoutes)
+    .map(
+      ([name, d], i) =>
+        `<path d="${d}" ${name === id ? 'data-track=""' : ''} stroke="${i < 3 ? '#fb7774' : i === 3 ? '#ffe078' : i === 6 ? '#90d7de' : '#f5c691'}" stroke-width="${i === 9 ? 10 : 6}"/>`,
+    )
+    .join('');
+  return `<svg viewBox="0 0 120 174" role="img" aria-label="Nefron · ${esc((renalStops[id] || extraStops[id]).name)}" data-nephron data-map-location="${id}">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 26C4 52 41 72 54 46Q61 24 40 19" fill="#72323e" stroke="#f8c393" stroke-width="5"/>
+      <path d="M39 32Q49 21 29 9" stroke="#e35a60" stroke-width="4"/>
+      <path d="M100 78L115 65M100 111L82 98" stroke="#d19568" stroke-width="6"/>
+      ${paths}
+      <g data-nephron-dot transform="translate(40 38)"><circle r="13" fill="#ffda60" opacity=".42"/><circle r="7" stroke="white" stroke-width="2.5" fill="#ffd34c"/></g>
+    </g></svg>`;
+}
 function map(id) {
+  if (Object.hasOwn(nephronRoutes, id)) return nephronMap(id);
   const pos = JOURNEY_GUIDE[id] || { x: 48, y: 84 };
   const [x, y] = {
-    renal: [54, 83],
+    calyx: [49, 85],
+    pelvis: [49, 85],
     ureter: [51, 96],
     bladder: [60, 105],
     urethra: [60, 112],
@@ -104,9 +129,8 @@ export function mountCreatinine(
   const $ = (selector) => root.querySelector(selector);
   const audio = createJourneyAudio();
   const home = `<a href="${esc(homeHref)}" class="cr-back">${icon('back')} Læringsstier</a>`;
-  root.innerHTML = `<section class="creatinine-game" aria-label="Kreatininets rejse">
-    <div class="cr-scenery" aria-hidden="true">
-      <canvas class="cr-blood"></canvas><canvas class="cr-world"></canvas>
+  root.innerHTML = `<section class="creatinine-game journey-game" aria-label="Kreatininets rejse">
+    <div class="cr-scenery"><canvas class="cr-blood cr-world" tabindex="0" aria-label="Kreatininets rejse i 3D. Træk for at kigge rundt."></canvas>
       <div class="cr-shade"></div>
     </div>
     <div class="cr-bar">${home}<div class="cr-tools">
@@ -143,7 +167,6 @@ export function mountCreatinine(
     feedback = $('.cr-explain'),
     skip = $('[data-cr=skip]'),
     sound = $('[data-cr=sound]'),
-    bloodCanvas = $('.cr-blood'),
     worldCanvas = $('.cr-world');
   const route = () => levels[run.level];
   const stamp = () => `${route().name} · ${run.correct} af ${route().choices.length} valg`;
@@ -174,32 +197,33 @@ export function mountCreatinine(
     panel.hidden = false;
     $('[data-cr=menu]').hidden = true;
     const ongoing = run && !done(run);
-    panel.innerHTML = `<div class="cr-intro">
-      <div class="cr-kicker">2. semester · Anatomi og fysiologi</div>
-      <h1 tabindex="-1">Kreatininets <em>rejse</em></h1>
-      <p>Følg ét molekyle fra en muskel i armen gennem nyren og hele vejen til toilettet.</p>
-      <fieldset><legend>Vælg sværhedsgrad</legend>
-        <div class="cr-levels">${Object.values(levels)
-          .map(
-            (l, i) => `<label>
-          <input type="radio" name="cr-level" value="${l.id}" ${l.id === selected ? 'checked' : ''}>
-          <span><svg width="20" height="19" viewBox="0 0 20 19" fill="currentColor" aria-hidden="true">${[0, 1, 2].map((j) => `<rect x="${1 + j * 6}" y="${11 - j * 4}" width="4" height="${6 + j * 4}" rx="1" opacity="${j <= i ? 1 : 0.32}"/>`).join('')}</svg>
-          ${l.name}${data.stats[l.id]?.completed ? ' ✓' : ''}</span></label>`,
-          )
-          .join('')}</div>
-        <p class="cr-level-info" aria-live="polite"></p>
-      </fieldset>
-      <div class="cr-buttons">
-        ${ongoing ? `<button class="cr-primary" data-cr="resume">${icon('play')} Fortsæt ${stamp()}</button>` : ''}
-        <button class="${ongoing ? 'cr-secondary' : 'cr-primary'}" data-cr="start">${icon(ongoing ? 'reset' : 'play')}${ongoing ? 'Start forfra' : 'Start rejsen'}</button>
-      </div>
-      <p class="cr-hint">To valg ad gangen · To liv</p></div>`;
+    panel.innerHTML = journeyIntro({
+      game: 'cr',
+      title: 'Kreatininets',
+      highlight: 'rejse',
+      intro: 'Følg ét molekyle fra en muskel i armen gennem nyren og hele vejen til toilettet.',
+      selected,
+      options: Object.values(levels).map((l) => ({ ...l, completed: data.stats[l.id]?.completed })),
+      actions: journeyStart(
+        'cr',
+        ongoing && 'Fortsæt ' + stamp(),
+        ongoing ? 'Start forfra' : 'Start rejsen',
+      ),
+    });
     levelInfo();
     focus($('.cr-intro h1'));
   }
   function levelInfo() {
     const l = levels[selected];
     $('.cr-level-info').textContent = l.description + ' · ' + l.choices.length + ' valg';
+  }
+  let marker,
+    track,
+    trackLength = 0;
+  function onProgress(id, u) {
+    if (!marker || currentId !== id || !track) return;
+    const point = track.getPointAtLength(trackLength * u);
+    marker.setAttribute('transform', `translate(${point.x} ${point.y})`);
   }
   function display(s) {
     if (!s) return;
@@ -210,6 +234,13 @@ export function mountCreatinine(
     $('[data-note]').textContent = s.note;
     $('[data-fluid]').textContent = 'Kreatinin · ' + fluid(s.id);
     $('.cr-map').innerHTML = map(s.id);
+    track = $('[data-track]');
+    marker = $('[data-nephron-dot]');
+    if (track) {
+      trackLength = track.getTotalLength();
+      onProgress(s.id, 0.5);
+    }
+
     soundLocation = s.blood
       ? s
       : ['renal', 'afferent', 'glomerulus'].includes(s.id)
@@ -225,9 +256,7 @@ export function mountCreatinine(
     $('[data-count]').textContent = run.correct + ' / ' + total;
     const lives = $('.cr-lives');
     lives.setAttribute('aria-label', run.lives + ' af 2 liv tilbage');
-    lives.innerHTML = [1, 2]
-      .map((i) => `<span class="${i > run.lives ? 'cr-empty' : ''}">${icon('heart')}</span>`)
-      .join('');
+    lives.innerHTML = livesHTML(run.lives);
   }
   function location(id) {
     if (!playing || !travelling || id === currentId) return;
@@ -355,9 +384,10 @@ export function mountCreatinine(
       <h2 id="cr-dialog-title">Pause</h2>
       <p>${stamp()}</p>
       <button class="cr-primary" data-cr="cancel">${icon('play')} Fortsæt rejsen</button>
+      <button class="cr-secondary" data-cr="center">Centrér kamera</button>
       <button class="cr-secondary" data-cr="levels">Vælg sværhedsgrad</button>
       <label class="cr-quick"><input type="checkbox" data-quick ${still() ? 'checked' : ''} ${motion.matches ? 'disabled' : ''}> Gå direkte til næste valg</label>
-      <details><summary>Om spillet</summary><p>Vælg næste stop med mus, touch eller piletaster og Enter. Ved to fejl starter du forfra. Dine fremskridt gemmes på enheden.</p>
+      <details><summary>Om spillet</summary><p>Træk eller brug W, A, S og D for at kigge rundt. Dobbelttryk eller brug Home for at centrere. Vælg næste stop med mus, touch eller piletaster og Enter. Ved to fejl starter du forfra. Dine fremskridt gemmes på enheden.</p>
       <p>Modellen skifter målestok. Det forstørrede molekyle følger én mulig rute. Det meste kreatinin i urinen kommer fra filtration. En mindre del udskilles ved sekretion i den proksimale tubulus.</p><p>Hjerteslag og vejrtrækning er simuleret. Lydindstillingen deles med Blodcellens rejse.</p></details>`;
     dialog.showModal();
   }
@@ -375,6 +405,10 @@ export function mountCreatinine(
     if (!button || button.disabled) return;
     if (button.hasAttribute('data-passage')) return answer(Number(button.dataset.passage));
     switch (button.dataset.cr) {
+      case 'center':
+        blood?.center();
+        closeMenu(true);
+        break;
       case 'sound':
         audio.update({ enabled: !audio.settings.enabled });
         void audio.activate();
@@ -455,9 +489,9 @@ export function mountCreatinine(
   menu();
   const loading = (async () => {
     try {
-      world = createCreatinineWorld(worldCanvas, { motion, onError: useMap, onLocation: location });
-      blood = await createBloodWorld(bloodCanvas, {
-        quality: world.software ? 'low' : 'auto',
+      blood = await createBloodWorld(worldCanvas, {
+        beforeRender: (...args) => world?.inBlood(...args),
+        onLook: () => world?.wake(),
         clock: audio.now,
         onError: useMap,
         onFrame: (f) => {
@@ -468,6 +502,11 @@ export function mountCreatinine(
         blood.dispose();
         return;
       }
+      world = createCreatinineWorld(worldCanvas, blood, {
+        motion,
+        onLocation: location,
+        onProgress,
+      });
     } catch {
       useMap();
     }
@@ -480,8 +519,8 @@ export function mountCreatinine(
     root.removeEventListener('click', click);
     root.removeEventListener('change', change);
     document.removeEventListener('keydown', key);
-    blood?.dispose();
     world?.dispose();
+    blood?.dispose();
     audio.dispose();
     unlock();
   };

@@ -1,3 +1,4 @@
+import { bindLook, journeyView } from './journey-view.js';
 import { buildChewingAnatomy, chewingBolusPose } from './digestion-chewing.js';
 import { anatomicalLook } from './digestion-camera-frames.js';
 import { buildMicrobiota } from './digestion-microbiota.js';
@@ -107,7 +108,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     hovered = -1,
     yaw = 0,
     pitch = 0,
-    drag = null,
     cough = 0,
     secretions = null,
     acid = null,
@@ -119,7 +119,9 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
   function finaleViewportLook(width, height) {
     if (mode === 'finale') lookTarget.y = width <= 600 && height <= 650 ? 0 : -2.5;
   }
+  const display = journeyView(renderer, () => resize());
   const resize = () => {
+    if (display.active) return;
     const b = canvas.getBoundingClientRect();
     renderer.setSize(b.width, b.height, false);
     renderer.setPixelRatio(budget.ratio);
@@ -1129,7 +1131,7 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     canvas.dataset.renderRatio = String(budget.ratio);
     if (coreRoot?.visible)
       canvas.dataset.visibleCells = JSON.stringify(visibilityUpdate(camera, routeCamera.distance));
-    renderer.render(scene, camera);
+    display.render(scene, camera);
     const viewport = canvas.getBoundingClientRect(),
       teachingClear = [
         ...actors.filter((a) => a.type === 'substrate').map((a) => a.object),
@@ -1306,12 +1308,12 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
         !(mode === 'finale' && age > 8)) ||
         Math.abs(ph - targetPH) > 0.01)
     )
-      raf = requestAnimationFrame(frame);
+      raf = display.request(frame);
   }
   function wake() {
     if (!disposed && !raf) {
       last = performance.now();
-      raf = requestAnimationFrame(frame);
+      raf = display.request(frame);
     }
   }
   function mark(index) {
@@ -1328,33 +1330,18 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     canvas.style.cursor = 'grab';
     wake();
   }
-  const down = (e) => {
-    drag = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, moved: false };
-    canvas.setPointerCapture(e.pointerId);
-  };
-  const move = (e) => {
-    if (drag) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) drag.moved = true;
-      if (drag.moved) {
-        diagnosticsDirty = true;
-        yaw += (e.clientX - drag.lastX) * 0.004;
-        pitch = T.MathUtils.clamp(pitch + (e.clientY - drag.lastY) * 0.003, -1.25, 1.25);
-        wake();
-      }
-      drag.lastX = e.clientX;
-      drag.lastY = e.clientY;
-    }
-  };
-  const up = () => {
-    drag = null;
-  };
-  const abort = () => {
-    drag = null;
-  };
-  canvas.addEventListener('pointerdown', down);
-  canvas.addEventListener('pointermove', move);
-  canvas.addEventListener('pointerup', up);
-  canvas.addEventListener('pointercancel', abort);
+  function setLook(x, y) {
+    yaw = x;
+    pitch = y;
+    diagnosticsDirty = true;
+    wake();
+  }
+  const detachLook = bindLook(canvas, {
+    drag: true,
+    read: () => ({ yaw, pitch }),
+    change: setLook,
+    center: () => setLook(0, 0),
+  });
   canvas.style.touchAction = 'none';
   const visibility = () => {
     if (!document.hidden && !paused) wake();
@@ -1462,12 +1449,10 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     },
     dispose() {
       disposed = true;
-      cancelAnimationFrame(raf);
+      display.cancel(raf);
+      detachLook();
+      display.dispose();
       obs.disconnect();
-      canvas.removeEventListener('pointerdown', down);
-      canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerup', up);
-      canvas.removeEventListener('pointercancel', abort);
       document.removeEventListener('visibilitychange', visibility);
       disposeRoot();
       enzymeLife.clear();

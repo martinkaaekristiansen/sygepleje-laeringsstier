@@ -1,3 +1,4 @@
+import { bindLook, journeyView } from './journey-view.js';
 import * as T from './three.module.min.js';
 import { createBloodCircuit, joinVesselRings } from './blood-circuit.js';
 import { exchangeBed } from './blood-exchange.js';
@@ -38,6 +39,8 @@ export async function createBloodWorld(
     onFrame = () => {},
     onError = () => {},
     quality = 'auto',
+    beforeRender,
+    onLook,
   } = {},
 ) {
   let renderer;
@@ -152,7 +155,25 @@ export async function createBloodWorld(
     }
   }
   canvas.dataset.circuitParts = String(parts.length);
+  const display = journeyView(renderer, resize);
+  let yaw = 0,
+    pitch = 0;
+  function setLook(x, y) {
+    yaw = x;
+    pitch = y;
+    canvas.dataset.look = JSON.stringify({ yaw, pitch });
+    onLook?.();
+    wake();
+  }
+  const center = () => setLook(0, 0);
+  const detachLook = bindLook(canvas, {
+    drag: true,
+    read: () => ({ yaw, pitch }),
+    change: setLook,
+    center,
+  });
   function resize() {
+    if (display.active) return;
     if (disposed) return;
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
@@ -231,6 +252,9 @@ export async function createBloodWorld(
       look,
     );
     camera.quaternion.premultiply(aimed);
+    const heading = camera.quaternion.clone();
+    camera.rotateY(yaw);
+    camera.rotateX(pitch);
     camera.updateMatrixWorld(true);
     camera.userData.valveView = chamber;
     key.position.copy(eye).add(V(0.08, 0.14, 0.12));
@@ -242,7 +266,10 @@ export async function createBloodWorld(
       // Wrap the visibility interval through the aortic root as well.
       const ahead = T.MathUtils.euclideanModulo(p.start - d, circuit.length);
       const behind = T.MathUtils.euclideanModulo(d - p.end, circuit.length);
-      const show = p === segment || ahead < Math.max(6, radius * 3) || behind < (focus ? 7 : 2);
+      const show =
+        p === segment ||
+        ahead < Math.max(6, radius * 3) ||
+        behind < (focus || yaw || pitch || display.active ? 10 : 2);
       core.group.visible = show;
       if (!show) continue;
       visible.push(p.id);
@@ -268,10 +295,11 @@ export async function createBloodWorld(
       cameraPosition: JSON.stringify(eye.toArray()),
       valveOpening: String(valve ? (motion.matches ? 1 : valveOpening(valve, time)) : 0),
     });
-    renderer.render(scene, camera);
+    if (beforeRender?.(scene, camera, heading, time) !== false) display.render(scene, camera);
   }
   function enter(s, following) {
     if (disposed) return;
+    if (stage?.id !== s.id) center();
     stage = visualAnatomy(s, following);
     next = following;
     distance = circuit.stops[s.id];
@@ -292,7 +320,7 @@ export async function createBloodWorld(
   }
   function tick(stamp) {
     raf = 0;
-    if (disposed || document.hidden || !stage) return;
+    if (disposed || (document.hidden && !display.active) || !stage) return;
     const elapsed = last === null ? 0 : (stamp - last) / 1000,
       dt = Math.min(0.25, elapsed);
     last = stamp;
@@ -343,18 +371,22 @@ export async function createBloodWorld(
     }
     done?.();
     if (!raf && !disposed && (dirty || (!paused && (!motion.matches || flight))))
-      raf = requestAnimationFrame(tick);
+      raf = display.request(tick);
   }
   function wake() {
     dirty = true;
     last = null;
-    if (!disposed && !raf && !document.hidden) raf = requestAnimationFrame(tick);
+    if (!disposed && !raf && (!document.hidden || display.active)) raf = display.request(tick);
   }
   document.addEventListener('visibilitychange', wake);
   motion.addEventListener('change', wake);
   resize();
   return {
     enter,
+    renderer,
+    display,
+    center,
+    look: () => ({ yaw, pitch }),
     pause(value) {
       paused = value;
       wake();
@@ -372,6 +404,7 @@ export async function createBloodWorld(
     travel(side, ok, done) {
       if (!ready || paused || flight || !next) return false;
       ready = false;
+      center();
       const start = time;
       const trip = ok
         ? circuit.trip(distance, circuit.stops[next.id], start)
@@ -393,7 +426,9 @@ export async function createBloodWorld(
     },
     dispose() {
       disposed = true;
-      cancelAnimationFrame(raf);
+      display.cancel(raf);
+      detachLook();
+      display.dispose();
       observer.disconnect();
       builder.dispose();
       document.removeEventListener('visibilitychange', wake);

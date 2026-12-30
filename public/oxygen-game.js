@@ -1,5 +1,4 @@
 import {
-  OXYGEN_TITLE,
   OXYGEN_LEVELS,
   LEARNING,
   oxygenRoute,
@@ -15,7 +14,17 @@ import {
   retryOxygen,
   OXYGEN_ASSESSMENT,
 } from './oxygen-engine.js';
-import { gameToolbar, settingsDrawer, bodySilhouette } from './journey-ui.js';
+import {
+  routeButtons,
+  gameToolbar,
+  settingsDrawer,
+  statusBar,
+  icon,
+  journeyIntro,
+  journeyStart,
+  toggleIcon,
+  bodySilhouette,
+} from './journey-ui.js';
 import { lockGameViewport } from './blood-viewport.js';
 import { createCheckpointSaver, CHECKPOINT_INTERVAL } from './digestion-save.js';
 import { createExamController } from './digestion-exam-controller.js';
@@ -79,7 +88,20 @@ export function mountOxygen(
     preparing = 0;
   const unlock = lockGameViewport(root),
     $ = (selector) => root.querySelector(selector);
-  root.innerHTML = `<section class="oxygen-game blood3d"><canvas tabindex="0" aria-label="Iltens rejse i 3D. Træk eller swipe for at kigge. Brug svarenes knapper til at vælge."></canvas>${gameToolbar({ back: '<a class="back" aria-label="Tilbage til læringsstier" href="#/">← Tilbage</a>', sound: '<button data-oxygen="pause" hidden aria-pressed="false">Pause</button><button data-oxygen="sound">Slå lyd til</button>', settings: '<button data-oxygen="settings" aria-label="Spilindstillinger" aria-controls="oxygen-settings" aria-expanded="false">⚙</button>', menu: '<button data-oxygen="menu" aria-label="Vælg niveau">☰</button>' })}<div class="digest-hud"></div><button hidden class="oxygen-repeat" data-oxygen="repeat">↻ Se igen</button><div class="digest-learning" hidden></div><aside class="digest-map" data-oxygen-map></aside><div class="digest-panel"></div><p class="digest-save" role="status"></p><div class="oxygen-announcement" hidden aria-live="polite"></div>${settingsDrawer('oxygen-settings', `<button data-oxygen="settings-close" class="secondary">Luk indstillinger</button><label><input type="checkbox" data-oxygen-setting="sound"> Lyd</label><label>Lydstyrke<input type="range" min="0" max="1" step=".05" data-oxygen-setting="volume"></label><p data-oxygen-audio-status>Lyd starter efter dit klik.</p><label>Grafik<select data-oxygen-setting="quality"><option value="auto">Automatisk</option><option value="high">Høj</option><option value="low">Lav belastning</option></select></label><label><input type="checkbox" data-oxygen-setting="motion"> Rolig baggrundsbevægelse</label><button data-oxygen="center">◎ Centrér kamera</button><p>Træk i den retning, du vil se. Hold fingeren stille for at standse rejsen. Slip for at følge ruten igen. På tastaturet kan du bruge piletasterne og Home.</p><p>Forstørret undervisningsmodel. Luftvej, celle og molekyler vises ikke i én fælles biologisk målestok.</p>`)}<p class="oxygen-loading" role="status" hidden>Klargør næste afsnit…</p></section>`;
+  root.innerHTML = `<section class="oxygen-game blood3d journey-game"><canvas tabindex="0" aria-label="Iltens rejse i 3D. Træk eller swipe for at kigge. Brug svarenes knapper til at vælge."></canvas><div class="cr-shade" aria-hidden="true"></div>${gameToolbar(
+    {
+      back: `<a class="cr-back back" aria-label="Tilbage til læringsstier" href="#/">${icon('back')} Læringsstier</a>`,
+      sound: `<button data-oxygen="pause" hidden aria-pressed="false">Pause</button><button data-oxygen="sound" aria-pressed="false">${icon('silent')}</button>`,
+      settings: `<button data-oxygen="settings" aria-label="Spilindstillinger" aria-controls="oxygen-settings" aria-expanded="false">${icon('sliders')}</button>`,
+      menu: `<button data-oxygen="menu" aria-label="Vælg niveau">${icon('menu')}</button>`,
+    },
+  )}<div class="cr-play"><div class="cr-status">
+      <div class="journey-score blood3d-bottom"></div>
+      <div class="cr-location"><div><div class="digest-hud"></div>
+      <div class="digest-learning" hidden></div></div>
+      <aside class="cr-map digest-map" data-oxygen-map></aside></div>
+      </div>
+      <div class="digest-panel cr-answers"></div></div><button hidden class="oxygen-repeat" data-oxygen="repeat">↻ Se igen</button><p class="digest-save" role="status"></p><div class="oxygen-announcement" hidden aria-live="polite"></div>${settingsDrawer('oxygen-settings', `<button data-oxygen="settings-close" class="secondary">Luk indstillinger</button><label><input type="checkbox" data-oxygen-setting="sound"> Lyd</label><label>Lydstyrke<input type="range" min="0" max="1" step=".05" data-oxygen-setting="volume"></label><p data-oxygen-audio-status>Lyd starter efter dit klik.</p><label>Grafik<select data-oxygen-setting="quality"><option value="auto">Automatisk</option><option value="high">Høj</option><option value="low">Lav belastning</option></select></label><label><input type="checkbox" data-oxygen-setting="motion"> Rolig baggrundsbevægelse</label><button data-oxygen="center">Centrér kamera</button><p>Træk for at kigge rundt. Hold fingeren stille for at standse rejsen. Slip for at følge ruten igen. Dobbelttryk eller brug Home for at centrere. Du kan også kigge med W, A, S og D.</p><p>Forstørret undervisningsmodel. Luftvej, celle og molekyler vises ikke i én fælles biologisk målestok.</p>`)}<p class="oxygen-loading" role="status" hidden>Klargør næste afsnit…</p></section>`;
   $('#oxygen-settings').classList.add('digest-settings');
   const panel = $('.digest-panel'),
     info = $('.digest-learning'),
@@ -100,43 +122,14 @@ export function mountOxygen(
       if (el.type === 'checkbox') el.checked = key === 'motion' ? !value : value;
       else el.value = value;
     }
-    $('[data-oxygen=sound]').textContent = data.settings.sound ? 'Slå lyd fra' : 'Slå lyd til';
-    $('[data-oxygen=sound]').setAttribute('aria-pressed', String(data.settings.sound));
+    toggleIcon($('[data-oxygen=sound]'), data.settings.sound);
     audio.configure(data.settings);
     world?.settings(data.settings);
   }
   function measure() {
     if (disposed) return;
-    const bar = $('.blood-game-bar'),
-      toolbar = bar.offsetHeight;
-    root.style.setProperty('--oxygen-toolbar', toolbar + 'px');
-    const hudEnd = hud.hidden ? toolbar : hud.offsetTop + hud.offsetHeight;
-    root.style.setProperty('--oxygen-hud-end', hudEnd + 8 + 'px');
-    root.style.setProperty(
-      '--oxygen-info-end',
-      (info.hidden ? hudEnd + 8 : info.offsetTop + info.offsetHeight + 8) + 'px',
-    );
-    root.style.setProperty(
-      '--oxygen-controls-height',
-      panel.hidden ? '0px' : panel.offsetHeight + 'px',
-    );
-    const available =
-      (panel.hidden ? root.clientHeight - 16 : panel.offsetTop) -
-      Math.max(
-        info.hidden ? 0 : info.offsetTop + info.offsetHeight,
-        hud.offsetTop + hud.offsetHeight,
-      ) -
-      20;
-    const landscape = root.clientHeight <= 500 && root.clientWidth >= 500;
-    map.style.maxHeight =
-      Math.max(0, Math.min(86, landscape ? root.clientHeight - toolbar - 24 : available)) + 'px';
-    map.style.height = map.style.maxHeight;
-    map.classList.toggle('oxygen-map-compact', !landscape && available < 110);
-    map.hidden =
-      !playing ||
-      examActive ||
-      ['outside', 'exterior'].includes(run?.mode) ||
-      (!landscape && available < 65);
+    $('.journey-score').hidden = !playing || examActive;
+    map.hidden = !playing || examActive;
   }
   const observer = new ResizeObserver(measure);
   for (const el of [$('.blood-game-bar'), hud, info, panel, root]) observer.observe(el);
@@ -153,19 +146,18 @@ export function mountOxygen(
   function store() {
     return checkpoint.request();
   }
+  const obscured = () => document.hidden && !root.querySelector('.journey-game[data-vr="active"]');
   function held() {
-    return (
-      !playing || userPaused || drawer || document.hidden || loading || suspended || examActive
-    );
+    return !playing || userPaused || drawer || obscured() || loading || suspended || examActive;
   }
   function sync() {
     const hold = held();
     world?.pause(hold);
     audio.pause(hold);
-    panel.inert = playing && (userPaused || drawer || document.hidden || loading || suspended);
+    panel.inert = playing && (userPaused || drawer || obscured() || loading || suspended);
     canvas.inert = hold;
     $('[data-oxygen=pause]').hidden = !playing || examActive;
-    $('[data-oxygen=pause]').textContent = userPaused ? 'Genoptag' : 'Pause';
+    toggleIcon($('[data-oxygen=pause]'), userPaused, 'pause');
     $('[data-oxygen=pause]').setAttribute('aria-pressed', String(userPaused));
   }
   function setDrawer(open) {
@@ -278,7 +270,13 @@ export function mountOxygen(
                   : 'Højre hovedbronkie',
           }[stage.id]
         : null;
-    hud.innerHTML = `<div><strong>${[chapter(stage), gas].filter(Boolean).join(' · ')}</strong><h1>${esc(location || anatomicalName(stage, run.level))}</h1></div><div class="oxygen-progress"><div class="blood-progress" role="progressbar" aria-label="Rejsens fremdrift" aria-valuemin="0" aria-valuemax="${route.length}" aria-valuenow="${n}"><span style="width:${(n / route.length) * 100}%"></span></div></div>`;
+    hud.innerHTML = `<div class="cr-kicker">${esc([chapter(stage), gas].filter(Boolean).join(' · '))}</div><h1>${esc(location || anatomicalName(stage, run.level))}</h1>`;
+    $('.journey-score').innerHTML = statusBar(
+      OXYGEN_LEVELS[run.level].name,
+      n,
+      route.length,
+      run.lives,
+    );
     const region = stage.region,
       x =
         region === 'arm'
@@ -302,7 +300,7 @@ export function mountOxygen(
                 : region === 'chest'
                   ? 45
                   : 18;
-    map.innerHTML = `<svg viewBox="0 0 120 170" role="img" aria-label="${esc(stage.da)}">${bodySilhouette}<circle cx="${x}" cy="${y}" r="8" fill="#ffce71" stroke="#fff5d9" stroke-width="2"/></svg>`;
+    map.innerHTML = `<svg viewBox="0 0 120 170" role="img" aria-label="${esc(stage.da)}">${bodySilhouette}<path d="M56 46Q42 47 42 65V74Q54 73 56 65ZM64 46Q78 47 78 65V74Q66 73 64 65Z" fill="#95bcc0"/><path d="M60 28V46L47 56M60 46L74 56" fill="none" stroke="#e1f3ea" stroke-width="2"/><path d="M61 63Q51 56 56 69L65 77Q78 62 68 61Z" fill="#fa857b"/><circle cx="${x}" cy="${y}" r="8" fill="#ffce71" stroke="#fff5d9" stroke-width="2"/></svg>`;
   }
   function draw() {
     if (!run || !playing || examActive) return;
@@ -313,7 +311,7 @@ export function mountOxygen(
     announcement.hidden = !(run.phase === 'animation' && run.mode === 'perspective');
     if (!announcement.hidden)
       announcement.innerHTML = `<h2>Nu følger du CO₂</h2><p>Cellen har brugt ilten. Du følger nu et nyt molekyle, der dannes ved nedbrydning af næringsstoffer. O₂ bliver ikke direkte til CO₂.</p>`;
-    panel.className = 'digest-panel digest-compact';
+    panel.className = 'digest-panel cr-answers digest-compact';
     panel.dataset.stage = stage.id;
     const repeat = $('.oxygen-repeat');
     repeat.hidden = !(
@@ -324,7 +322,7 @@ export function mountOxygen(
     if (run.phase === 'question') {
       const q = oxygenQuestion(run);
       options = shuffled(q.options);
-      panel.innerHTML = `<h2>${esc(q.prompt)}</h2><div class="digest-choices">${options.map((o, i) => `<button data-oxygen-choice="${i}">${esc(o.label)}</button>`).join('')}</div>`;
+      panel.innerHTML = `<h2>${esc(q.prompt)}</h2><div class="digest-choices cr-options">${options.length === 2 ? routeButtons(options, 'data-oxygen-choice') : options.map((o, i) => `<button data-oxygen-choice="${i}">${esc(o.label)}</button>`).join('')}</div>`;
       focusQuestion();
     }
     if (run.phase === 'retry')
@@ -345,7 +343,7 @@ export function mountOxygen(
       feedback = '';
       // Resuming an exam directly from the menu must leave its centred
       // transform behind, including on narrow screens.
-      panel.className = 'digest-panel';
+      panel.className = 'digest-panel cr-answers';
       panel.hidden = false;
       hud.hidden = true;
       $('.oxygen-announcement').hidden = true;
@@ -445,7 +443,7 @@ export function mountOxygen(
     sync();
     panel.hidden = false;
     panel.inert = false;
-    panel.className = 'digest-panel oxygen-menu';
+    panel.className = 'digest-panel digest-result';
     panel.innerHTML = `<h2>3D kunne ikke vises</h2><p>${esc(error.message || String(error))}</p><p>Din gemte rejse bevares. Prøv at genindlæse eller åbne i en browser med WebGL 2.</p><button data-oxygen="reload">Genindlæs</button>`;
   }
   function menu() {
@@ -461,17 +459,8 @@ export function mountOxygen(
     $('.oxygen-announcement').hidden = true;
     panel.hidden = false;
     panel.inert = false;
-    panel.className = 'digest-panel oxygen-menu';
-    panel.innerHTML = `<p class="oxygen-eyebrow">ANATOMI OG FYSIOLOGI · 1. SEMESTER</p><h1>${esc(OXYGEN_TITLE)}</h1><p>Følg O₂ til en muskelcelle og et nyt CO₂-molekyle tilbage til luften.</p><p>Du følger automatisk ruten. Træk for at kigge rundt. Slip for at fortsætte.</p><div class="oxygen-levels">${Object.values(
-      OXYGEN_LEVELS,
-    )
-      .map(
-        (l) =>
-          `<button data-oxygen-level="${l.id}" aria-pressed="${selected === l.id}"><strong>${esc(l.name)}${data.stats[l.id]?.completed ? ' · ✓' : ''}</strong><span>${esc(l.description)}</span></button>`,
-      )
-      .join(
-        '',
-      )}</div><button data-oxygen="start">Start rejsen →</button>${data.active && !['won'].includes(data.active.phase) ? '<button data-oxygen="resume">Fortsæt gemt rejse</button>' : ''}${data.assessmentDraft ? '<button data-oxygen="exam-resume">Fortsæt gemt sluttest</button>' : ''}${Object.entries(
+    panel.className = 'digest-panel oxygen-menu cr-panel';
+    const extra = `${data.assessmentDraft ? '<button data-oxygen="exam-resume">Fortsæt gemt sluttest</button>' : ''}${Object.entries(
       data.assessments || {},
     )
       .filter(([, a]) => a.length)
@@ -480,6 +469,23 @@ export function mountOxygen(
           `<p>${esc(OXYGEN_LEVELS[id].name)} · Seneste sluttest ${a.at(-1).correct}/5</p><button data-oxygen-exam="${id}">Tag en ny sluttest · ${esc(OXYGEN_LEVELS[id].name)}</button>${a.at(-1).answers.some((i) => i !== 0) ? `<button data-review-character="${id}">Repetér fejl · ${esc(OXYGEN_LEVELS[id].name)}</button>` : ''}`,
       )
       .join('')}`;
+    panel.innerHTML = journeyIntro({
+      game: 'oxygen',
+      title: 'Iltens',
+      highlight: 'rejse',
+      intro: 'Følg O₂ til en muskelcelle og et nyt CO₂-molekyle tilbage til luften.',
+      selected,
+      options: Object.values(OXYGEN_LEVELS).map((l) => ({
+        ...l,
+        completed: data.stats[l.id]?.completed,
+      })),
+      extra: extra ? '<div class="journey-extras">' + extra + '</div>' : '',
+      hint: 'Træk for at kigge rundt · To liv',
+      actions: journeyStart(
+        'oxygen',
+        data.active && data.active.phase !== 'won' && 'Fortsæt gemt rejse',
+      ),
+    });
     if (world) {
       const preview = newOxygenRun(selected);
       preview.motion = data.settings.motion;
@@ -494,6 +500,7 @@ export function mountOxygen(
   async function start(resume = false, unlockSound = true) {
     if (!world || loading) return;
     if (!resume && data.active && data.active.phase !== 'won') {
+      panel.className = 'digest-panel digest-result';
       panel.innerHTML =
         '<h2>Start et nyt forsøg?</h2><p>Din igangværende rejse erstattes. Gennemførte niveauer og sluttests bevares.</p><button data-oxygen="confirm-start">Start forfra</button><button data-oxygen="cancel-start">Behold min gemte rejse</button>';
       return;
@@ -700,6 +707,7 @@ export function mountOxygen(
   });
   root.addEventListener('keydown', keydown);
   document.addEventListener('visibilitychange', visibility);
+  root.addEventListener('journey-view-change', visibility);
   window.addEventListener('pagehide', pagehide);
   window.addEventListener('pageshow', pageshow);
   const timer = setInterval(() => {
@@ -745,6 +753,7 @@ export function mountOxygen(
     root.removeEventListener('change', change);
     root.removeEventListener('keydown', keydown);
     document.removeEventListener('visibilitychange', visibility);
+    root.removeEventListener('journey-view-change', visibility);
     window.removeEventListener('pagehide', pagehide);
     window.removeEventListener('pageshow', pageshow);
     unlock();

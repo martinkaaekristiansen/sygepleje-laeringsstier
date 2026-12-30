@@ -71,26 +71,6 @@ function moving(parent, geometry, material, count, update) {
     batch.instanceMatrix.needsUpdate = true;
   };
 }
-function current(parent, path, r, speed, red = false) {
-  const count = Math.ceil(path.getLength() / (r * (red ? 2.3 : 0.93)));
-  return moving(
-    parent,
-    red ? cellGeometry('distant') : new T.SphereGeometry(1, 8, 6),
-    red ? solid(0xec3548) : new T.MeshBasicMaterial({ color: 0xffe6a1 }),
-    count,
-    (object, i, t) => {
-      const u = (i / count + (t * speed) / path.getLength()) % 1;
-      path.getPointAt(u, object.position);
-      object.position.x += r * 0.28 * Math.sin(i * 24);
-      object.position.z += r * 0.34 * Math.cos(i * 3.4);
-      object.rotation.set(0.7 * Math.sin(i + t), 0.7 * i + t, 0);
-      object.scale.setScalar(red ? r * 0.61 : r * (0.09 + 0.055 * Math.cos(i * 6.86)));
-    },
-  );
-}
-
-// One amino tautomer, CN1CC(=O)N=C1N. The camera follows a single
-// enlarged model with the same connectivity in plasma and ultrafiltrate.
 export function creatinineMolecule() {
   const group = new T.Group();
   const atoms = [
@@ -152,491 +132,6 @@ export function creatinineMolecule() {
     }
   }
   return group;
-}
-
-// A tuft inside a transparent capsule, followed by one continuous tubule.
-// Every viewing stop is attached to the same spline used to build its wall.
-export function nephron() {
-  const root = new T.Group(),
-    ticks = [],
-    paths = {};
-  const arterial = solid(0xe54956),
-    venous = solid(0x466395);
-  const sheath = membrane(0xffb393, 0.46),
-    fluid = membrane(0xffce73, 0.42);
-  const loopWall = membrane(0xffd5a5, 0.34);
-  paths.afferent = curve([
-    [-7, 2.6, 0],
-    [-5.7, 2.45, 0.16],
-    [-4.5, 2.38, 0.36],
-    [-3.27, 2.24, 0],
-  ]);
-  tube(root, arterial, paths.afferent, 0.235);
-  const tuft = curve([
-    [-3.27, 2.24, 0],
-    [-2.8, 2.6, 0.15],
-    [-2.5, 2.37, 0.64],
-    [-2.93, 1.92, 0.71],
-    [-2.37, 1.76, 0.86],
-    [-1.95, 2.17, 0.77],
-    [-1.59, 1.78, 0.53],
-    [-1.93, 1.36, 0.62],
-    [-2.34, 1.1, 0.44],
-    [-2.78, 1.18, 0.32],
-    [-3.22, 1.74, 0],
-  ]);
-  paths.glomerulus = tuft;
-  tube(root, arterial, tuft, 0.165, 108);
-  for (let i = 0; i < 5; i++) {
-    const p = i * 0.57 - 0.96;
-    const points = Array.from({ length: 36 }, (_, j) => {
-      const u = j / 35,
-        a = TAU * (u - 0.5);
-      const x = 0.86 * Math.cos(a) - 0.11,
-        y = 0.93 * Math.sin(a),
-        z = 0.24 * Math.sin(3 * a + i * 0.6) - 0.21;
-      return [
-        -2.4 + x * Math.cos(p) + z * Math.sin(p),
-        1.8 + y + 0.06 * Math.sin(2 * a),
-        -x * Math.sin(p) + z * Math.cos(p),
-      ];
-    });
-    points[0] = [-3.27, 2.24, 0];
-    points[35] = [-3.22, 1.74, 0];
-    tube(root, solid(i % 2 ? 0xc92842 : 0xf4615e), curve(points), 0.146, 90);
-  }
-  ellipsoid(root, membrane(0x8be4e3, 0.07), [-2.4, 1.8, 0], [1.41, 1.41, 1.41]);
-  ellipsoid(root, solid(0xf39280, { side: T.BackSide }), [-2.4, 1.8, 0], [1.34, 1.34, 1.34]);
-  const out = curve([
-    [-3.22, 1.74, 0],
-    [-4.7, 1.32, 0],
-    [-4.94, 0.76, -1],
-    [-3.6, 0.25, -1.2],
-    [-2, -1, -1.2],
-    [0, -0.8, -1.4],
-    [2, 0.56, -1.4],
-    [4.3, 1.3, -1.4],
-    [11, 3.4, -1.4],
-  ]);
-  tube(root, solid(0xc13651), out, 0.132);
-  const veins = curve([
-    [0.68, 0.22, -1.62],
-    [2.5, -0.35, -1.85],
-    [4.5, -0.14, -1.6],
-    [12, 1, -1.9],
-  ]);
-  tube(root, venous, veins, 0.111);
-  // Hairpin capillaries beside the descending and ascending limbs.
-  for (let i = 0; i < 3; i++) {
-    const x = -1.24 + i * 0.76,
-      y = -5.28 - i * 0.25;
-    const vessel = curve([
-      out.getPointAt(0.32 + 0.071 * i).toArray(),
-      [x, -1.28, -1.34],
-      [x + 0.26, -2.14, -1],
-      [x - 0.2, -3.3, -1.12],
-      [x + 0.32, y, -1.55],
-      [x + 1.07, y - 0.14, -1.65],
-      [x + 2.42, y, -1.46],
-      [x + 2.31, -3.3, -1.21],
-      [x + 2.5, -2.14, -1.25],
-      [x + 2.24, -1.33, -1.32],
-      veins.getPointAt(0.045 + 0.068 * i).toArray(),
-    ]);
-    const capillary = tube(root, solid(0xffffff, { vertexColors: true }), vessel, 0.045, 96);
-    const colors = [];
-    for (const uv of capillary.geometry.attributes.uv.array.filter((_, index) => index % 2 === 0)) {
-      colors.push(
-        ...new T.Color(0xbf3952)
-          .lerp(new T.Color(0x466395), T.MathUtils.smoothstep(uv, 0.25, 0.73))
-          .toArray(),
-      );
-    }
-    capillary.geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  }
-  const exit = tuft.getPointAt(0.57);
-  paths.capsule = curve([exit.toArray(), [-1.33, 1.97, 0.63], [-1.18, 1.86, 0.42], [-1.1, 1.8, 0]]);
-  paths.proximal = curve([
-    [-1.1, 1.8, 0],
-    [-0.46, 1.8, 0],
-    [0.15, 2.84, -0.24],
-    [1.28, 2.68, -0.08],
-    [1.5, 1.94, 0.24],
-    [0.12, 1.51, 0.35],
-    [-0.38, 0.9, 0.13],
-    [0.28, 0.48, 0.12],
-    [1.02, 1, 0.04],
-    [1.44, 0.44, -0.15],
-    [0.94, -0.32, -0.12],
-    [0.48, -0.78, 0],
-  ]);
-  paths.loop = curve([
-    [0.48, -0.78, 0],
-    [0.26, -1.65, 0.18],
-    [0.29, -3.81, 0.21],
-    [0.53, -4.41, 0],
-    [1.07, -4.54, 0.02],
-    [1.49, -4.12, -0.1],
-    [1.58, -2.76, -0.22],
-    [1.64, -1.08, -0.13],
-    [1.96, 0.14, 0],
-  ]);
-  paths.distal = curve([
-    [1.96, 0.14, 0],
-    [2.46, 1.02, -0.16],
-    [2.14, 2.26, 0.04],
-    [2.47, 2.87, 0.12],
-    [3.14, 2.46, 0.04],
-    [3.07, 1.34, 0.2],
-    [3.55, 0.97, 0.2],
-    [4.3, 0.52, 0],
-  ]);
-  paths.collecting = curve([
-    [4.3, 0.52, 0],
-    [4.34, -1.05, 0.06],
-    [4.22, -2.72, 0.1],
-    [4.26, -4.2, 0],
-    [4.39, -5.98, 0],
-  ]);
-  const duct = curve([
-    [4.1, 8, 0],
-    [4.27, 1.64, 0.08],
-    [4.3, 0.52, 0],
-  ]);
-  tube(root, sheath, duct, 0.267);
-  for (const y of [2.16, -0.32, -2.3]) {
-    tube(
-      root,
-      sheath,
-      curve([
-        [16, y + 2.9, -0.25],
-        [6.4, y + 1.18, -0.21],
-        [5.3, y + 0.94, -0.22],
-        [4.31, y, 0],
-      ]),
-      0.18,
-    );
-  }
-  for (const [id, r] of [
-    ['proximal', 0.242],
-    ['loop', 0.148],
-    ['distal', 0.203],
-    ['collecting', 0.266],
-  ]) {
-    const path = paths[id];
-    tube(root, id === 'loop' ? loopWall : sheath, path, r, 120);
-    tube(root, fluid, path, r * 0.71, 120);
-    ticks.push(current(root, path, r, 0.92));
-  }
-  // Blue water droplets leaving the proximal tubule and descending limb.
-  ticks.push(
-    moving(root, new T.SphereGeometry(1, 9, 7), solid(0x80eaff), 42, (m, i, t) => {
-      const u = (i * 0.123 + t * 0.59) % 1;
-      const path = i % 2 ? paths.proximal : paths.loop;
-      path.getPointAt(i % 2 ? 0.54 + (i % 17) / 39 : 0.04 + (i % 19) / 61, m.position);
-      m.position.x -= u * 0.93;
-      m.position.z += u * 0.35;
-      m.position.y -= u * 0.2;
-      m.scale.setScalar(0.05 * Math.sin(u * Math.PI));
-    }),
-  );
-  return { root, paths, update: (t) => ticks.forEach((fn) => fn(t)) };
-}
-
-// Cross-section of the filtration barrier. The three layers are deliberately
-// exaggerated. No red cell ever enters the capsular space.
-export function filter() {
-  const root = new T.Group(),
-    ticks = [];
-  const blood = solid(0xf2384c);
-  const lining = solid(0xeb8277),
-    feet = solid(0x9cdad8);
-  const basal = solid(0xffcc8b, { transparent: true, opacity: 0.7 });
-  for (let i = -16; i <= 16; i++) {
-    const x = (i + 0.5) * 0.8;
-    ellipsoid(root, lining, [x, 0.42, 0], [0.345, 0.19, 0.52]);
-    ellipsoid(root, feet, [x, -0.32, 0], [0.31, 0.27, 0.39]);
-    if (i % 4 === 0) {
-      tube(
-        root,
-        feet,
-        curve([
-          [x, -0.36, 0],
-          [x - 0.07, -0.82, -0.66],
-          [x + 1, -1.2, -1.6],
-        ]),
-        0.18,
-      );
-    }
-  }
-  tube(
-    root,
-    basal,
-    curve([
-      [-14, 0.055, 0],
-      [0, 0.055, 0],
-      [14, 0.055, 0],
-    ]),
-    0.15,
-  );
-  ticks.push(
-    moving(root, cellGeometry('low'), blood, 14, (o, i, t) => {
-      const x = ((i * 3.476 + t * 1.35) % 17) - 8.5;
-      o.position.set(x, 1.7 + (i % 3) * 0.74 + 0.13 * Math.cos(i + t), -1.25 * (i % 3));
-      o.scale.setScalar(0.78);
-      o.rotation.set(0.48 + i * 1.21, 0.4 * Math.sin(t + i), 0.13 * t + i);
-    }),
-  );
-  ticks.push(
-    moving(root, new T.SphereGeometry(1, 10, 8), solid(0x8bfffc), 96, (o, i, t) => {
-      const u = (i * 0.718 + t * 0.31) % 1;
-      o.position.set(
-        ((i % 19) - 9) * 0.8 + 0.12 * Math.sin(6 * u + i) * Math.abs(2 * u - 1),
-        3.4 - 6.8 * u,
-        0.2 * Math.cos(i),
-      );
-      o.scale.setScalar(0.04 + (0.027 * (i % 4)) / 3);
-    }),
-  );
-  return {
-    root,
-    paths: {
-      filter: curve([
-        [0, 2.12, 0.52],
-        [0, 0.5, 0.5],
-        [0, -0.35, 0.45],
-        [0, -2.34, 0.47],
-      ]),
-    },
-    update: (t) => ticks.forEach((fn) => fn(t)),
-  };
-}
-
-// Front section of the right kidney, with branching calyces and renal
-// pyramids. Bend the medial border inward to form the hilum.
-function kidney(parent, side) {
-  const outer = solid(0xc54551),
-    inner = solid(0xff937d);
-  function shell(r, z, material, cut) {
-    const geometry = new T.SphereGeometry(1, 72, 48);
-    const p = geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i),
-        y = p.getY(i),
-        depth = p.getZ(i);
-      const notch = 0.435 * Math.exp(-y * y * 6) * Math.max(0, side * x + 0.2) ** 2;
-      p.setXYZ(
-        i,
-        1.67 * r * (x - side * (notch - 0.24 * y * y)),
-        2.35 * r * y,
-        (cut ? Math.min(0.04, depth) : depth) * r * 1.17,
-      );
-    }
-    geometry.computeVertexNormals();
-    mesh(parent, geometry, material, [-side * 3.1, 3.54, z]);
-  }
-  shell(1, 0, outer, side === 1);
-  if (side === -1) return;
-  shell(0.88, 0.09, inner, true);
-  const pyramid = solid(0xc04b4e);
-  const stria = solid(0xe86a61);
-  const collecting = solid(0xffd692);
-  for (let i = -3; i <= 3; i++) {
-    const a = i * 0.68,
-      c = Math.cos(a),
-      s = Math.sin(a);
-    const base = V(-3.1 - 1.11 * c, 3.54 + 1.62 * s, 0.17);
-    const tip = V(-3.1 - 0.21 * c, 3.54 + 0.63 * s, 0.31);
-    const axis = tip.clone().sub(base);
-    const cone = mesh(parent, new T.ConeGeometry(0.396, axis.length(), 30), pyramid);
-    cone.position.copy(base).lerp(tip, 0.5);
-    cone.quaternion.setFromUnitVectors(up, axis.normalize());
-    for (const k of [-0.21, 0, 0.21]) {
-      const line = base.clone().add(V(k * s, k * c, 0.34));
-      tube(
-        parent,
-        stria,
-        curve([line.toArray(), line.clone().lerp(tip, 0.41).toArray(), tip.toArray()]),
-        0.014,
-        8,
-      );
-    }
-    const start = base.clone().lerp(tip, 0.8);
-    const branch = curve([
-      start.toArray(),
-      tip.toArray(),
-      [-2.93, 3.53 + 0.43 * s, 0.38],
-      [-2.5, 3.48, 0.46],
-    ]);
-    tube(parent, collecting, branch, 0.111, 18);
-    ellipsoid(parent, collecting, start.toArray(), [0.17, 0.145, 0.16]);
-  }
-  ellipsoid(parent, collecting, [-2.51, 3.45, 0.46], [0.55, 0.4, 0.24]);
-}
-
-export function urinaryTract() {
-  const root = new T.Group(),
-    paths = {},
-    ticks = [];
-  const artery = solid(0xd93848),
-    vein = solid(0x34659a),
-    walls = membrane(0xffc096, 0.59);
-  for (let side of [-1, 1]) {
-    kidney(root, side);
-    const u = curve([
-      side === 1 ? [-2.53, 3.45, 0.52] : [3.05, 3.46, 0],
-      [-1.95 * side, 3.15, 0.42],
-      [-1.58 * side, 2.51, 0.32],
-      [-1.48 * side, 1, 0.22],
-      [-1.68 * side, -0.77, 0],
-      [-1.31 * side, -1.98, -0.28],
-      [-0.62 * side, -2.62, -0.22],
-    ]);
-    tube(root, walls, u, 0.148);
-    tube(root, membrane(0xffc74a, 0.5), u, 0.094);
-    ticks.push(current(root, u, 0.128, 1.85));
-    const peristalsis = ellipsoid(root, membrane(0xffc584, 0.66), [0, 0, 0], [0.2, 0.43, 0.2]);
-    ticks.push((t) => {
-      const k = (t * 0.35 + 0.23 * side + 1) % 1;
-      u.getPointAt(k, peristalsis.position);
-      peristalsis.quaternion.setFromUnitVectors(up, u.getTangentAt(k));
-    });
-    if (side === 1) paths.ureter = u;
-    const a = curve([
-      [0.26, 4.25, -0.68],
-      [-1.16 * side, 4.14, -0.3],
-      [-1.84 * side, 3.93, 0.44],
-      [-2.72 * side, 4.15, 0.04],
-    ]);
-    tube(root, artery, a, 0.155);
-    if (side === 1) paths.renal = a;
-    tube(
-      root,
-      vein,
-      curve([
-        [-0.28, 3.54, -0.66],
-        [-0.8 * side, 3.51, -0.14],
-        [-1.48 * side, 3.69, 0.06],
-        [-2.85 * side, 3.78, 0.02],
-      ]),
-      0.16,
-    );
-  }
-  tube(
-    root,
-    artery,
-    curve([
-      [0.37, 16, -0.52],
-      [0.26, 4.25, -0.68],
-      [0.21, 2.45, -1],
-      [0.17, 0.03, -1],
-    ]),
-    0.246,
-  );
-  tube(
-    root,
-    vein,
-    curve([
-      [-0.34, 16, -0.58],
-      [-0.28, 4, -0.54],
-      [-0.28, 2.2, -1],
-      [-0.26, 0.03, -1],
-    ]),
-    0.267,
-  );
-  for (const [x, mat] of [
-    [0.17, artery],
-    [-0.26, vein],
-  ])
-    for (let sign of [1, -1]) {
-      tube(
-        root,
-        mat,
-        curve([
-          [x, 0.03, -1],
-          [x + sign * 0.49, -0.47, -1.1],
-          [x + sign * 2.7, -2.51, -1.1],
-          [x + sign * 3.4, -5.7, -1.4],
-          [x + sign * 3.75, -12, -1.4],
-        ]),
-        0.126,
-      );
-    }
-  paths.papilla = curve([
-    [-4.34, 3.58, 0.65],
-    [-3.96, 3.55, 0.66],
-    [-3.51, 3.54, 0.59],
-  ]);
-  paths.calyx = curve([
-    [-3.51, 3.54, 0.59],
-    [-3.31, 3.53, 0.52],
-    [-3.05, 3.54, 0.5],
-  ]);
-  paths.pelvis = curve([
-    [-3.05, 3.54, 0.5],
-    [-2.84, 3.5, 0.51],
-    [-2.53, 3.45, 0.52],
-  ]);
-  const bladder = new T.Group();
-  root.add(bladder);
-  bladder.position.set(0, -2.66, 0);
-  const lining = ellipsoid(
-    bladder,
-    solid(0xd8585a, { side: T.BackSide }),
-    [0, 0, 0],
-    [1.39, 1.14, 1],
-  );
-  const wall = ellipsoid(bladder, membrane(0xff967c, 0.19), [0, 0, 0], [1.5, 1.24, 1.08]);
-  const urine = ellipsoid(
-    bladder,
-    solid(0xffbd36, { transparent: true, opacity: 0.76 }),
-    [0, -0.01, 0],
-    [1.36, 1.12, 0.99],
-  );
-  for (const part of [lining, wall, urine]) {
-    const p = part.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i);
-      p.setX(i, p.getX(i) * (1 + y * 0.26));
-      if (part === urine) p.setY(i, Math.min(0.47, y));
-    }
-    part.geometry.computeVertexNormals();
-  }
-  const neck = curve([
-    [0, -3.3, 0],
-    [0, -3.8, 0],
-    [0, -4.5, 0.15],
-    [0, -5, 0.34],
-  ]);
-  tube(root, walls, neck, 0.19);
-  for (const y of [-3.88, -4.12]) {
-    mesh(root, new T.TorusGeometry(0.23, 0.075, 10, 26), solid(0xd25856), [0, y, 0.09]).rotation.x =
-      Math.PI / 2;
-  }
-  paths.bladder = curve([
-    [-0.62, -2.62, -0.22],
-    [-0.33, -2.94, 0.39],
-    [0.37, -2.64, 0.52],
-    [0, -3.15, 0.35],
-  ]);
-  paths.urethra = curve([
-    [0, -3.15, 0.35],
-    [0, -3.79, 0],
-    [0, -4.5, 0.15],
-    [0, -5, 0.34],
-  ]);
-  return {
-    root,
-    paths,
-    update(t, empty) {
-      ticks.forEach((fn) => fn(t));
-      bladder.scale.set(1 - empty * 0.27, 1 - empty * 0.22, 1);
-      bladder.position.y = -2.66 - empty * 0.22;
-      urine.scale.y = 1.12 * (1 - 0.83 * empty);
-      urine.position.y = -0.01 - 0.83 * empty;
-      urine.visible = empty < 0.98;
-    },
-  };
 }
 
 export function toilet() {
@@ -723,6 +218,344 @@ export function toilet() {
         r.scale.setScalar(u * 1.2);
         r.material.opacity = 1 - u;
       });
+    },
+  };
+}
+
+// Lumen coordinates are local to the moving observer. Longitudinal distance
+// remains continuous through the filter, tubule, pelvis and lower urinary tract.
+// Each row gives the length, teaching position, travel time, radius and colour.
+const sections = [
+  ['renal', 15, 0.45, 2.1, 2.3, 0xbf3545],
+  ['afferent', 12, 0.46, 1.8, 1.72, 0xcc4453],
+  ['glomerulus', 10, 0.68, 2.1, 2.27, 0xd94759],
+  ['filter', 8, 0.5, 4.0, 2.25, 0xed9b8a],
+  ['capsule', 9, 0.45, 1.9, 3.8, 0xe89e94],
+  ['proximal', 16, 0.48, 2.8, 1.96, 0xe3947c],
+  ['loop', 18, 0.5, 3.05, 1.32, 0xc17a83],
+  ['distal', 14, 0.46, 2.5, 1.78, 0xe99688],
+  ['collecting', 16, 0.48, 2.4, 1.98, 0xe3aa73],
+  ['papilla', 9, 0.48, 1.6, 1.62, 0xd38972],
+  ['calyx', 10, 0.4, 1.9, 3.45, 0xc77673],
+  ['pelvis', 11, 0.46, 2.05, 4.2, 0xdf8f87],
+  ['ureter', 20, 0.49, 3.12, 1.6, 0xc75362],
+  ['bladder', 18, 0.51, 3.08, 7.1, 0xdb7e79],
+  ['urethra', 13, 1, 2.46, 1.74, 0xcf6a71],
+  ['toilet', 1, 1, 1.28, 1, 0x71d2ce],
+];
+let length = 0;
+export const renalPath = Object.fromEntries(
+  sections.map(([id, size, stop, seconds, radius, tint]) => {
+    const start = length;
+    length += size;
+    return [id, { id, start, end: length, size, stop, seconds, radius, color: new T.Color(tint) }];
+  }),
+);
+const {
+  renal,
+  glomerulus,
+  filter,
+  capsule,
+  proximal,
+  loop,
+  distal,
+  collecting,
+  ureter,
+  bladder,
+  urethra,
+} = renalPath;
+const lerp = T.MathUtils.lerp,
+  step = T.MathUtils.smoothstep;
+
+const between = (s, a, b, d = 1.5) => step(s, a - d, a + d) * (1 - step(s, b - d, b + d));
+export function routePoint(s, point = V()) {
+  const bends = 1 - 0.92 * between(s, filter.start - 2, filter.end + 2, 3);
+  const twist = between(s, proximal.start, distal.end, 5);
+  return point.set(
+    bends *
+      (1.9 * Math.sin(s * 0.223) + 0.51 * Math.sin(s * 0.48) + twist * 1.03 * Math.sin(s * 0.64)),
+    bends *
+      (1.23 * Math.sin(0.335 * s + 0.7) +
+        twist * 1.3 * Math.sin(s * 0.44) -
+        0.32 * Math.cos(s * 0.46)),
+    -s,
+  );
+}
+
+function wall(s, angle) {
+  let r = renal.radius;
+  const color = renal.color.clone();
+  for (const part of Object.values(renalPath).slice(1, -1)) {
+    if (part.start > s + 4) break;
+    const d = part === bladder || part === urethra ? 3.5 : 2.1;
+    const f = step(s, part.start - d, part.start + d);
+    color.lerp(part.color, f);
+    r = lerp(r, part.radius, f);
+  }
+  const waves =
+    between(s, ureter.start, ureter.end, 2) + between(s, urethra.start, urethra.end + 10, 1.2);
+  const pocket = between(s, bladder.start + 1, bladder.end - 1, 4);
+  const folded = Math.pow(0.5 + 0.5 * Math.cos(angle * 6 + 0.68 * Math.sin(s * 0.81)), 3);
+  r *= 1 - waves * 0.32 * folded;
+  const folds =
+    0.042 * Math.sin(5 * angle + 0.88 * s) +
+    0.018 * Math.cos(8 * angle - 0.51 * s) +
+    0.018 * Math.sin(s * 3.1 + 4 * angle);
+  const rugae = 0.08 * Math.sin(12 * angle + 3 * Math.sin(s * 1.22 + 3 * angle));
+  const grooves = 0.023 * Math.cos(17 * angle + 0.32 * Math.sin(1.7 * s));
+  r *= 1 + folds + grooves + pocket * rugae;
+  if (s > urethra.end - 4) r *= 1 - 0.52 * step(s, urethra.end - 4, urethra.end);
+  color.multiplyScalar(
+    (1 + 0.08 * Math.sin(11 * angle + 1.4 * s) + 0.06 * Math.cos(7 * angle - 3 * s)) *
+      (1 - 0.38 * folded * waves),
+  );
+  return { r, color };
+}
+
+// A repeating field of rounded epithelial cells. The signed distance from
+// cell boundaries also drives the bump map, so wet highlights follow them.
+function epithelium() {
+  const n = 256,
+    bytes = new Uint8Array(n * n * 4);
+  const seed = (a, b) => 0.5 + 0.5 * Math.sin(643 * Math.cos(a * 17 + b * 389));
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const u = (x * 8) / n,
+        v = (y * 8) / n;
+      let first = 10,
+        second = 10,
+        shade = 0;
+      for (let i = Math.floor(u) - 1; i <= Math.floor(u) + 1; i++)
+        for (let j = Math.floor(v) - 1; j <= Math.floor(v) + 1; j++) {
+          const a = (i + 8) % 8,
+            b = (j + 8) % 8,
+            dx = u - i - 0.25 - 0.5 * seed(a, b),
+            dy = v - j - 0.25 - 0.5 * seed(b, a + 3);
+          const d = dx * dx + dy * dy;
+          if (d < first) {
+            second = first;
+            first = d;
+            shade = seed(a + 1, b + 3);
+          } else second = Math.min(d, second);
+        }
+      const edge = step(Math.sqrt(second) - Math.sqrt(first), 0, 0.105);
+      const nucleus = 1 - step(first, 0.013, 0.049);
+      const k = (y * n + x) * 4;
+      const t = 155 + edge * 57 + shade * 29 - nucleus * 31 + seed(x, y) * 8;
+      bytes[k] = t;
+      bytes[k + 1] = t - nucleus * 14;
+      bytes[k + 2] = t + 8;
+      bytes[k + 3] = 255;
+    }
+  const map = new T.DataTexture(bytes, n, n);
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.magFilter = T.LinearFilter;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.needsUpdate = true;
+  return map;
+}
+function lining(root) {
+  const map = epithelium();
+  const skin = new T.MeshStandardMaterial({
+    vertexColors: true,
+    side: T.DoubleSide,
+    map,
+    bumpMap: map,
+    bumpScale: 0.036,
+    roughness: 0.48,
+  });
+  const chunks = [];
+  const sides = 84,
+    rows = 80;
+  for (let start = -12; start < urethra.end; start += 12) {
+    const end = Math.min(start + 12, urethra.end);
+    const geo = new T.BufferGeometry(),
+      pts = [],
+      idx = [],
+      colors = [],
+      uv = [];
+    for (let j = 0; j <= rows; j++) {
+      const s = lerp(start, end, j / rows),
+        origin = routePoint(s);
+      for (let i = 0; i <= sides; i++) {
+        const a = (i / sides) * TAU,
+          { r, color } = wall(s, a);
+        pts.push(origin.x + r * Math.cos(a), origin.y + r * Math.sin(a), origin.z);
+        colors.push(color.r, color.g, color.b);
+        uv.push((i / sides) * 3, s * 0.205);
+        if (i && j) {
+          const k = pts.length / 3 - 1,
+            p = k - sides - 1;
+          idx.push(p - 1, p, k, p - 1, k, k - 1);
+        }
+      }
+    }
+    geo.setIndex(idx);
+    geo.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    geo.computeVertexNormals();
+    const normals = geo.attributes.normal;
+    for (let j = 0; j <= rows; j++) {
+      const a = j * (sides + 1),
+        b = a + sides;
+      const normal = V()
+        .fromBufferAttribute(normals, a)
+        .add(V().fromBufferAttribute(normals, b))
+        .normalize();
+      normals.setXYZ(a, ...normal);
+      normals.setXYZ(b, ...normal);
+    }
+    chunks.push({ start, end, obj: mesh(root, geo, skin) });
+  }
+  return (s) => {
+    for (const c of chunks) c.obj.visible = c.start < s + 29 && c.end > s - 25;
+  };
+}
+function filtration(root) {
+  // Fenestra, basement membrane and interdigitating podocyte foot processes.
+  // Leave a real opening through every layer for the observer and molecule.
+  const gate = new T.Group();
+  gate.position.copy(routePoint(filter.start));
+  root.add(gate);
+  const rim = solid(0xf9937d),
+    inner = solid(0xd9535c),
+    foot = solid(0x75d9ce),
+    slits = solid(0x409b9e);
+  const fibre = solid(0xffdb94);
+  for (let i = 0; i < 20; i++) {
+    const a = (TAU * i) / 20;
+    const cell = ellipsoid(
+      gate,
+      i % 2 ? rim : inner,
+      [1.72 * Math.cos(a), 1.72 * Math.sin(a), -0.92 + Math.cos(i) * 0.07],
+      [1, 0.39, 0.43],
+    );
+    cell.rotation.z = a;
+    ellipsoid(gate, rim, [1.19 * Math.cos(a), 1.19 * Math.sin(a), -0.64], [0.145, 0.145, 0.11]);
+  }
+  mesh(gate, new T.TorusGeometry(0.8, 0.115, 14, 54), rim, [0, 0, -0.96]);
+  for (let k = 0; k < 2; k++)
+    for (let i = -9; i <= 9; i++) {
+      const p = [];
+      for (let j = -12; j <= 12; j++) {
+        const x = j * 0.22,
+          y = i * 0.27 + Math.sin(j * 0.77 + i) * 0.047;
+        const gap = (i < 0 ? -1 : 1) * 0.69 * Math.exp(-x * x * 1.5);
+        p.push([k ? y + gap : x, k ? x : y + gap, -3.87 + 0.047 * Math.sin(j + i * 2) + k * 0.08]);
+      }
+      tube(gate, fibre, curve(p), 0.036, 36);
+    }
+  for (let i = -6; i <= 6; i++) {
+    const f = i % 2 === 0 ? 1 : -1,
+      y = i * 0.39;
+    const cell = ellipsoid(gate, i % 2 ? foot : slits, [f * 1.75, y, -6.78], [1.22, 0.28, 0.35]);
+    cell.rotation.z = 0.065 * Math.sin(i);
+    ellipsoid(gate, i % 2 ? slits : foot, [-f * 1.83, y, -6.76], [1.24, 0.21, 0.25]);
+  }
+  return gate;
+}
+
+function brushBorder(root) {
+  const count = 1780,
+    body = new T.InstancedMesh(new T.SphereGeometry(1, 6, 5), solid(0xffbd83), count);
+  const dummy = new T.Object3D();
+  for (let i = 0; i < count; i++) {
+    const s = proximal.start + 0.65 + ((proximal.size - 1.6) * (i + 0.5)) / count;
+    const a = 2.39996 * i,
+      r = wall(s, a).r;
+    const h = 0.14 + 0.095 * (0.5 + 0.5 * Math.cos(i * 211.12));
+    const inward = V(Math.cos(a), Math.sin(a), 0);
+    routePoint(s, dummy.position).addScaledVector(inward, r - h * 0.68);
+    dummy.quaternion.setFromUnitVectors(up, inward);
+    dummy.scale.set(0.045, h, 0.045);
+    dummy.updateMatrix();
+    body.setMatrixAt(i, dummy.matrix);
+  }
+  root.add(body);
+  return body;
+}
+
+function capillaries(root) {
+  const tuft = new T.Group();
+  root.add(tuft);
+  for (let i = 0; i < 4; i++) {
+    const points = [];
+    for (let j = 0; j <= 32; j++) {
+      const s = capsule.start + 1 + j * 0.21;
+      const a = i * 1.53 + Math.cos(j * 0.42 + i) * 0.42;
+      const r = 2.88 + 0.34 * Math.sin(j * 0.58);
+      points.push(routePoint(s).add(V(Math.cos(a) * r, Math.sin(a) * r, 0)));
+    }
+    mesh(
+      tuft,
+      new T.TubeGeometry(new T.CatmullRomCurve3(points), 64, 0.5, 16),
+      solid(i % 2 ? 0xa82a43 : 0xd54d54),
+    );
+  }
+  return tuft;
+}
+
+export function renalLumen() {
+  const root = new T.Group(),
+    visible = lining(root);
+  const barrier = filtration(root),
+    brush = brushBorder(root),
+    tuft = capillaries(root);
+  let progress = 0;
+  const cells = moving(root, cellGeometry('low'), solid(0xe82e43), 21, (o, i, t) => {
+    const s = (i * 1.719 + t * 1.15) % filter.start,
+      a = i * 2.39 + t * 0.27;
+    routePoint(s, o.position).add(V(Math.cos(a) * 0.96, Math.sin(a) * 0.96, 0));
+    o.rotation.set(0.7 * Math.sin(t * 0.8 + i) + 0.32, 0.68 * Math.cos(i + t * 0.57), i);
+    o.scale.setScalar(0.38 + 0.13 * Math.cos(i));
+  });
+  const drops = moving(
+    root,
+    new T.SphereGeometry(1, 9, 6),
+    solid(0xb1f4ef, { emissive: 0x155a62 }),
+    124,
+    (o, i, t) => {
+      const a = i * 2.399 + t * 0.1,
+        s = progress + ((i * 0.793 + t * 1.67) % 22) - 5;
+      const out =
+        (s > proximal.start && s < loop.start + loop.size / 2) ||
+        (s > collecting.start && s < collecting.end);
+      const u = (i * 0.572 + t * 0.34) % 1;
+      const r = (0.35 + u * (out ? 1.92 : 0.96)) * (s > filter.start && s < filter.end ? 0.33 : 1);
+      routePoint(s, o.position).add(V(Math.cos(a) * r, Math.sin(a) * r, 0));
+      o.scale.setScalar(
+        (0.024 + 0.018 * Math.sin(i * 31)) * (1 - step(Math.abs(s - progress), 11, 17)),
+      );
+    },
+  );
+  const salts = moving(
+    root,
+    new T.OctahedronGeometry(1),
+    solid(0xfde494, { emissive: 0x573510 }),
+    48,
+    (o, i, t) => {
+      const s =
+        loop.start + loop.size * 0.5 + ((i * 1.93 + t * 0.69) % (loop.size * 0.5 + distal.size));
+      const a = i * 2.39,
+        r = 0.5 + ((i * 0.592 + t * 0.4) % 1) * 1.6;
+      routePoint(s, o.position).add(V(Math.cos(a) * r, Math.sin(a) * r, 0));
+      o.scale.setScalar(0.068);
+      o.rotation.set(a, t, a + t);
+    },
+  );
+  return {
+    root,
+    update(s, time) {
+      progress = s;
+      visible(s);
+      barrier.visible = s > glomerulus.start - 3 && s < capsule.end + 3;
+      tuft.visible = s > filter.start && s < proximal.end;
+      brush.visible = s > capsule.start - 4 && s < loop.end;
+      cells(time);
+      drops(time);
+      salts(time);
     },
   };
 }

@@ -68,6 +68,23 @@ const base = process.env.APP_URL || 'http://127.0.0.1:3000/';
         await page.keyboard.press('Enter');
       } else await target.tap();
       if (s.id !== 'urethra') await page.locator('[data-place=' + s.id + ']').waitFor();
+      if (['renal', 'glomerulus', 'capsule', 'bladder'].includes(s.id)) {
+        await page
+          .locator('.cr-world[data-scene="' + s.id + '"][data-perspective=inside]')
+          .waitFor();
+        const nephron = page.locator('[data-nephron] [data-nephron-dot]');
+        assert.equal(await nephron.count(), s.id === 'bladder' ? 0 : 1);
+        if (s.id === 'renal') {
+          await page.keyboard.press('a');
+          await page.waitForFunction(
+            () => JSON.parse(document.querySelector('.cr-world').dataset.look).yaw > 0,
+          );
+          await page.keyboard.press('Home');
+          await page.waitForFunction(
+            () => JSON.parse(document.querySelector('.cr-world').dataset.look).yaw === 0,
+          );
+        }
+      }
     }
     await page.locator('[data-mode=won] .cr-world[data-scene=toilet]').waitFor();
     await page.locator('.cr-result h1').filter({ hasText: 'I toilettet!' }).waitFor();

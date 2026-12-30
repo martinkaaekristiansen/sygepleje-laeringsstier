@@ -1,4 +1,13 @@
-import { routeButtons, gameToolbar, settingsDrawer } from './journey-ui.js';
+import {
+  routeButtons,
+  gameToolbar,
+  settingsDrawer,
+  statusBar,
+  icon,
+  journeyIntro,
+  journeyStart,
+  toggleIcon,
+} from './journey-ui.js';
 import { CIRCULATION_ID } from './circulation-data.js';
 import { lockGameViewport } from './blood-viewport.js';
 import { BLOOD_LEVELS, levelStepId } from './blood-routes.js';
@@ -10,7 +19,6 @@ import {
   emptyStats,
   startAttempt,
   recordResult,
-  scoreJourney,
   validJourney,
 } from './journey-engine.js';
 import { esc } from './ui.js';
@@ -62,8 +70,7 @@ export function mountBloodGame(
     if (status) status.textContent = audio.status();
     const toggle = $('[data-audio-toggle]');
     if (toggle) {
-      toggle.textContent = audio.settings.enabled ? 'Slå lyd fra' : 'Slå lyd til';
-      toggle.setAttribute('aria-pressed', String(audio.settings.enabled));
+      toggleIcon(toggle, audio.settings.enabled);
     }
     const value = $('[data-audio-value]');
     if (value) value.textContent = Math.round(audio.settings.volume * 100) + '%';
@@ -85,27 +92,19 @@ export function mountBloodGame(
         '',
       )}</fieldset></div><div class="blood-audio-caption"><span data-audio-status role="status">${esc(audio.status())}</span><button class="text-button" data-audio-retry>Prøv lyd igen</button><details><summary>Om lydmodellen</summary><p>Original syntese med S1–S2-hjertelyde ved 70 slag/min og blød respiration ved 14 åndedrag/min. Lydstyrken illustrerer nærhed til hjertet og lungerne. Blodstrømmen er stiliseret. Det er en pædagogisk simulation, ikke sådan en erytrocyt fysisk ville høre inde i kroppen; normalt laminart blodflow er ikke nødvendigvis hørbart.</p></details></div><p data-audio-save role="status" ${audioSaved ? 'hidden' : ''}>Lydindstillingen virker nu, men kunne ikke gemmes på enheden.</p></section>`;
   }
-  root.innerHTML = `<section class="blood-game">${gameToolbar({ back: '<button class="back" data-blood="exit">← Tilbage til læringsstier</button>', sound: `<button data-audio-toggle aria-pressed="${audio.settings.enabled}">${audio.settings.enabled ? 'Slå lyd fra' : 'Slå lyd til'}</button>`, settings: '<button data-panel-toggle aria-controls="blood-settings" aria-expanded="false" aria-label="Spilindstillinger">⚙</button>', menu: '<button data-footer-menu data-blood="menu" aria-label="Vælg sværhedsgrad">☰</button>' })}<div class="blood-save-error" role="alert" hidden></div>${settingsDrawer('blood-settings', `<button data-panel-close class="secondary">Luk indstillinger</button><button class="secondary" data-blood="motion" aria-pressed="false">Pause bevægelse</button>${audioPanel()}`)}<div class="blood3d blood-play">
- <div class="blood-world blood3d-viewport"><canvas class="blood3d-canvas" tabindex="0" aria-label="Blodbanen i 3D. Brug piletaster og Enter, eller vælg en rute med mus eller touch."></canvas><div class="blood3d-shade" aria-hidden="true"></div>
- <div class="blood3d-hud"><div class="blood-location"><span class="blood3d-eyebrow" data-level-name></span><h1 data-location aria-live="polite"></h1><p class="blood-world-caption"></p></div><div class="blood3d-top-controls"><span class="blood-lives" role="img"></span></div></div>
- <div class="blood3d-labels" aria-label="To rutehypoteser"></div><div class="blood3d-feedback blood-message" tabindex="0" aria-label="Faglig forklaring. Rul i feltet for at læse hele teksten." role="status" aria-live="polite" hidden></div>
- <div data-body-map></div><div class="blood3d-bottom"><div class="blood3d-gas" hidden></div><p class="blood-oxygen"></p><div class="blood-progress" role="progressbar" aria-label="Fremdrift gennem kredsløbet" aria-valuemin="0" aria-valuenow="0" aria-valuemax="10"><span></span></div><span data-progress-copy></span></div>
+  root.innerHTML = `<section class="blood-game journey-game">${gameToolbar({ back: `<button class="cr-back back" data-blood="exit">${icon('back')} Læringsstier</button>`, sound: `<button data-audio-toggle aria-pressed="${audio.settings.enabled}">${audio.settings.enabled ? 'Slå lyd fra' : 'Slå lyd til'}</button>`, settings: `<button data-panel-toggle aria-controls="blood-settings" aria-expanded="false" aria-label="Spilindstillinger">${icon('sliders')}</button>`, menu: `<button data-footer-menu data-blood="menu" aria-label="Vælg sværhedsgrad">${icon('menu')}</button>` })}<div class="blood-save-error" role="alert" hidden></div>${settingsDrawer('blood-settings', `<button data-panel-close class="secondary">Luk indstillinger</button><button class="secondary" data-blood="motion" aria-pressed="false">Pause bevægelse</button><button class="secondary" data-journey-center>Centrér kamera</button><p>Træk for at kigge rundt. Dobbelttryk for at se frem igen. På tastaturet kan du bruge W, A, S, D og Home.</p>${audioPanel()}`)}<div class="blood3d blood-play">
+ <div class="blood-world blood3d-viewport">
+ <canvas class="blood3d-canvas" tabindex="0" aria-label="Blodbanen i 3D. Træk for at kigge. Brug piletaster og Enter til svar."></canvas><div class="cr-shade" aria-hidden="true"></div>
+ <div class="cr-play">
+  <div class="cr-status"><div class="journey-score"></div>
+  <div class="cr-location blood3d-hud"><div class="blood-location"><div class="cr-kicker blood-oxygen"></div><h1 data-location aria-live="polite"></h1><p class="blood-world-caption"></p><div class="blood3d-gas" hidden></div></div><div class="cr-map" data-body-map></div></div></div>
+  <div class="cr-answers"><div class="cr-explain blood3d-feedback blood-message" tabindex="0" aria-label="Faglig forklaring" role="status" hidden></div>
+  <p>Hvor går rejsen hen nu?</p><div class="cr-options blood3d-labels" aria-label="To rutehypoteser"></div></div></div>
  <div class="blood3d-overlay" data-overlay></div></div>
  <div class="blood3d-information"><div class="blood3d-quality"><label><input type="checkbox" data-anatomy-focus><span>Se kammerets indløb og muskulatur</span></label></div></div>
 
  <details class="blood3d-model"><summary>Om modellen og betjeningen</summary><p>De to anatomiske navne er rutehypoteser fra det valgte niveau. Markørerne er navigationshjælp, ikke ekstra åbninger i kar eller hjertevægge. Ved lungearteriestammen følger vi højre lungearterie. Venstre lungearterie er også normal, men bruges ikke som et forkert svar.</p><p>Hjertekamre, klapper og kapillærer er forenklede 3D-modeller. Lyset, de synlige gaspartikler og transparensen er undervisningshjælpemidler. Modellen er ikke målfast. »Se kammerets indløb og muskulatur« drejer blikket mod klapapparatet eller atriets venøse indløb. Når du vælger næste struktur, følger kameraet igen blodstrømmen. Iltfattigt blod forbliver rødt og indeholder stadig ilt.</p><p>Vælg med mus, touch eller Tab og Enter. Venstre og højre pil flytter fokus mellem navnene. Reduceret bevægelse viser samme 3D-anatomi med stillestående kamera og direkte overgange.</p></details></div></section>`;
   const canvas = $('canvas');
-  // Text may wrap on a narrow screen or at enlarged browser text sizes.
-  // Keep settings below the toolbar and feedback below the complete heading.
-  const measureLayout = () => {
-    const hud = $('.blood3d-hud');
-    root.style.setProperty('--hud-end', `${hud.offsetTop + hud.offsetHeight + 10}px`);
-    root.style.setProperty('--toolbar-end', `${$('.blood-game-bar').offsetHeight + 8}px`);
-  };
-  const layoutObserver = new ResizeObserver(measureLayout);
-  layoutObserver.observe($('.blood-game-bar'));
-  layoutObserver.observe($('.blood3d-hud'));
-  measureLayout();
   $('#blood-settings').append($('.blood3d-information'), $('.blood3d-model'));
   function setPanel(open) {
     panelOpen = open;
@@ -140,6 +139,7 @@ export function mountBloodGame(
     return `<span class="blood-medal">${s.completed ? '✓ Gennemført' : 'Ikke gennemført'}</span><small>${esc(s.attempts)} forsøg · Bedste rute: ${esc(s.best)}%${s.perfect ? ' · ✦ Fejlfrit gennemført' : ''}</small>${s.lastCompleted ? `<small>Senest ${esc(new Date(s.lastCompleted).toLocaleDateString('da-DK'))}</small>` : ''}`;
   }
   function overlayFocus(active) {
+    $('.blood3d-hud').inert = active;
     for (const child of $('.blood3d-viewport').children)
       if (!child.matches('[data-overlay]')) child.inert = active;
     if (active) queueMicrotask(() => $('#blood-title')?.focus({ preventScroll: true }));
@@ -155,33 +155,52 @@ export function mountBloodGame(
     $('.blood-message').hidden = true;
     const overlay = $('[data-overlay]');
     overlay.hidden = false;
-    overlay.className = 'blood3d-overlay blood-menu';
-    overlay.innerHTML = `<div class="blood-menu-scroll"><span class="blood3d-eyebrow">1. SEMESTER · ANATOMI OG FYSIOLOGI · 3D</span><h2 id="blood-title" tabindex="-1">Blodcellens rejse</h2><p>Følg blodet gennem karrene, hjertet og lungerne. Vælg den næste anatomiske struktur. Du har to liv.</p><fieldset class="blood-levels"><legend>Vælg din sværhedsgrad</legend>${Object.values(
-      BLOOD_LEVELS,
-    )
-      .map(
-        (l) =>
-          `<label class="blood-level"><input type="radio" name="blood-level" value="${l.id}" ${l.id === selected ? 'checked' : ''}><span><strong>${l.name}</strong><span>${l.description}</span>${summary(l.id)}</span></label>`,
-      )
-      .join(
-        '',
-      )}</fieldset></div><div class="toolbar"><button class="blood3d-primary" data-blood="start" ${world ? '' : 'disabled'}>${world ? 'Start rejsen →' : 'Klargør 3D…'}</button>${run && !['won', 'lost'].includes(run.phase) ? `<button class="secondary" data-blood="resume" ${world ? '' : 'disabled'}>Fortsæt ${BLOOD_LEVELS[run.level].name.toLowerCase()} · ${run.correct}/${BLOOD_LEVELS[run.level].choices.length}</button>` : ''}</div><small>Mus, touch eller tastatur · Progression gemmes på din enhed</small>`;
+    overlay.className = 'blood3d-overlay cr-panel blood-menu';
+    const ongoing = run && !['won', 'lost'].includes(run.phase);
+    overlay.innerHTML = journeyIntro({
+      game: 'blood',
+      title: 'Blodcellens',
+      highlight: 'rejse',
+      intro: 'Følg en rød blodcelle gennem blodkarrene, hjertet og lungerne.',
+      selected,
+      options: Object.values(BLOOD_LEVELS).map((l) => ({
+        ...l,
+        completed: stats(l.id).completed,
+        description: l.description + ' · ' + l.choices.length + ' valg',
+      })),
+      bloodInfo: summary,
+      actions: journeyStart(
+        'blood',
+        ongoing &&
+          `Fortsæt ${BLOOD_LEVELS[run.level].name.toLowerCase()} · ${run.correct}/${BLOOD_LEVELS[run.level].choices.length}`,
+        world ? 'Start rejsen' : 'Klargør 3D…',
+        !world,
+      ),
+    });
+    levelInfo();
     $('.blood-foot').hidden = true;
     updateAudioPanel();
+  }
+  function levelInfo() {
+    const l = BLOOD_LEVELS[selected],
+      best = stats(selected);
+    $('.cr-level-info').textContent =
+      l.description +
+      ' · ' +
+      l.choices.length +
+      ' valg' +
+      (best.attempts ? ` · Bedste resultat ${best.best}%` : '');
   }
   function updateStage() {
     const route = BLOOD_LEVELS[run?.level || selected],
       s = route.steps[run?.index || 0];
     displayLocation(s);
-    $('[data-level-name]').textContent = route.name.toUpperCase();
-    $('.blood-lives').textContent =
-      !run || run.lives === 2 ? '♥ ♥' : run.lives === 1 ? '♥ ♡' : '♡ ♡';
-    $('.blood-lives').setAttribute('aria-label', `${run?.lives ?? 2} af 2 liv tilbage`);
-    $('.blood-progress').setAttribute('aria-valuenow', String(run?.correct || 0));
-    $('.blood-progress').setAttribute('aria-valuemax', String(route.choices.length));
-    $('.blood-progress>span').style.width = (run ? scoreJourney(route, run) : 0) + '%';
-    $('[data-progress-copy]').textContent =
-      `${run?.correct || 0} / ${route.choices.length} overgange`;
+    $('.journey-score').innerHTML = statusBar(
+      route.name,
+      run?.correct || 0,
+      route.choices.length,
+      run?.lives ?? 2,
+    );
     $('[data-anatomy-focus]').closest('label').hidden = ![
       'atrium',
       'right-ventricle',
@@ -279,34 +298,6 @@ export function mountBloodGame(
     canvas.dataset.triangles = String(f.triangles);
     canvas.dataset.drawCalls = String(f.drawCalls);
     if (f.ready && !busy && !ready && mode === 'play') showChoices();
-    const labels = [...root.querySelectorAll('[data-passage]')];
-    if (!labels.length) return;
-    const labelHeight = Math.max(...labels.map((b) => b.offsetHeight)),
-      width = canvas.clientWidth,
-      hud = $('.blood3d-hud'),
-      feedback = $('.blood3d-feedback'),
-      bottom =
-        Math.min(
-          $('.blood3d-bottom').offsetTop,
-          width < 600 ? $('.blood-minimap').offsetTop : Infinity,
-        ) - 12,
-      headingEnd = hud.offsetTop + hud.offsetHeight + 12;
-    // Reserve space for both large answer labels and scrollable feedback.
-    feedback.style.maxHeight = `${Math.max(64, bottom - feedback.offsetTop - labelHeight - 20)}px`;
-    const top = feedback.hidden ? headingEnd : feedback.offsetTop + feedback.offsetHeight + 10;
-    f.anchors.forEach((p, i) => {
-      const b = labels[i];
-      if (!b) return;
-      const half = b.offsetWidth / 2 + 8,
-        height = b.offsetHeight,
-        wantedX = (p.x * width) / 100;
-      b.style.left = `${
-        i === 0
-          ? Math.max(half, Math.min(width / 2 - half, wantedX))
-          : Math.min(width - half, Math.max(width / 2 + half, wantedX))
-      }px`;
-      b.style.top = `${Math.max(top + height / 2, Math.min(bottom - height / 2, (p.y * canvas.clientHeight) / 100))}px`;
-    });
   }
   async function resume() {
     onLevel(run.level);
@@ -457,6 +448,7 @@ export function mountBloodGame(
       if (!disposed) exit();
       return;
     }
+    if (b?.hasAttribute('data-journey-center')) world?.center();
     if (!b || busy) return;
     if (b.dataset.passage !== undefined) {
       void audio.activate();
@@ -506,7 +498,10 @@ export function mountBloodGame(
       void audio.activate();
       updateAudioPanel();
     }
-    if (e.target.name === 'blood-level') selected = e.target.value;
+    if (e.target.name === 'blood-level') {
+      selected = e.target.value;
+      levelInfo();
+    }
   }
   function keyboard(e) {
     if (e.key === 'Escape' && panelOpen) {
@@ -550,7 +545,7 @@ export function mountBloodGame(
   void boot();
   return () => {
     disposed = true;
-    layoutObserver.disconnect();
+
     unlockViewport();
     world?.dispose();
     audio.dispose();

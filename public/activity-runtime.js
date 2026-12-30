@@ -10,20 +10,14 @@ import { OXYGEN_ID } from './oxygen-data.js';
 import { CIRCULATION_ID } from './circulation-data.js';
 import { BLOOD_PATH_ID } from './blood-routes.js';
 
-const shared = [
-  'blood-game.css',
-  'journey-3d.css',
-  'blood-fullscreen.css',
-  'digestion.css',
-  'oxygen.css',
-];
+const shared = ['journey-layout.css', 'journey-controls.css'];
 
 // The build follows each loader independently. Artwork globs describe URLs
 // assembled from game data at runtime, relative to public/.
 export const activityRuntime = {
   [CREATININE_ID]: {
     load: () => import('./creatinine-game.js'),
-    styles: ['blood-fullscreen.css', 'creatinine.css'],
+    styles: shared,
     artwork: ['creatinine-intro.webp'],
   },
   [ROOM_ID]: {
@@ -36,10 +30,10 @@ export const activityRuntime = {
     styles: ['vision.css'],
     artwork: ['vision-*.webp'],
   },
-  [BLOOD_PATH_ID]: { load: () => import('./blood-game.js'), styles: shared },
+  [BLOOD_PATH_ID]: { load: () => import('./blood-game.js'), styles: shared, artwork: ['cover-blood.webp'] },
   [CIRCULATION_ID]: { load: () => import('./circulation-learning.js'), styles: ['circulation.css'], artwork: ['circulation.webp'] },
-  [DIGESTION_ID]: { load: () => import('./digestion-game.js'), styles: shared },
-  [OXYGEN_ID]: { load: () => import('./oxygen-game.js'), styles: shared },
+  [DIGESTION_ID]: { load: () => import('./digestion-game.js'), styles: shared, artwork: ['cover-digestion.webp'] },
+  [OXYGEN_ID]: { load: () => import('./oxygen-game.js'), styles: shared, artwork: ['cover-oxygen.webp'] },
   [DOSE_ID]: {
     load: () => import('./dose-game.js'),
     artwork: async () => {

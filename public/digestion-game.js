@@ -5,7 +5,16 @@ import { NUTRIENT_ENDINGS } from './digestion-finale.js';
 import { createDigestAudio } from './digestion-audio.js';
 import { moleculeIcon, answerIcon } from './digestion-presentation.js';
 import { learningPoint, rememberLearning } from './digestion-learning.js';
-import { routeButtons, gameToolbar, settingsDrawer } from './journey-ui.js';
+import {
+  routeButtons,
+  gameToolbar,
+  settingsDrawer,
+  statusBar,
+  icon,
+  journeyIntro,
+  journeyStart,
+  toggleIcon,
+} from './journey-ui.js';
 import {
   ENTRY_OPTIONS,
   anatomicalOptions,
@@ -27,7 +36,10 @@ import { createDigestionWorld } from './digestion-world.js';
 import { lockGameViewport } from './blood-viewport.js';
 import { esc } from './ui.js';
 import { BASIC_TEXT, UPTAKE_SECONDS } from './digestion-uptake.js';
-export function mountDigestion(root, { record, initialCharacter = 'stanley', resumeSaved = false, save, onCharacter }) {
+export function mountDigestion(
+  root,
+  { record, initialCharacter = 'stanley', resumeSaved = false, save, onCharacter },
+) {
   const data = migrateDigestion((record.digestion ??= { results: {} }));
   let run = data.active,
     world,
@@ -57,46 +69,24 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
   ambientSounds = preferences.ambient ?? true;
   effectSounds = preferences.effects ?? true;
   mapVisible = preferences.map ?? true;
-  root.innerHTML = `<section class="digestion-game blood3d"><canvas tabindex="0" aria-label="Fordøjelseskanalen og næringsstoffer i 3D. Træk for at kigge; brug piletaster, Tab og Enter til svar."></canvas>${gameToolbar(
+  root.innerHTML = `<section class="digestion-game blood3d journey-game"><canvas tabindex="0" aria-label="Fordøjelseskanalen og næringsstoffer i 3D. Træk for at kigge; brug piletaster, Tab og Enter til svar."></canvas><div class="cr-shade" aria-hidden="true"></div>${gameToolbar(
     {
-      back: '<a class="back" href="#/">← Tilbage til læringsstier</a>',
-      sound: `<button data-digest="sound" aria-pressed="${sound}">${sound ? 'Slå lyd fra' : 'Slå lyd til'}</button>`,
-      settings:
-        '<button data-digest="settings" aria-controls="digestion-settings" aria-expanded="false" aria-label="Spilindstillinger">⚙</button>',
-      menu: '<button data-digest="menu" aria-label="Vælg karakter">☰</button>',
+      back: `<a class="cr-back back" aria-label="Tilbage til læringsstier" href="#/">${icon('back')} Læringsstier</a>`,
+      sound: `<button data-digest="sound" aria-pressed="false">${icon('silent')}</button>`,
+      settings: `<button data-digest="settings" aria-label="Spilindstillinger" aria-controls="digestion-settings" aria-expanded="false">${icon('sliders')}</button>`,
+      menu: `<button data-digest="menu" aria-label="Vælg karakter">${icon('menu')}</button>`,
     },
-  )}${settingsDrawer('digestion-settings', `<button data-digest="settings-close" class="secondary">Luk indstillinger</button><button data-digest="pause" aria-pressed="false">Pause</button><section class="blood-audio" aria-label="Lydindstillinger"><label><input type="checkbox" data-setting="sound" ${sound ? 'checked' : ''}>Lyd</label><label class="blood-volume">Lydstyrke <output data-volume>${Math.round(volume * 100)}%</output><input type="range" min="0" max="1" step=".05" value="${volume}" data-setting="volume"></label><p>Originale, dæmpede miljø- og effektlyde. Ingen lydfiler hentes under spillet.</p><label><input type="checkbox" data-setting="ambient" ${ambientSounds ? 'checked' : ''}>Miljølyde</label><label><input type="checkbox" data-setting="effects" ${effectSounds ? 'checked' : ''}>Effektlyde</label><p data-digest-audio-status>Lyd starter efter dit klik.</p></section><label><input type="checkbox" data-setting="motion" ${motion ? 'checked' : ''}>Bevægelse</label><button data-digest="map" aria-expanded="${mapVisible}">Vis / skjul kropskort</button><button data-digest="center">◎ Centrér kamera</button><p>Træk eller swipe for at kigge rundt. Venstre/højre pil flytter fokus mellem svar; Enter vælger. Tasterne 1–3 kan også bruges.</p><p>Stiliseret undervisningsmodel. Molekyler og organer vises i forskellige skalaer.</p>`)}<div class="digest-hud blood3d-hud"></div><div class="digest-learning" hidden></div><aside class="digest-map" data-body-map ${mapVisible ? '' : 'hidden'}></aside><div class="blood3d-bottom"><p class="digest-product"></p><div class="blood-progress" role="progressbar" aria-label="Fremdrift gennem fordøjelseskanalen" aria-valuemin="1" aria-valuemax="15" aria-valuenow="1"><span></span></div><span data-progress-copy></span></div><div class="digest-panel"></div><p class="digest-save" role="status"></p></section>`;
+  )}${settingsDrawer('digestion-settings', `<button data-digest="settings-close" class="secondary">Luk indstillinger</button><button data-digest="pause" aria-pressed="false">Pause</button><section class="blood-audio" aria-label="Lydindstillinger"><label><input type="checkbox" data-setting="sound" ${sound ? 'checked' : ''}>Lyd</label><label class="blood-volume">Lydstyrke <output data-volume>${Math.round(volume * 100)}%</output><input type="range" min="0" max="1" step=".05" value="${volume}" data-setting="volume"></label><p>Originale, dæmpede miljø- og effektlyde. Ingen lydfiler hentes under spillet.</p><label><input type="checkbox" data-setting="ambient" ${ambientSounds ? 'checked' : ''}>Miljølyde</label><label><input type="checkbox" data-setting="effects" ${effectSounds ? 'checked' : ''}>Effektlyde</label><p data-digest-audio-status>Lyd starter efter dit klik.</p></section><label><input type="checkbox" data-setting="motion" ${motion ? 'checked' : ''}>Bevægelse</label><button data-digest="map" aria-expanded="${mapVisible}">Vis / skjul kropskort</button><button data-digest="center">Centrér kamera</button><p>Dobbelttryk i billedet for at se frem igen. På tastaturet kan du bruge W, A, S, D og Home.</p><p>Træk eller swipe for at kigge rundt. Venstre/højre pil flytter fokus mellem svar; Enter vælger. Tasterne 1–3 kan også bruges.</p><p>Stiliseret undervisningsmodel. Molekyler og organer vises i forskellige skalaer.</p>`)}<div class="cr-play"><div class="cr-status">
+      <div class="journey-score blood3d-bottom"></div>
+      <div class="cr-location"><div><div class="digest-hud"></div>
+      <div class="digest-learning" hidden></div></div>
+      <aside class="cr-map digest-map" data-body-map ${mapVisible ? '' : 'hidden'}></aside></div>
+      </div>
+      <div class="digest-panel cr-answers"></div></div><p class="digest-save" role="status"></p></section>`;
   root.querySelector('#digestion-settings').classList.add('digest-settings');
   const $ = (s) => root.querySelector(s),
     panel = $('.digest-panel');
-  const toolbarObserver = new ResizeObserver(() => {
-    root.style.setProperty('--digest-toolbar-height', $('.blood-game-bar').offsetHeight + 'px');
-    root.style.setProperty('--toolbar-end', $('.blood-game-bar').offsetHeight + 8 + 'px');
-    root.style.setProperty(
-      '--hud-end',
-      $('.digest-hud').offsetTop + $('.digest-hud').offsetHeight + 12 + 'px',
-    );
-    root.style.setProperty(
-      '--digest-info-bottom',
-      $('.digest-learning').offsetTop + $('.digest-learning').offsetHeight + 8 + 'px',
-    );
-  });
-  toolbarObserver.observe($('.blood-game-bar'));
-  toolbarObserver.observe($('.digest-hud'));
-  toolbarObserver.observe($('.digest-learning'));
-  const controlsObserver = new ResizeObserver(() =>
-    root.style.setProperty(
-      '--digest-controls-height',
-      Math.max(panel.offsetHeight + 16, ($('.digest-route-labels')?.offsetHeight || 0) + 30) + 'px',
-    ),
-  );
-  controlsObserver.observe(panel);
-  function measureMap() {
-    const height =
-      playing && mapVisible ? $('.blood-minimap')?.getBoundingClientRect().height || 0 : 0;
-    root.style.setProperty('--digest-map-height', Math.ceil(height) + 'px');
-  }
-  const mapObserver = new ResizeObserver(measureMap);
+  toggleIcon($('[data-digest=sound]'), sound);
   function readingOpen() {
     return !$('.digest-settings').hidden;
   }
@@ -129,7 +119,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
         : run?.product || 'polysaccharide';
     card.innerHTML =
       `${moleculeIcon(iconForm, assessment?.character ? CHARACTERS[assessment.character].name : currentMoleculeLabel() || 'Næringsstof')}` +
-      `<span class="digest-point ${p.error ? 'digest-feedback' : ''}" role="status"><strong class="digest-point-title">${esc(p.title)}</strong><span class="digest-explanation">${esc(p.short)}</span></span>`;
+      `<span class="digest-point ${p.error ? 'digest-feedback' : ''}" role="status"><strong class="digest-point-title" ${p.title === ROUTE[run?.index]?.danish ? 'hidden' : ''}>${esc(p.title)}</strong><span class="digest-explanation">${esc(p.short)}</span></span>`;
   }
   function residuePoint() {
     return {
@@ -167,9 +157,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
   root.addEventListener('keydown', unlockAudio, true);
   function captureCheckpoint() {
     if (run) {
-      clock?.tick(
-        playing && !userPaused && !document.hidden && !lifecycleSuspended && !readingOpen(),
-      );
+      clock?.tick(playing && !userPaused && !obscured() && !lifecycleSuspended && !readingOpen());
       const timeline = world?.timeline();
       if (
         timeline?.stage === ROUTE[run.index]?.id &&
@@ -187,6 +175,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     capture: captureCheckpoint,
     save: () => save({ retry: true }),
     onResult(ok) {
+      if (!disposed) $('.digest-save').hidden = ok;
       if (!disposed)
         $('.digest-save').innerHTML = ok
           ? 'Gemt'
@@ -210,12 +199,14 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
       playing = false;
       clock?.pause();
       cancel();
+      panel.className = 'digest-panel cr-answers';
       soundscape.pause(true);
       world?.pause(true);
     },
   });
+  const obscured = () => document.hidden && !root.querySelector('.journey-game[data-vr="active"]');
   function syncPause() {
-    const hold = userPaused || document.hidden || lifecycleSuspended || readingOpen();
+    const hold = userPaused || obscured() || lifecycleSuspended || readingOpen();
     if (hold) {
       clock?.pause();
     } else if (playing) clock?.resume();
@@ -233,6 +224,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     if (document.hidden) void store();
   };
   document.addEventListener('visibilitychange', visibility);
+  root.addEventListener('journey-view-change', visibility);
   const pagehide = () => {
     lifecycleSuspended = true;
     syncPause();
@@ -245,7 +237,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
   window.addEventListener('pagehide', pagehide);
   window.addEventListener('pageshow', pageshow);
   const checkpoint = setInterval(() => {
-    if (playing && !userPaused && !document.hidden && !lifecycleSuspended && !readingOpen())
+    if (playing && !userPaused && !obscured() && !lifecycleSuspended && !readingOpen())
       void store();
   }, CHECKPOINT_INTERVAL);
   function hud() {
@@ -256,17 +248,21 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     const s = ROUTE[run.index];
     $('.digest-map').innerHTML = renderDigestMap(run.index);
     $('.digest-map').style.visibility = playing ? 'visible' : 'hidden';
-    mapObserver.disconnect();
-    mapObserver.observe($('.blood-minimap'));
-    measureMap();
-    $('.digest-hud').innerHTML =
-      `<div class="blood-location"><strong class="blood3d-eyebrow">${esc(CHARACTERS[run.character].name)}</strong><h1>${esc(run.phase === 'entry' ? 'Ved mundhulens indgang' : (run.phase === 'arrival' ? 'På vej til ' : '') + s.danish + ' · ' + s.latin)}</h1><p class="blood-world-caption">${run.absorbed ? 'Du følger nu en ufordøjelig rest.' : s.id === 'epiglottis' ? 'Observationspunkt: føden passerer ikke gennem strubelåget.' : currentMoleculeLabel()}</p></div><div class="blood3d-top-controls"><span class="blood-lives" role="img" aria-label="${run.lives} af 2 liv tilbage">${'♥'.repeat(run.lives)}${'♡'.repeat(2 - run.lives)}</span></div>`;
-    $('.digest-product').textContent = currentMoleculeLabel();
-    $('.blood-progress').setAttribute('aria-valuenow', String(run.index + 1));
-    $('.blood-progress>span').style.width = ((run.index + 1) / ROUTE.length) * 100 + '%';
-    $('[data-progress-copy]').textContent = `${run.index + 1} / ${ROUTE.length}`;
+    const product = currentMoleculeLabel();
+    const name =
+      run.phase === 'entry'
+        ? 'Ved mundhulens indgang'
+        : (run.phase === 'arrival' ? 'På vej til ' : '') + s.danish;
+    $('.digest-hud').innerHTML = `<div class="cr-kicker digest-product">${esc(product)}</div>
+        <h1>${esc(name)}</h1>${run.phase !== 'entry' ? `<span class="digest-latin">${esc(s.latin)}</span>` : ''}
+        ${s.id === 'epiglottis' ? '<p>Føden passerer bag strubelåget.</p>' : ''}`;
+    $('.blood3d-bottom').innerHTML = statusBar(
+      CHARACTERS[run.character].name.split(' ').at(-1),
+      run.index + 1,
+      ROUTE.length,
+      run.lives,
+    );
   }
-
   function showScene(mode) {
     $('.digestion-game').classList.toggle('digest-finale', mode === 'finale');
     if (mode !== 'finale') panel.classList.remove('digest-result');
@@ -384,7 +380,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     playing = false;
     userPaused = false;
     panel.inert = false;
-    world?.pause(document.hidden);
+    world?.pause(obscured());
     soundscape.pause(true);
     assessment.cancel();
     cancel();
@@ -395,16 +391,9 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     $('.blood3d-bottom').hidden = true;
     panel.classList.remove('digest-active', 'digest-nav');
     panel.classList.remove('digest-compact');
-    panel.classList.add('digest-menu');
+    panel.className = 'digest-panel digest-menu cr-panel';
     renderLearning();
-    panel.innerHTML = `<h1>Fordøjelsens vilde rejse 4.0</h1><p>Fra første bid til sidste skyl · vælg dit næringsstof</p><div class="digest-characters">${Object.entries(
-      CHARACTERS,
-    )
-      .map(
-        ([id, c]) =>
-          `<button data-character="${id}" aria-pressed="${selected === id}"><strong>${esc(c.name)}</strong><span>${esc(c.description)}</span>${data.results[id] ? '<b>🏆 Gennemført · Sidste stop: porcelæn</b>' : ''}</button>`,
-      )
-      .join('')}</div>${Object.keys(data.results)
+    const extra = `${Object.keys(data.results)
       .map(
         (id) =>
           `<button data-exam-character="${id}">Tag sluttest: ${esc(CHARACTERS[id].name)}</button>`,
@@ -420,7 +409,27 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
       )
       .join(
         '',
-      )}<p>Find den anatomiske vej og oplev nedbrydning og absorption. To liv – aktuelle udfordringer kan altid genstartes.</p><button data-digest="start">Start rejsen →</button>${data.active && data.active.phase !== 'won' ? '<button data-digest="resume">Fortsæt gemt rejse</button>' : ''}${Object.keys(CHARACTERS).length === 3 && Object.keys(data.results).length === 3 ? '<p>🏆 FORDØJELSESMESTER – Du har overlevet både syre, enzymer og tyktarmens bakterier.</p>' : ''}`;
+      )}${Object.keys(data.results).length === 3 ? '<p>🏆 FORDØJELSESMESTER · Alle tre rejser gennemført</p>' : ''}`;
+    panel.innerHTML = journeyIntro({
+      game: 'digest',
+      title: 'Fordøjelsens',
+      highlight: 'vilde rejse',
+      intro:
+        'Følg et næringsstof fra første bid til optagelsen i tarmen og se, hvad der bliver tilbage.',
+      selected,
+      options: Object.entries(CHARACTERS).map(([id, c]) => ({
+        id,
+        name: { stanley: 'Stivelse', trine: 'Fedt', poul: 'Protein' }[id],
+        completed: !!data.results[id],
+        description: c.name + ' · ' + c.description,
+      })),
+      extra: extra ? '<div class="journey-extras">' + extra + '</div>' : '',
+      actions: journeyStart(
+        'digest',
+        data.active && data.active.phase !== 'won' && 'Fortsæt gemt rejse',
+      ),
+      hint: 'Træk for at kigge rundt · To liv',
+    });
   }
   function resume() {
     run = data.active;
@@ -429,7 +438,8 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     playing = true;
     soundscape.pause(false);
     $('.blood3d-bottom').hidden = false;
-    panel.classList.remove('digest-menu');
+    panel.classList.remove('digest-menu', 'cr-panel');
+    panel.classList.add('cr-answers');
     selected = run.character;
     restoringAnimation = true;
     if (
@@ -516,7 +526,8 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     } else arrival();
   }
   function start() {
-    panel.classList.remove('digest-menu');
+    panel.classList.remove('digest-menu', 'cr-panel');
+    panel.classList.add('cr-answers');
     run = newDigestion(selected);
     data.active = run;
     clock = activeClock(run);
@@ -548,7 +559,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     panel.append(feedbackNode);
     panel.insertAdjacentHTML(
       'beforeend',
-      `<div class="digest-route-labels blood3d-labels">${routeButtons(options, 'data-entry')}</div>`,
+      `<div class="digest-route-labels cr-options blood3d-labels">${routeButtons(options, 'data-entry')}</div>`,
     );
     panel.classList.add('digest-nav');
     void store();
@@ -624,7 +635,8 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
       return;
     }
     cancel();
-    panel.classList.remove('digest-menu');
+    panel.classList.remove('digest-menu', 'cr-panel');
+    panel.classList.add('cr-answers');
     const s = ROUTE[run.index];
     learn(learningPoint(run.character, s.id));
     if (s.automatic) {
@@ -682,7 +694,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     world?.labelChoices(options.map((o) => o.label));
     world?.configureChoices(options, task?.kind || 'anatomy');
     world?.learningState(run);
-    panel.innerHTML = `<p class="digest-eyebrow">${task ? `MOLEKYLEUDFORDRING · ${run.task + 1}/${BOSSES[run.character][s.id].length}` : 'FIND DEN ANATOMISKE VEJ'}</p><h2 tabindex="-1">${esc(task?.prompt || 'Hvad er næste anatomiske struktur?')}</h2>${task ? `<div class="digest-choices">${options.map((o, i) => `<button data-choice="${i}" class="digest-answer-${task.kind}" data-answer-kind="${task.kind}">${answerIcon(task, o.label)}<span><b>${i + 1}</b> ${esc(o.label)}</span></button>`).join('')}</div>` : `<div class="digest-route-labels blood3d-labels">${routeButtons(options, 'data-choice')}</div>`}`;
+    panel.innerHTML = `<p class="digest-eyebrow">${task ? `MOLEKYLEUDFORDRING · ${run.task + 1}/${BOSSES[run.character][s.id].length}` : 'FIND DEN ANATOMISKE VEJ'}</p><h2 tabindex="-1">${esc(task?.prompt || 'Hvad er næste anatomiske struktur?')}</h2>${task ? `<div class="digest-choices cr-options">${options.map((o, i) => `<button data-choice="${i}" class="digest-answer-${task.kind}" data-answer-kind="${task.kind}">${answerIcon(task, o.label)}<strong>${esc(o.label)}</strong></button>`).join('')}</div>` : `<div class="digest-route-labels cr-options blood3d-labels">${routeButtons(options, 'data-choice')}</div>`}`;
     bindChoiceFocus();
     focusQuestion();
   }
@@ -855,8 +867,9 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     world?.complete();
     clock?.pause();
     playing = false;
+    $('.blood3d-bottom').hidden = true;
+    $('.digest-hud').innerHTML = '';
     renderLearning();
-    measureMap();
     $('.digest-map').style.visibility = 'hidden';
     data.results[run.character] = structuredClone(run);
     if (!record.done.includes('digestion-' + run.character))
@@ -923,9 +936,6 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
       mapVisible = !map.hidden;
       persistSettings();
       map.innerHTML = renderDigestMap(run?.index || 0);
-      mapObserver.disconnect();
-      mapObserver.observe($('.blood-minimap'));
-      measureMap();
       b.setAttribute('aria-expanded', String(!map.hidden));
       return;
     }
@@ -1021,8 +1031,7 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
       map: mapVisible,
     };
     soundscape.configure({ enabled: sound, volume, ambient: ambientSounds, effects: effectSounds });
-    $('[data-digest=sound]').textContent = sound ? 'Slå lyd fra' : 'Slå lyd til';
-    $('[data-digest=sound]').setAttribute('aria-pressed', String(sound));
+    toggleIcon($('[data-digest=sound]'), sound);
     $('[data-volume]').textContent = Math.round(volume * 100) + '%';
     void store();
   }
@@ -1074,12 +1083,10 @@ export function mountDigestion(root, { record, initialCharacter = 'stanley', res
     cancel();
     clock?.pause();
     playing = false;
-    toolbarObserver.disconnect();
-    controlsObserver.disconnect();
-    mapObserver.disconnect();
 
     clearInterval(checkpoint);
     document.removeEventListener('visibilitychange', visibility);
+    root.removeEventListener('journey-view-change', visibility);
     window.removeEventListener('pagehide', pagehide);
     window.removeEventListener('pageshow', pageshow);
     world?.dispose();

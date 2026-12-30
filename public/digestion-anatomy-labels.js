@@ -45,7 +45,7 @@ export function createAnatomicalLabelLayer(canvas, onLayoutChange = () => {}) {
     onLayoutChange();
   });
   for (const element of canvas.parentElement.querySelectorAll(
-    '.blood-game-bar,.digest-hud,.digest-learning,.digest-map,.digest-panel,.digest-settings',
+    '.blood-game-bar,.cr-stats,.digest-hud,.digest-learning,.digest-map,.digest-panel,.blood-drawer',
   ))
     observer.observe(element);
   const visible = (o) => {
@@ -99,7 +99,7 @@ export function createAnatomicalLabelLayer(canvas, onLayoutChange = () => {}) {
       lastSize = size;
       exclusions = [
         ...canvas.parentElement.querySelectorAll(
-          '.blood-game-bar,.digest-hud,.digest-learning,.digest-map,.digest-panel,.digest-settings:not([hidden])',
+          '.blood-game-bar,.cr-stats,.digest-hud,.digest-learning,.digest-map,.digest-panel,.blood-drawer:not([hidden])',
         ),
       ]
         .filter((el) => !el.hidden && getComputedStyle(el).visibility !== 'hidden')

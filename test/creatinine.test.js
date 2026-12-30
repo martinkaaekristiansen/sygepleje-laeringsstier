@@ -12,11 +12,12 @@ import {
 } from '../public/journey-engine.js';
 import {
   creatinineMolecule,
-  nephron,
-  urinaryTract,
-  filter,
+  renalLumen,
+  renalPath,
+  routePoint,
   toilet,
 } from '../public/creatinine-anatomy.js';
+import { Raycaster, Vector3 } from '../public/three.module.min.js';
 import { shotSequence } from '../public/creatinine-world.js';
 import { createBloodCircuit } from '../public/blood-circuit.js';
 
@@ -49,16 +50,30 @@ test('one enlarged creatinine molecule contains C4H7N3O and follows continuous r
     if (element) counts[element] = (counts[element] || 0) + 1;
   });
   assert.deepEqual(counts, { C: 4, H: 7, N: 3, O: 1 });
-  const anatomy = [nephron(), filter(), urinaryTract(), toilet()];
-  const paths = Object.assign({}, ...anatomy.map((o) => o.paths));
-  for (const model of anatomy) model.update(0.2, 0, 0.4, 0.7);
-  for (const id of [...renalOrder, 'filter', 'toilet']) assert.ok(paths[id].getLength() > 0);
-  for (const ids of [
-    ['capsule', 'proximal', 'loop', 'distal', 'collecting'],
-    ['papilla', 'calyx', 'pelvis', 'ureter', 'bladder', 'urethra'],
-  ]) {
-    for (let i = 1; i < ids.length; i++)
-      assert.ok(paths[ids[i - 1]].getPointAt(1).distanceTo(paths[ids[i]].getPointAt(0)) < 1e-5);
+  const anatomy = renalLumen(),
+    bowl = toilet();
+  assert.ok(bowl.paths.toilet.getLength() > 0);
+  let distance = 0;
+  for (const id of [...renalOrder.slice(0, 3), 'filter', ...renalOrder.slice(3)]) {
+    const part = renalPath[id];
+    assert.equal(part.start, distance);
+    for (let i = 0; i < 5; i++) {
+      const s = part.start + (part.size * i) / 5;
+      anatomy.update(s, 0.2);
+      assert.equal(routePoint(s).z, -s);
+    }
+    // Check enclosure at each stop even when the learner turns sideways.
+    const eye = routePoint(part.start + part.size * 0.5);
+    anatomy.update(-eye.z, 0);
+    anatomy.root.updateMatrixWorld(true);
+    const walls = anatomy.root.children.filter((c) => c.visible && c.material?.bumpMap);
+    for (let i = 0; i < 8; i++) {
+      const angle = (Math.PI * i) / 4;
+      const ray = new Raycaster(eye, new Vector3(Math.cos(angle), Math.sin(angle), 0), 0, 12);
+      const hit = ray.intersectObjects(walls, false)[0];
+      assert.ok(hit && hit.distance > 0.35, id + ' missing wall at ' + i);
+    }
+    distance = part.end;
   }
 });
 for (const route of Object.values(CREATININE_LEVELS))

@@ -1,4 +1,27 @@
-#creatinine-root {
+html.blood-viewport-active,
+.blood-viewport-active body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.blood-viewport-active body {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+}
+.creatinine-game {
+  --cover: url('./creatinine-intro.webp');
+}
+.blood-game {
+  --cover: url('./cover-blood.webp');
+}
+.digestion-game {
+  --cover: url('./cover-digestion.webp');
+}
+.oxygen-game {
+  --cover: url('./cover-oxygen.webp');
+}
+:is(#creatinine-root, #blood-root, #oxygen-root, #digestion-root) {
   position: fixed;
   z-index: 1000;
   inset: var(--game-top, 0px) 0 auto;
@@ -15,27 +38,27 @@
   --bottom: max(20px, env(safe-area-inset-bottom));
   font: 1rem/1.45 var(--catalog-font);
 }
-#creatinine-root [hidden] {
+:is(#creatinine-root, #blood-root, #oxygen-root, #digestion-root) [hidden] {
   display: none !important;
 }
-.creatinine-game {
+.journey-game {
   position: relative;
   isolation: isolate;
   height: 100%;
   overflow: hidden;
   background: radial-gradient(ellipse at 47% 38%, #24606d 0%, #123b4c 39%, #041f2d 80%);
 }
-.creatinine-game h1,
-.creatinine-game h2,
-.creatinine-game p {
+.journey-game h1,
+.journey-game h2,
+.journey-game p {
   color: inherit;
   margin: 0;
 }
-.creatinine-game h1:focus {
+.journey-game h1:focus {
   outline: none;
 }
-.creatinine-game button,
-.creatinine-game .cr-back {
+.journey-game button,
+.journey-game .cr-back {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -76,7 +99,7 @@
   gap: 4px;
 }
 .cr-bar :is(button, .cr-back):hover,
-.creatinine-game .cr-secondary:hover {
+.journey-game .cr-secondary:hover {
   background: #215262;
 }
 .cr-scenery,
@@ -92,7 +115,6 @@
 .cr-scenery {
   pointer-events: none;
 }
-.creatinine-game:not([data-blood='true']) .cr-blood,
 .cr-fallback canvas {
   visibility: hidden;
 }
@@ -114,6 +136,7 @@
   align-items: safe center;
   padding: calc(65px + var(--top)) max(6vw, env(safe-area-inset-left)) var(--bottom);
 }
+:is(.blood-menu, .digest-menu, .oxygen-menu).cr-panel,
 [data-mode='menu'] .cr-panel,
 [data-mode='lost'] .cr-panel {
   background:
@@ -125,7 +148,7 @@
       #031b2327 60%,
       transparent 83%
     ),
-    url('./creatinine-intro.webp') right 40% center/cover no-repeat,
+    var(--cover) right 40% center/cover no-repeat,
     #031b23;
   background-position:
     center,
@@ -181,7 +204,7 @@
   display: flex;
   gap: 9px;
 }
-.cr-levels label {
+.cr-levels :is(label, button) {
   margin: 0;
   font-size: 1rem;
   cursor: pointer;
@@ -205,6 +228,7 @@
   border-radius: 12px;
   font-weight: 650;
 }
+.cr-levels button[aria-pressed='true'] span,
 .cr-levels input:checked + span {
   background: #164a4e;
   border-color: var(--mint);
@@ -215,7 +239,7 @@
   outline: 3px solid var(--gold);
   outline-offset: 3px;
 }
-.cr-levels label:hover span {
+.cr-levels :is(label, button):hover span {
   border-color: var(--mint);
 }
 .cr-intro .cr-level-info,
@@ -230,17 +254,17 @@
   gap: 12px;
   margin-top: clamp(20px, 3.8vh, 38px);
 }
-.creatinine-game .cr-primary {
+.journey-game .cr-primary {
   background: var(--gold);
   color: #08242e;
   min-height: 56px;
   padding: 15px 28px;
   font-size: 1.125rem;
 }
-.creatinine-game .cr-primary:hover {
+.journey-game .cr-primary:hover {
   background: #ffed9c;
 }
-.creatinine-game .cr-secondary {
+.journey-game .cr-secondary {
   border: 1px solid #b1dbde8c;
   background: #0a2b36;
 }
@@ -348,13 +372,13 @@
   gap: 14px;
   align-items: center;
 }
-.cr-answers p {
+.cr-answers > :is(p, h2) {
   font-weight: 650;
   text-shadow: 0 1px 5px #000;
   font-size: clamp(1.02rem, 1.7vw, 1.36rem);
   text-wrap: balance;
 }
-.cr-answers > :empty {
+.cr-answers > :empty:not(button) {
   display: none;
 }
 .cr-options {
@@ -373,7 +397,7 @@
   overflow-wrap: anywhere;
   line-height: 1.24;
 }
-.cr-options button span {
+.cr-options button > span:has(svg) {
   display: grid;
   place-items: center;
   flex: none;
@@ -444,7 +468,7 @@
 [data-mode='won'] .cr-world {
   transform: translateY(-10%);
 }
-.creatinine-game dialog {
+.journey-game dialog {
   background: #082c37;
   color: white;
   width: min(410px, 92vw);
@@ -454,19 +478,19 @@
   border: 1px solid #9eddd68c;
   border-radius: 24px;
 }
-.creatinine-game dialog::backdrop {
+.journey-game dialog::backdrop {
   background: #041822b5;
   backdrop-filter: blur(6px);
 }
-.creatinine-game dialog p {
+.journey-game dialog p {
   margin: 12px 0;
   color: var(--light);
 }
-.creatinine-game dialog > button {
+.journey-game dialog > button {
   width: 100%;
   margin: 7px 0;
 }
-.creatinine-game summary {
+.journey-game summary {
   cursor: pointer;
   padding: 12px 0;
 }
@@ -538,13 +562,14 @@
     min-height: 66px;
     hyphens: auto;
   }
-  .cr-options button span {
+  .cr-options button > span:has(svg) {
     display: none;
   }
   .cr-intro,
   .cr-result {
     max-width: 100%;
   }
+  :is(.blood-menu, .digest-menu, .oxygen-menu).cr-panel,
   [data-mode='menu'] .cr-panel,
   [data-mode='lost'] .cr-panel {
     padding: calc(62px + var(--top)) 6vw var(--bottom);
@@ -552,7 +577,7 @@
     align-items: safe flex-end;
     background:
       linear-gradient(0deg, #031b23 0%, #031b23 43%, #031b23de 59%, #031b2359 79%, #031b231a 99%),
-      url('./creatinine-intro.webp') 56% top/auto max(54vh, 60vw) no-repeat,
+      var(--cover) 56% top/auto max(54vh, 60vw) no-repeat,
       #031b23;
   }
   .cr-intro {
@@ -578,7 +603,7 @@
   .cr-levels {
     gap: 7px;
   }
-  .cr-levels label {
+  .cr-levels :is(label, button) {
     flex: 1;
   }
   .cr-levels span {
@@ -605,7 +630,7 @@
 }
 @media (max-width: 430px) {
   .cr-options button {
-    font-size: 0.98rem;
+    font-size: 1rem;
   }
   .cr-location .cr-map {
     width: 58px;
@@ -663,7 +688,7 @@
   }
 }
 @media (max-height: 525px) and (orientation: landscape) {
-  #creatinine-root {
+  :is(#creatinine-root, #blood-root, #oxygen-root, #digestion-root) {
     --space: 12px;
     --top: 5px;
     --bottom: 9px;

@@ -14,6 +14,12 @@ Efter den første klargøring med internet virker forsiden, semesterfiltrene og 
 
 [Arkitektur, build, test og rollback](docs/pwa-architecture.md)
 
+## Kig rundt i de fire 3D-rejser
+
+Blodcellens rejse, Iltens rejse, Fordøjelsens vilde rejse og Kreatininets rejse har samme betjening. Træk i 3D-billedet med en finger eller musen. Du kan også bruge W, A, S og D. Dobbelttryk, dobbeltklik eller brug Home for at se frem igen.
+
+Åbn spillet via HTTPS i en browser med WebXR og et kompatibelt headset. Start rejsen og tryk på brilleikonet **Start VR**. Se dig omkring ved at dreje hovedet. Peg på et svar og vælg det med controlleren eller håndsporing. Uden en tilsluttet controller eller håndsporing kan du holde markøren på svaret i knap to sekunder. Vælg **Afslut VR** for at fortsætte på skærmen.
+
 ## Indhold og funktioner
 
 - **2. semester · Kreatininets rejse** ligger under Anatomi og fysiologi. Følg et molekyle fra blodplasmaet i en muskelkapillær gennem kredsløbet, nyrens filter og urinvejene til toilettet. [Rute, betjening og test](docs/kreatininets-rejse.md).

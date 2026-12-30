@@ -27,13 +27,19 @@ export function createExamController({
     disposed = false;
   function drawExam() {
     information(false);
-    panel.classList.remove('digest-active', 'digest-nav', 'digest-menu', 'digest-result');
-    panel.classList.add('digest-compact');
+    panel.classList.remove(
+      'cr-panel',
+      'digest-active',
+      'digest-nav',
+      'digest-menu',
+      'digest-result',
+    );
+    panel.classList.add('digest-compact', 'cr-answers');
     const index = exam.review ? exam.review.indices[exam.review.cursor] : exam.answers.length;
     const q = questions(exam.character, exam.questionIds)[index];
     if (!q) return;
     const choices = shuffled(q.options.map((text, i) => ({ text, i })));
-    panel.innerHTML = `<h2> ${exam.review ? 'Repetition' : 'Afsluttende test'} · ${exam.review ? exam.review.cursor + 1 : index + 1}/${exam.review ? exam.review.indices.length : 5}</h2>${exam.curriculumAdapted ? '<p>Opdaterede grundspørgsmål. Dit tidligere testresultat er bevaret.</p>' : ''}<p class="digest-exam-question">${esc(q.prompt)}</p><div class="digest-choices">${choices.map((o) => `<button data-exam-answer="${o.i}">${esc(o.text)}</button>`).join('')}</div>`;
+    panel.innerHTML = `<h2> ${exam.review ? 'Repetition' : 'Afsluttende test'} · ${exam.review ? exam.review.cursor + 1 : index + 1}/${exam.review ? exam.review.indices.length : 5}</h2>${exam.curriculumAdapted ? '<p>Opdaterede grundspørgsmål. Dit tidligere testresultat er bevaret.</p>' : ''}<p class="digest-exam-question">${esc(q.prompt)}</p><div class="digest-choices cr-options">${choices.map((o) => `<button data-exam-answer="${o.i}">${esc(o.text)}</button>`).join('')}</div>`;
     focusQuestion();
   }
   function showAssessmentResult(result) {
