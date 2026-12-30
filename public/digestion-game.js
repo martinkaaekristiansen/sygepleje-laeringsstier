@@ -1073,7 +1073,11 @@ export function mountDigestion(
     if (resumeSaved && data.active && data.active.phase !== 'won') resume();
     else menu();
   } catch {
-    root.querySelectorAll('.blood-game-bar button').forEach((b) => (b.disabled = true));
+    $('.cr-tools').hidden = true;
+    $('.cr-status').hidden = true;
+    panel.className = 'digest-panel digest-result';
+    panel.hidden = false;
+    panel.inert = false;
     panel.innerHTML =
       '<h1>3D kunne ikke vises</h1><p>Spillet kræver WebGL 2. Prøv en nyere browser med hardwareacceleration.</p><a href="#/sti/find-vej-kredsloeb/circulation-order">Åbn kredsløbsøvelser uden 3D</a>';
   }
