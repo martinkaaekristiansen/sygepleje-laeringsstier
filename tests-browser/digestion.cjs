@@ -402,7 +402,7 @@ const base = process.env.APP_URL || 'http://127.0.0.1:3001/sygepleje-laeringssti
         await page.setViewportSize(v);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
-      await page.getByRole('link', { name: '← Tilbage til læringsstier' }).click();
+      await page.getByRole('link', { name: 'Tilbage til læringsstier', exact: true }).click();
       await page.locator('#digestion-root').waitFor({ state: 'detached' });
       assert.equal(await page.locator('#digestion-root').count(), 0);
       await page.close();

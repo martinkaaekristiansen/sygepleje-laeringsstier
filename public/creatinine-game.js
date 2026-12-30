@@ -20,6 +20,7 @@ import {
   routeButtons,
   icon,
   livesHTML,
+  journeyBack,
   journeyIntro,
   journeyStart,
 } from './journey-ui.js';
@@ -128,7 +129,7 @@ export function mountCreatinine(
   const still = () => quick || motion.matches;
   const $ = (selector) => root.querySelector(selector);
   const audio = createJourneyAudio();
-  const home = `<a href="${esc(homeHref)}" class="cr-back">${icon('back')} Læringsstier</a>`;
+  const home = journeyBack(homeHref);
   root.innerHTML = `<section class="creatinine-game journey-game" aria-label="Kreatininets rejse">
     <div class="cr-scenery"><canvas class="cr-blood cr-world" tabindex="0" aria-label="Kreatininets rejse i 3D. Træk for at kigge rundt."></canvas>
       <div class="cr-shade"></div>

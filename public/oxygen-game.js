@@ -20,6 +20,7 @@ import {
   settingsDrawer,
   statusBar,
   icon,
+  journeyBack,
   journeyIntro,
   journeyStart,
   toggleIcon,
@@ -90,7 +91,7 @@ export function mountOxygen(
     $ = (selector) => root.querySelector(selector);
   root.innerHTML = `<section class="oxygen-game blood3d journey-game"><canvas tabindex="0" aria-label="Iltens rejse i 3D. Træk eller swipe for at kigge. Brug svarenes knapper til at vælge."></canvas><div class="cr-shade" aria-hidden="true"></div>${gameToolbar(
     {
-      back: `<a class="cr-back back" aria-label="Tilbage til læringsstier" href="#/">${icon('back')} Læringsstier</a>`,
+      back: journeyBack('#/'),
       sound: `<button data-oxygen="pause" hidden aria-pressed="false">Pause</button><button data-oxygen="sound" aria-pressed="false">${icon('silent')}</button>`,
       settings: `<button data-oxygen="settings" aria-label="Spilindstillinger" aria-controls="oxygen-settings" aria-expanded="false">${icon('sliders')}</button>`,
       menu: `<button data-oxygen="menu" aria-label="Vælg niveau">${icon('menu')}</button>`,

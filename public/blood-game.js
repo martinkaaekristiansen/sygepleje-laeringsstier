@@ -4,6 +4,7 @@ import {
   settingsDrawer,
   statusBar,
   icon,
+  journeyBack,
   journeyIntro,
   journeyStart,
   toggleIcon,
@@ -92,7 +93,7 @@ export function mountBloodGame(
         '',
       )}</fieldset></div><div class="blood-audio-caption"><span data-audio-status role="status">${esc(audio.status())}</span><button class="text-button" data-audio-retry>Prøv lyd igen</button><details><summary>Om lydmodellen</summary><p>Original syntese med S1–S2-hjertelyde ved 70 slag/min og blød respiration ved 14 åndedrag/min. Lydstyrken illustrerer nærhed til hjertet og lungerne. Blodstrømmen er stiliseret. Det er en pædagogisk simulation, ikke sådan en erytrocyt fysisk ville høre inde i kroppen; normalt laminart blodflow er ikke nødvendigvis hørbart.</p></details></div><p data-audio-save role="status" ${audioSaved ? 'hidden' : ''}>Lydindstillingen virker nu, men kunne ikke gemmes på enheden.</p></section>`;
   }
-  root.innerHTML = `<section class="blood-game journey-game">${gameToolbar({ back: `<button class="cr-back back" data-blood="exit">${icon('back')} Læringsstier</button>`, sound: `<button data-audio-toggle aria-pressed="${audio.settings.enabled}">${audio.settings.enabled ? 'Slå lyd fra' : 'Slå lyd til'}</button>`, settings: `<button data-panel-toggle aria-controls="blood-settings" aria-expanded="false" aria-label="Spilindstillinger">${icon('sliders')}</button>`, menu: `<button data-footer-menu data-blood="menu" aria-label="Vælg sværhedsgrad">${icon('menu')}</button>` })}<div class="blood-save-error" role="alert" hidden></div>${settingsDrawer('blood-settings', `<button data-panel-close class="secondary">Luk indstillinger</button><button class="secondary" data-blood="motion" aria-pressed="false">Pause bevægelse</button><button class="secondary" data-journey-center>Centrér kamera</button><p>Træk for at kigge rundt. Dobbelttryk for at se frem igen. På tastaturet kan du bruge W, A, S, D og Home.</p>${audioPanel()}`)}<div class="blood3d blood-play">
+  root.innerHTML = `<section class="blood-game journey-game">${gameToolbar({ back: journeyBack(), sound: `<button data-audio-toggle aria-pressed="${audio.settings.enabled}">${audio.settings.enabled ? 'Slå lyd fra' : 'Slå lyd til'}</button>`, settings: `<button data-panel-toggle aria-controls="blood-settings" aria-expanded="false" aria-label="Spilindstillinger">${icon('sliders')}</button>`, menu: `<button data-footer-menu data-blood="menu" aria-label="Vælg sværhedsgrad">${icon('menu')}</button>` })}<div class="blood-save-error" role="alert" hidden></div>${settingsDrawer('blood-settings', `<button data-panel-close class="secondary">Luk indstillinger</button><button class="secondary" data-blood="motion" aria-pressed="false">Pause bevægelse</button><button class="secondary" data-journey-center>Centrér kamera</button><p>Træk for at kigge rundt. Dobbelttryk for at se frem igen. På tastaturet kan du bruge W, A, S, D og Home.</p>${audioPanel()}`)}<div class="blood3d blood-play">
  <div class="blood-world blood3d-viewport">
  <canvas class="blood3d-canvas" tabindex="0" aria-label="Blodbanen i 3D. Træk for at kigge. Brug piletaster og Enter til svar."></canvas><div class="cr-shade" aria-hidden="true"></div>
  <div class="cr-play">

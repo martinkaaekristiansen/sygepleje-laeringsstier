@@ -11,6 +11,7 @@ import {
   settingsDrawer,
   statusBar,
   icon,
+  journeyBack,
   journeyIntro,
   journeyStart,
   toggleIcon,
@@ -71,7 +72,7 @@ export function mountDigestion(
   mapVisible = preferences.map ?? true;
   root.innerHTML = `<section class="digestion-game blood3d journey-game"><canvas tabindex="0" aria-label="Fordøjelseskanalen og næringsstoffer i 3D. Træk for at kigge; brug piletaster, Tab og Enter til svar."></canvas><div class="cr-shade" aria-hidden="true"></div>${gameToolbar(
     {
-      back: `<a class="cr-back back" aria-label="Tilbage til læringsstier" href="#/">${icon('back')} Læringsstier</a>`,
+      back: journeyBack('#/'),
       sound: `<button data-digest="sound" aria-pressed="false">${icon('silent')}</button>`,
       settings: `<button data-digest="settings" aria-label="Spilindstillinger" aria-controls="digestion-settings" aria-expanded="false">${icon('sliders')}</button>`,
       menu: `<button data-digest="menu" aria-label="Vælg karakter">${icon('menu')}</button>`,

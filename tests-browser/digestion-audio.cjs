@@ -159,7 +159,7 @@ const base = process.env.APP_URL || 'http://127.0.0.1:3001/sygepleje-laeringssti
       assert.ok(wrongTrachea);
       assert.equal(profiles.size, 8);
       assert.equal(await p.evaluate(() => __contexts.length), 1);
-      await p.getByRole('link', { name: '← Tilbage til læringsstier' }).click();
+      await p.getByRole('link', { name: 'Tilbage til læringsstier', exact: true }).click();
       await p.locator('#digestion-root').waitFor({ state: 'detached' });
       await p.waitForFunction(() => __contexts[0].state === 'closed');
       await p.close();

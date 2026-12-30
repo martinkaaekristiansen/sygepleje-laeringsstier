@@ -35,6 +35,16 @@ export function livesHTML(n) {
     .map((i) => `<span class="${i > n ? 'cr-empty' : ''}">${icon('heart')}</span>`)
     .join('');
 }
+// The back label stays available on narrow screens that only show the icon.
+// The blood game saves before navigating, so it handles its own exit action.
+export function journeyBack(href) {
+  const label = 'class="cr-back back" aria-label="Tilbage til læringsstier"';
+  const content = icon('back') + ' Læringsstier';
+  return href
+    ? `<a ${label} href="${esc(href)}">${content}</a>`
+    : `<button ${label} data-blood="exit">${content}</button>`;
+}
+
 export function gameToolbar({ back, sound, settings, menu }) {
   return `<div class="cr-bar blood-game-bar" aria-label="Spilbetjening">${back}<div class="cr-tools">${sound}${settings}<div class="blood-foot">${menu}</div></div></div>`;
 }
