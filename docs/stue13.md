@@ -16,21 +16,22 @@ Gennemførelse er formativ. Gennemgå scenariet med en klinisk underviser, og f�
 
 ## Til underviseren · spor i rummet
 
-Efter akutkaldet kan den studerende samle ni fund i forskellig rækkefølge. De skal kombineres med observationer og faglig viden. Intet fund kan bruges op. Her er en mulig vej gennem stuen.
+Efter akutkaldet kan den studerende samle op til ni fund i forskellig rækkefølge. Donorkortet er en frivillig hjælp. Intet fund kan bruges op. Her er en mulig vej gennem stuen.
 
 | Sted | Fund og sammenhæng |
 | --- | --- |
 | Seng og fodende | Se til Anna, tjek ID, følg slangen under lagenet, og vend journalarket. Sammenhold de to drænmålinger. |
-| Rød øvevogn | Åbn SIM-skuffen med ændringen i ml. Tag øveampullen. Undersøg også skuffe 03 og 05 for at finde en folie og en nøgle. Skuffe 02 og 04 indeholder almindelige forsyninger. |
+| Rød øvevogn | Åbn SIM-skuffen med ændringen i ml. Tag øveampullen. Undersøg også skuffe 03 og 05 for at finde en folie og en nøgle. Skuffe 02 indeholder øvesprøjter. Skuffe 04 har en separat lås. |
 | Ved papirkurven | Fold sedlen på gulvet ud. Brug formlerne sammen med ampullens etiket og ordinationen på RX-terminalen. |
 | Højre væg | Gem et billede af plakaten ved gardinet. Sammenlign senere de tre prøvefelter med illustrationerne og tabellen. |
 | Arbejdsbordet bag dig | Åbn K7 med nøglen. Tag det forseglede øverør med Annas trænings-ID. Læg folien på lyskassen, og find den isotone reference. |
 | Ved væguret | Undersøg figuren med blodtab og blodtryk. Genskab årsagskæden på patientmonitoren. |
 | Væskestativ | Brug billedet fra lyskassen til at forudsige vandets bevægelse i tre saltopløsninger. |
-| Blodbank | Sammenhold prøve og armbånd. Aflæs prøven med plakaten. Find donorkortet på indersiden af den venstre blå låge. Den højre låge indeholder tape. Sortér de mulige erytrocyttyper. |
+| Blodbank | Sammenhold prøve og armbånd. Aflæs prøven med plakaten. Blodbanken bekræfter typen, og svaret gemmes i vagtloggen. Donorkortet sidder på indersiden af den venstre blå låge. Den højre låge indeholder tape. |
+| Skuffe 04 | Indstil AB0 og RhD på låsen til Annas bekræftede type, A−. Vælg én af otte øveposer med erytrocytter, og kontrollér valget. Ved fejl henviser spillet til et spor i stuen eller til donorkortet under **Fund**, hvis kortet allerede er samlet op. |
 | Dør | Sammenlign følgesedlen med oplysningerne fra armbåndet i vagtloggen. Stop ved en uoverensstemmelse. |
 
-Prøverør, ampul, kodelås og formelseddel er rekvisitter i en undervisningssimulation. Brug aldrig en løs seddel som grundlag for klinisk medicinhåndtering. En ægte blodprøve skal tages, mærkes, transporteres og analyseres efter gældende instrukser.
+Prøverør, ampul, kodelås, formelseddel og blodposer er rekvisitter i en undervisningssimulation. Rigtige blodkomponenter opbevares og udleveres efter blodbankens instrukser. Brug aldrig en løs seddel som grundlag for klinisk medicinhåndtering. En ægte blodprøve skal tages, mærkes, transporteres og analyseres efter gældende instrukser.
 
 ## Faglig nøgle og debriefing
 
@@ -39,7 +40,7 @@ Prøverør, ampul, kodelås og formelseddel er rekvisitter i en undervisningssim
 - Ved fastholdt puls og karmodstand giver faldende blodvolumen lavere venøst tilbageløb, lavere slagvolumen og faldende minutvolumen. Det får middelblodtrykket til at falde i denne model. Takykardi kan i praksis delvist kompensere. Diskutér, hvordan saturation kan være høj, selv om ilttilbuddet til vævene er utilstrækkeligt.
 - Ordinationen gælder den fiktive patient med alvorlig postoperativ blødning. 1 g tranexamsyre ved 100 mg/ml svarer til 10 ml. Med den angivne maksimale IV-hastighed på 1 ml/min tager indgiften mindst 10 minutter. Drøft antifibrinolytisk virkning, nyrefunktion, kontraindikationer, risiko ved forkert administrationsvej og hypotension ved hurtig indgift. Ingen generel anbefaling om at give stoffet ved alle blødninger.
 - Ved 0,45 %, 0,9 % og 3 % NaCl viser modellen henholdsvis nettoindstrømning, ligevægt og nettoudstrømning af vand i erytrocytter. Tegningerne viser retningen, ikke de faktiske volumenændringer. Tal om det ekstracellulære rum, revurdering og begrænset brug af krystalloid ved alvorlig blødning.
-- Agglutination ved anti-A alene er forenelig med A RhD-negativ i den forenklede forlæns typning. Ved almindeligt AB0/RhD-match af erytrocytter vælges A− og 0−. Blodbanken bekræfter type og forligelighed. Typningen er ikke en selvstændig prøve ved sengen. Der kan gælde særlige nødprocedurer.
+- Agglutination ved anti-A alene er forenelig med A RhD-negativ i den forenklede forlæns typning. Ved valg af erytrocytter er A− typeidentisk. Også 0− er forligelig i den forenklede AB0/RhD-model. Begge valg godkendes enkeltvis. Blodbanken bekræfter type og forligelighed. Typningen er ikke en selvstændig prøve ved sengen. Der kan gælde særlige nødprocedurer.
 - Ved forskellen mellem SIM-713 og SIM-731 tilbageholdes komponenten, og blodbanken kontaktes. Simuleret ID bruges i stedet for CPR. Kontrollér i praksis patient, følgeseddel og blodkomponent hos patienten umiddelbart før opsætning efter lokal instruks. Inddrag patienten aktivt, hvis muligt. Drøft ISBAR til operationsholdet, fortsat revurdering og forebyggelse af forveksling.
 
 ## Kilder anvendt til spillets indhold

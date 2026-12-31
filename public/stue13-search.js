@@ -21,13 +21,20 @@ export function drawSearch(key, s, opts, ui) {
       const y = 162 + j * 67;
       const [tag, item] = storage[id];
       const checked = item ? has(s, item) : s.searched.includes(id);
-      const locked = id === 'sim' && !has(s, 'lock');
+      const locked = (id === 'sim' && !has(s, 'lock')) || (id === 'four' && !s.unlocked);
       const g = c.createLinearGradient(0, y, 0, y + 60);
       g.addColorStop(0, '#bf4251');
       g.addColorStop(1, '#752433');
       rect(33, y, 358, 60, g, 6, '#dd616c');
       rect(45, y + 15, 55, 30, '#f3eadc', 2);
-      text(tag, 72, y + 31, 17, ink, true, true);
+      text(tag, id === 'four' ? 62 : 72, y + 31, 17, ink, true, true);
+      if (id === 'four') {
+        c.beginPath();
+        c.moveTo(85, y + 21);
+        c.bezierCurveTo(62, y + 48, 108, y + 48, 85, y + 21);
+        c.fillStyle = '#a42b40';
+        c.fill();
+      }
       rect(117, y + 24, 186, 20, '#641c27', 5);
       rect(116, y + 18, 188, 15, '#96a5ab', 4);
       rect(116, y + 17, 188, 7, '#e5e9e9', 3);
@@ -39,7 +46,10 @@ export function drawSearch(key, s, opts, ui) {
       } else if (checked) text('✓', 348, y + 30, 24, mint, true, true);
       hit(
         'open-' + id,
-        'Skuffe ' + tag + (checked ? ' gennemset' : locked ? ' låst' : ''),
+        'Skuffe ' +
+          tag +
+          (id === 'four' ? ' med dråbe' : '') +
+          (checked ? ' gennemset' : locked ? ' låst' : ''),
         33,
         y,
         358,

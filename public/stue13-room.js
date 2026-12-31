@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import { kit, batch, paint } from './stue13-model.js';
 import { workbench } from './stue13-store.js';
-import { drawers, storage, vitals } from './stue13-engine.js';
+import { drawers, storage, units, vitals } from './stue13-engine.js';
 import { bedside } from './stue13-bed.js';
 
 export function buildRoom(root) {
@@ -289,6 +289,21 @@ export function buildRoom(root) {
       box(contents, '#efa84d', 0.045, -0.034, 0.112, 0.197, 0.021, 0.028);
       for (let i = 0; i < 3; i++)
         box(contents, '#efa84d', 0.064 + i * 0.034, -0.034, 0.087, 0.018, 0.021, 0.06);
+    } else if (id === 'four') {
+      // The physical tray and the inspection panel show the same eight units.
+      for (const [index, type] of units.entries()) {
+        const x = ((index % 4) - 1.5) * 0.181,
+          z = Math.floor(index / 4) * 0.205 - 0.053;
+        box(contents, '#d7e4dc', x, -0.022, z, 0.147, 0.044, 0.175, 0.017);
+        box(contents, '#97192e', x, -0.005, z, 0.137, 0.037, 0.164, 0.015);
+        label(contents, type, x, 0.015, z, 0.099, 0.071, '#fff6e6', '#171e28', true).rotation.x =
+          -Math.PI / 2;
+        for (const offset of [-0.03, 0.03])
+          post(contents, ivory, x + offset, -0.009, z - 0.093, 0.012, 0.028).rotation.x =
+            Math.PI / 2;
+      }
+      box(p, dark, 0.314, 0.005, 0.313, 0.112, 0.088, 0.014, 0.006);
+      label(p, 'AB0', 0.314, 0.005, 0.322, 0.103, 0.069, '#0e242d', '#ffae96');
     } else if (id === 'sim') {
       post(contents, ivory, 0, -0.01, 0.094, 0.031, 0.236).rotation.z = Math.PI / 2;
       post(contents, '#f08c32', 0.108, -0.01, 0.094, 0.032, 0.025).rotation.z = Math.PI / 2;
@@ -311,7 +326,7 @@ export function buildRoom(root) {
     batch(p);
     batch(contents);
     p.add(contents);
-    if (item) pickups[item] = contents;
+    if (item && id !== 'four') pickups[item] = contents;
     return p;
   });
   box(cart, ivory, 0, 1.021, 0, 0.991, 0.062, 0.68, 0.019);
@@ -407,7 +422,9 @@ export function buildRoom(root) {
       bench.update(s, slot, speed);
       for (const id in pickups) pickups[id].visible = !s.items.includes(id);
       trays.forEach(
-        (g, i) => (g.position.z += ((drawers[i] === slot ? 0.33 : 0) - g.position.z) * speed),
+        (g, i) =>
+          (g.position.z +=
+            ((drawers[i] === slot ? (slot === 'four' ? 0.47 : 0.33) : 0) - g.position.z) * speed),
       );
       doors.forEach(
         (g, i) =>

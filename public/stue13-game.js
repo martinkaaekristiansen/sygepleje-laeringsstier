@@ -15,6 +15,7 @@ import {
   stations,
   tasks,
   vitals,
+  units,
 } from './stue13-engine.js';
 import { drawPanel, W, H } from './stue13-panel.js';
 import { createWorld } from './stue13-world.js';
@@ -92,10 +93,10 @@ const faults = {
     'Navnene under testfelterne er utydelige. Du mangler et billede af laboratoriets aflæsningsskema.',
     'AB0    /    RhD',
   ],
-  match: [
-    'Blodtypen er bekræftet',
-    'A RhD-negativ. Til sorteringen skal du bruge donorkortet med oversigten over erytrocytter.',
-    'AB0 + RhD    /    DONORKORT',
+  type: [
+    'Skuffe 04 er låst',
+    'En dråbe er præget i låsen. De to kodehjul er spærret, indtil blodbanken har bekræftet Annas blodtype.',
+    'AB0    /    RhD    •    AFVENTER SVAR',
   ],
   film: [
     'Lyskasse',
@@ -113,7 +114,18 @@ const faults = {
     'FORBINDELSE AFBRUDT',
   ],
 };
-const puzzles = ['drain', 'flow', 'dose', 'lock', 'type', 'fluid', 'bags', 'win', 'blocked'];
+const puzzles = [
+  'drain',
+  'flow',
+  'dose',
+  'lock',
+  'type',
+  'fluid',
+  'seal',
+  'bags',
+  'win',
+  'blocked',
+];
 export function mountRoom(root, { homeHref, record, save }) {
   let s = resume(record.stue13),
     d = draft(),
@@ -200,6 +212,8 @@ export function mountRoom(root, { homeHref, record, save }) {
       done: [...s.done],
       items: [...s.items],
       searched: [...s.searched],
+      unlocked: s.unlocked,
+      donor: s.donor,
     };
     record.updatedAt = Date.now();
     if (has('win')) record.done = ['nattevagt'];
@@ -243,7 +257,7 @@ export function mountRoom(root, { homeHref, record, save }) {
   }
   const interval = setInterval(tick, 55);
   function complete(key) {
-    if (!finish(s, key)) return;
+    if (!finish(s, key, d.donor)) return;
     sound.latch();
     progress();
     store();
@@ -310,6 +324,12 @@ export function mountRoom(root, { homeHref, record, save }) {
     }
   }
   function open(slot) {
+    if (slot === 'four') {
+      if (!has('type')) return blocked('type');
+      if (!s.unlocked) return show('seal');
+      sound.slide();
+      return show(has('bags') ? 'result-bags' : 'bags', { slot });
+    }
     if (slot === 'sim' && !has('lock'))
       return available(s, 'lock') ? show('lock') : blocked('lock');
     if (slot === 'cupboard' && !s.items.includes('key')) return blocked('key');
@@ -344,7 +364,7 @@ export function mountRoom(root, { homeHref, record, save }) {
       case 'iv':
         return puzzle('fluid');
       case 'blood':
-        return puzzle(has('type') ? 'bags' : 'type');
+        return puzzle('type');
       case 'drawers':
         return show('drawers');
       case 'left':
@@ -425,6 +445,7 @@ export function mountRoom(root, { homeHref, record, save }) {
         show(op);
         return;
       case 'hint':
+        if (panel === 'bags' && !s.items.includes('match')) return show('hint', { task: 'match' });
         return show('hint', { task: view.task || (puzzles.includes(panel) ? panel : need(s)) });
       case 'home':
         if (world?.inXR) world.dispose();
@@ -484,8 +505,14 @@ export function mountRoom(root, { homeHref, record, save }) {
       case 'rh':
         d.neg = !d.neg;
         break;
+      case 'dial':
+        d.dial = (d.dial + (n === 'more' ? 1 : 3)) % 4;
+        break;
+      case 'sign':
+        d.minus = !d.minus;
+        break;
       case 'bag':
-        toggle(d.marked, i);
+        d.donor = units[i];
         break;
       case 'id':
         d.id = !d.id;
@@ -495,14 +522,15 @@ export function mountRoom(root, { homeHref, record, save }) {
         d.error = 'Navnet er ens. Tjek også patientens ID.';
         break;
       case 'check': {
-        d.error = check(panel, d);
+        d.error = check(panel, d, s);
         if (d.error) {
           sound.error();
           break;
         }
         complete(panel);
         if (panel === 'lock') return open('sim');
-        if (panel === 'type') return puzzle('bags');
+        if (panel === 'seal') return open('four');
+        if (panel === 'bags') return show('result-bags', { slot: 'four' });
         if (panel === 'win') return show('won');
         return show('result-' + panel);
       }

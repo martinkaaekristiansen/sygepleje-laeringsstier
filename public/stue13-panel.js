@@ -73,10 +73,16 @@ const results = {
     'Isoton NaCl fordeles i det ekstracellulære rum. Kun en del forbliver i karbanen.',
     'Ved alvorlig blødning begrænser teamet krystalloid. Blødningskontrol og relevant blodkomponentterapi er afgørende.',
   ],
+  'result-type': [
+    'Blodtypen er bekræftet',
+    'Anna Lund    /    SIM-713',
+    'A RhD-negativ    •    A−',
+    'På udskriften er der en lille bloddråbe ved tallet 04. Prøvesvaret er gemt i vagtloggen.',
+  ],
   'result-bags': [
     'Blodbanken svarer',
     'SIM-713    /    Bekræftet A RhD-negativ',
-    'A− og 0− er mulige erytrocyttyper. AB0 og RhD alene er utilstrækkeligt. Blodbanken står for forligelighedsundersøgelse og udlevering.',
+    'A− er typeidentisk. 0− er også forligelig i AB0/RhD-modellen. Blodbanken står for forligelighedsundersøgelse og udlevering.',
     'En følgeseddel er dukket op efter nedbruddet. Er den virkelig Annas?',
   ],
 };
@@ -184,6 +190,7 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     'dose',
     'type',
     'fluid',
+    'seal',
     'bags',
     'win',
     'blocked',
@@ -209,7 +216,11 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
   if (results[key]) {
     const [name, a, b, f] = results[key];
     title(name);
-    const h = para(a, 121, 18, white);
+    const line =
+      key === 'result-bags' && s.donor
+        ? 'Valgt øvepose   /   ' + s.donor + '    •    Anna Lund'
+        : a;
+    const h = para(line, 121, 18, white);
     if (key === 'band') {
       rect(24, 193, 376, 114, '#e1ece9');
       barcode(44, 211, 329);
@@ -376,23 +387,90 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     button('rh', 'RhD     ' + (d.neg ? '−' : '+') + '   ↻', 219, 323, 181, 54, true);
     note(d.error || 'Forenklet laboratorieøvelse. Blodbanken bekræfter altid typen.');
     primary('check', 'Aflæs prøven');
-  } else if (key === 'bags') {
-    title('Erytrocytter til A−');
-    desc('Blodbanken bekræfter A RhD-negativ. Markér alle normalt mulige AB0/RhD-typer.');
-    for (let i = 0; i < 6; i++) {
-      const x = 31 + (i % 3) * 128,
-        y = 173 + Math.floor(i / 3) * 111,
-        on = d.marked.includes(i);
-      rect(x, y, 105, 98, on ? '#206258' : '#142c39', 10, on ? accent : '#416070');
-      rect(x + 23, y + 13, 60, 74, '#c7cfd5', 10);
-      rect(x + 26, y + 26, 54, 58, '#9b1d30', 6);
-      rect(x + 31, y + 35, 44, 34, '#f6eddc', 1);
-      text(units[i], x + 53, y + 54, 20, ink, true, true);
-      if (on) text('✓', x + 93, y + 15, 17, accent, true, true);
-      hit('bag-' + i, units[i] + (on ? ' valgt' : ''), x, y, 105, 98);
+  } else if (key === 'seal') {
+    title('Kodelås · Skuffe 04');
+    desc('Drej de to hjul til Annas bekræftede blodtype.');
+    rect(24, 156, 376, 217, '#061822', 15, '#48606a');
+    for (let i = 0; i < 2; i++) {
+      const x = 45 + i * 174;
+      const label = i ? 'RhD' : 'AB0';
+      text(label, x + 80, 182, 17, muted, true, true);
+      const steel = c.createLinearGradient(0, 200, 0, 357);
+      steel.addColorStop(0, '#1c3746');
+      steel.addColorStop(0.48, '#406575');
+      steel.addColorStop(1, '#152c38');
+      rect(x, 201, 160, 156, steel, 11, '#638294');
+      rect(x + 1, 246, 158, 66, '#071923', 4);
+      text(
+        i ? (d.minus ? '−' : '+') : groups[d.dial],
+        x + 80,
+        280,
+        42,
+        accent,
+        true,
+        true,
+        145,
+        true,
+      );
+      for (const up of [true, false]) {
+        const y = up ? 201 : 279;
+        text(up ? '▲' : '▼', x + 80, up ? 223 : 334, 18, white, true, true);
+        hit(
+          i ? (up ? 'sign-up' : 'sign-down') : up ? 'dial-more' : 'dial-less',
+          (up ? 'Næste ' : 'Forrige ') + label,
+          x,
+          y,
+          160,
+          78,
+        );
+      }
     }
-    note(d.error || 'Kun erytrocytter. Der opsættes intet blod.');
-    primary('check', 'Kontrollér sortering');
+    note(d.error || 'Tryk øverst eller nederst på et hjul.');
+    primary('check', 'Lås skuffen op');
+  } else if (key === 'bags') {
+    title('Blodskuffe 04');
+    desc('Vælg én pose erytrocytter til Anna Lund.');
+    for (const [i, type] of units.entries()) {
+      const x = 23 + (i % 4) * 96,
+        y = 143 + Math.floor(i / 4) * 121,
+        on = d.donor === type,
+        rejected = on && !!d.error;
+      rect(
+        x,
+        y,
+        89,
+        113,
+        rejected ? '#582736' : on ? '#206258' : '#142e3d',
+        9,
+        rejected ? red : on ? accent : '#3a5867',
+      );
+      // Training bags have a sealed seam, two ports and an AB0/RhD label.
+      rect(x + 24, y + 12, 9, 16, '#a4bcc3', 2);
+      rect(x + 22, y + 9, 13, 7, '#8dc7d7', 2);
+      rect(x + 49, y + 12, 9, 16, '#a4bcc3', 2);
+      rect(x + 47, y + 9, 13, 7, '#da9a87', 2);
+      rect(x + 13, y + 22, 63, 82, '#a3bcc2', 11);
+      rect(x + 16, y + 25, 57, 76, '#e1e3d9', 9);
+      const fill = c.createLinearGradient(x + 17, 0, x + 72, 0);
+      fill.addColorStop(0, '#731729');
+      fill.addColorStop(0.32, '#b52e42');
+      fill.addColorStop(1, '#7c1329');
+      rect(x + 17, y + 32, 55, 67, fill, 9);
+      rect(x + 19, y + 40, 51, 43, '#fff6e6', 2);
+      text(type, x + 44, y + 55, 21, ink, true, true, 49);
+      for (let j = 0; j < 15; j++) rect(x + 24 + j * 2.7, y + 70, 1 + (j % 2), 8, ink, 0);
+      if (on) {
+        dot(x + 76, y + 13, 11, rejected ? red : accent);
+        if (rejected) text('×', x + 76, y + 13, 20, ink, true, true);
+        else dot(x + 76, y + 13, 5, ink);
+      }
+      hit('bag-' + i, 'Erytrocytter ' + type + (on ? ' valgt' : ''), x, y, 89, 113);
+    }
+    note(d.error || 'Øveposer · Kun AB0 og RhD. Der gives intet blod.');
+    if (d.error && d.donor) {
+      if (s.items.includes('match')) primary('finds', 'Åbn dine fund');
+      else primary('close', 'Led videre i stuen');
+    } else primary('check', d.donor ? 'Kontrollér pose  ' + d.donor : 'Kontrollér valg');
   } else if (key === 'win') {
     title('Den sidste kontrol');
     desc('Netværket er tilbage. Hvilken oplysning på følgesedlen afviger fra Annas armbånd?');
@@ -477,7 +555,7 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
       ['flow', 'Kredsløb', 'Shockmistanke'],
       ['fluid', 'NaCl 0,9 %', 'Isoton'],
       ['dose', 'Tranexamsyre', '10 ml · ≥10 min'],
-      ['bags', 'Erytrocytter', 'A− eller 0−'],
+      ['type', 'Blodtype', 'A RhD-negativ'],
     ];
     lines.forEach(([a, b, f], i) => row(99 + i * 48, b, s.done.includes(a) ? f : '—'));
     button('finds', 'Dine fund  ·  ' + s.items.length, 24, 459, 175, 53, false, true);

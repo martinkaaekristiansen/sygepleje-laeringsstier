@@ -61,10 +61,15 @@ export const tasks = {
     'Hvad viser klumperne?',
     'Aktivér alle tre prøvefelter på blodbankens skærm. Sammenlign dem med plakaten i dine fund.',
   ],
+  seal: [
+    'drawers',
+    'Hvor har du set dråben på prøvesvaret?',
+    'Se på skuffe 04 i den røde vogn. Brug Annas bekræftede blodtype fra vagtloggen.',
+  ],
   bags: [
-    'blood',
-    'Hvilke røde blodlegemer passer?',
-    'Brug både modtagerens række og RhD-reglen på donorkortet ved blodbankens skærm.',
+    'drawers',
+    'Hvilke røde blodlegemer passer til Anna?',
+    'Åbn skuffe 04. Brug både modtagerens række og RhD-reglen på donorkortet.',
   ],
   win: [
     'door',
@@ -134,7 +139,7 @@ export const storage = {
   sim: ['SIM', 'vial'],
   two: ['02', '', 'Pakkede øvesprøjter'],
   three: ['03', 'film'],
-  four: ['04', '', 'Sterile kompresser'],
+  four: ['04', 'bags'],
   five: ['05', 'key'],
   left: ['Venstre låge', 'match'],
   right: ['Højre låge', '', 'Ekstra ruller med tape'],
@@ -153,7 +158,8 @@ export const requirements = {
   dose: ['vial', 'paper'],
   fluid: ['osmosis'],
   type: ['band', 'tube', 'legend'],
-  bags: ['type', 'match'],
+  seal: ['type'],
+  bags: ['seal'],
   win: ['band', 'drain', 'chart', 'flow', 'dose', 'fluid', 'bags'],
   curve: ['call'],
   key: ['call'],
@@ -165,13 +171,20 @@ export const requirements = {
   paper: ['call'],
   vial: ['lock'],
 };
-export const milestones = Object.keys(tasks);
-export const has = (s, key) => (Object.hasOwn(items, key) ? s.items : s.done).includes(key);
+// The latch is part of the existing blood selection milestone.
+export const milestones = Object.keys(tasks).filter((key) => key !== 'seal');
+export const has = (s, key) =>
+  key === 'seal' ? s.unlocked : (Object.hasOwn(items, key) ? s.items : s.done).includes(key);
+export const units = ['0−', 'A+', 'B−', 'A−', 'AB−', '0+', 'AB+', 'B+'];
+export const annaType = 'A−';
+export const compatible = (donor) => donor === annaType || donor === '0−';
 export function resume(raw) {
   const s = {
     done: [],
     items: [],
     searched: [],
+    unlocked: false,
+    donor: '',
     time: Number.isFinite(raw?.time) ? Math.max(0, Math.floor(raw.time)) : 0,
   };
   const old = !Array.isArray(raw?.items);
@@ -179,6 +192,13 @@ export function resume(raw) {
   // would have been needed for milestones the player actually completed.
   function restore(key) {
     if (has(s, key)) return true;
+    if (key === 'seal') {
+      // Saves made before the drawer was introduced can already contain bags.
+      if (raw?.unlocked !== true && !(Array.isArray(raw?.done) && raw.done.includes('bags')))
+        return false;
+      s.unlocked = restore('type');
+      return s.unlocked;
+    }
     const item = Object.hasOwn(items, key);
     if (!(item && old)) {
       const list = item ? raw.items : raw?.done;
@@ -193,6 +213,8 @@ export function resume(raw) {
     return true;
   }
   milestones.forEach(restore);
+  restore('seal');
+  if (has(s, 'bags') && compatible(raw?.donor)) s.donor = raw.donor;
   if (!old) for (const id of raw.items) if (Object.hasOwn(items, id)) restore(id);
   if (Array.isArray(raw?.searched) && has(s, 'call'))
     s.searched = Object.keys(storage).filter((k) => raw.searched.includes(k) && !storage[k][1]);
@@ -209,8 +231,16 @@ export function need(s, key = next(s)) {
 export function available(s, key) {
   return requirements[key].every((k) => has(s, k));
 }
-export function finish(s, key) {
+export function finish(s, key, donor) {
   if (!available(s, key) || has(s, key)) return false;
+  if (key === 'seal') {
+    s.unlocked = true;
+    return true;
+  }
+  if (key === 'bags') {
+    if (!compatible(donor)) return false;
+    s.donor = donor;
+  }
   (Object.hasOwn(items, key) ? s.items : s.done).push(key);
   return true;
 }
@@ -227,7 +257,6 @@ export function vitals(s) {
   return s.time >= 90 ? [132, '80/46', 96, 30] : [124, '86/52', 97, 26];
 }
 export const chain = ['Blodvolumen', 'Venøst tilbageløb', 'Slagvolumen', 'Minutvolumen'];
-export const units = ['0−', 'A+', 'B−', 'A−', 'AB−', '0+'];
 export const scales = { volume: 25, minutes: 30 };
 export const fluids = ['0,45 %', '0,9 %', '3 %'];
 export const water = ['Vælg', 'Ind', 'Ligevægt', 'Ud'];
@@ -243,12 +272,17 @@ export function draft() {
     wells: [],
     group: 0,
     neg: false,
-    marked: [],
+    dial: 0,
+    minus: false,
+    donor: '',
     error: '',
     id: false,
   };
 }
-export function check(key, d) {
+export function bloodType(index, negative) {
+  return groups[index] + (negative ? '−' : '+');
+}
+export function check(key, d, s) {
   switch (key) {
     case 'drain':
       return d.level === 340
@@ -275,13 +309,19 @@ export function check(key, d) {
     case 'type':
       return d.wells.length !== 3
         ? 'Fordel først prøven i alle tre felter.'
-        : d.group === 1 && d.neg
+        : bloodType(d.group, d.neg) === annaType
           ? ''
           : 'Klumper betyder, at det tilsvarende antigen er til stede.';
-    case 'bags':
-      return d.marked.length === 2 && [0, 3].every((i) => d.marked.includes(i))
+    case 'seal':
+      return bloodType(d.dial, d.minus) === annaType
         ? ''
-        : 'Sammenlign både AB0 og RhD med donorkortet. Har du alle muligheder?';
+        : 'Låst. Sammenlign begge hjul med Annas prøvesvar i vagtloggen.';
+    case 'bags':
+      if (!d.donor) return 'Vælg én pose med erytrocytter.';
+      if (compatible(d.donor)) return '';
+      return s?.items.includes('match')
+        ? 'Posen passer ikke. Tjek donorkortet under Fund, og prøv igen.'
+        : 'Posen passer ikke. Led i stuen efter et spor om forligelighed.';
     case 'win':
       return d.id ? '' : 'Kontrollér alle cifrene mod armbåndet i vagtloggen.';
   }

@@ -131,10 +131,13 @@ async function play(browser, mobile) {
     await look(-5);
     await spot('drawers');
     await shot('drawers');
-    for (const slot of ['two', 'four']) {
-      await cmd('open-' + slot);
-      await cmd('drawers');
-    }
+    await cmd('open-two');
+    await cmd('drawers');
+    await cmd('open-four');
+    await expect(/AFVENTER SVAR/);
+    assert.equal(await page.locator('[data-cmd^="bag-"]').count(), 0);
+    await close();
+    await spot('drawers');
     await cmd('open-five');
     await shot('key');
     await cmd('take-key');
@@ -257,7 +260,7 @@ async function play(browser, mobile) {
       await expect(/donorer/);
       await close();
     }
-    if (!mobile) await card();
+    if (mobile) await card();
     await spot('blood');
     await cmd('check');
     await expect(/tre felter/);
@@ -266,19 +269,55 @@ async function play(browser, mobile) {
     await cmd('rh');
     await shot('blood');
     await cmd('check');
-    if (mobile) {
-      await expect(/DONORKORT/);
-      await close();
-      await card();
-      await spot('blood');
-    }
+    await expect(/Blodtypen er bekræftet/);
+    await close();
+    await look(-5);
+    await spot('drawers');
+    await cmd('open-four');
+    await shot('seal');
+    await cmd('check');
+    await expect(/Låst/);
+    await cmd('dial-more');
+    await cmd('check');
+    await expect(/Låst/);
+    await cmd('finds');
+    await cmd('notes');
+    await expect(/A RhD-negativ/);
+    await cmd('back');
+    await cmd('sign-down');
+    await cmd('check');
+    await expect(/Blodskuffe 04/);
+    assert.equal(await page.locator('[data-cmd^="bag-"]').count(), 8);
+    await cmd('check');
+    await expect(/Vælg én pose/);
     await cmd('bag-2');
     await cmd('check');
-    await expect(/donorkortet/);
-    for (const i of [2, 0, 3]) await cmd('bag-' + i);
+    await expect(mobile ? /donorkortet under Fund/ : /i stuen/);
+    await shot('wrongbag');
+    if (mobile) {
+      await cmd('finds');
+      await cmd('read-match');
+      await expect(/donorer/);
+      await cmd('finds');
+      await cmd('back');
+    } else {
+      await page.reload();
+      heading = 0;
+      await act('start');
+      await spot('drawers');
+      await cmd('open-four');
+      await expect(/Blodskuffe 04/);
+    }
+    const donor = mobile ? '0−' : 'A−';
+    await cmd('bag-1');
+    await cmd(mobile ? 'bag-0' : 'bag-3');
+    assert.equal(await page.locator('[data-cmd^="bag-"][aria-label$="valgt"]').count(), 1);
+    await shot('units');
     await cmd('check');
     await expect(/Blodbanken svarer/);
+    await expect(new RegExp('Valgt øvepose.*' + donor));
     await close();
+    console.log('PASS type-locked drawer, single blood unit, contextual hint', donor);
     await act('hint');
     await expect(/sedlen/);
     await close();

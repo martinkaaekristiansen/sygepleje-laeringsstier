@@ -10,6 +10,8 @@ import {
   limit,
   milestones,
   items,
+  units,
+  groups,
   stations,
   scales,
   has,
@@ -41,7 +43,7 @@ test('All reachable subsets have a playable next station, also in overtime and a
     const current = need(restored);
     if (!current) {
       assert.equal(restored.done.length, 13);
-      assert.equal(restored.items.length, Object.keys(items).length);
+      assert.ok(restored.items.every((k) => Object.hasOwn(items, k)));
       assert.ok(has(restored, 'win'));
       assert.equal(next(restored), undefined);
       return;
@@ -54,7 +56,7 @@ test('All reachable subsets have a playable next station, also in overtime and a
       const child = code + 2 ** i;
       if (seen.has(child)) return;
       const b = resume(s);
-      assert.ok(finish(b, id));
+      assert.ok(finish(b, id, 'A−'));
       visit(b, child);
     });
   }
@@ -88,7 +90,8 @@ test('Items are required, reusable, and can be found before visiting a station',
   s.searched = ['two', 'right', 'five', 'invalid'];
   const b = resume(s);
   assert.deepEqual(b.searched, ['two', 'right']);
-  for (const key of ['bed', 'band', 'type', 'bags']) assert.ok(finish(b, key));
+  for (const key of ['bed', 'band', 'type', 'seal']) assert.ok(finish(b, key));
+  assert.ok(finish(b, 'bags', 'A−'));
   assert.equal(need(b, 'dose'), 'chart');
   assert.ok(!finish(b, 'win'));
   assert.ok(!has(resume({ done: ['call', 'flow'], items: ['tube', 'vial', 'invalid'] }), 'flow'));
@@ -126,16 +129,58 @@ test('Clock, escalation, team reassessment and independent simulation checks', (
     wells: [0, 2, 1],
     group: 1,
     neg: true,
-    marked: [3, 0],
+    donor: '0−',
     id: true,
   });
   for (const k of ['drain', 'flow', 'lock', 'dose', 'fluid', 'type', 'bags', 'win'])
     assert.equal(check(k, d), '');
-  for (let i = 0; i < 64; i++) {
-    d.marked = [0, 1, 2, 3, 4, 5].filter((n) => i & (1 << n));
-    assert.equal(!check('bags', d), i === 9);
-  }
   for (d.volume = 0; d.volume <= scales.volume; d.volume++)
     for (d.minutes = 0; d.minutes <= scales.minutes; d.minutes++)
       assert.equal(!check('dose', d), d.volume === 10 && d.minutes === 10);
+});
+
+test('Drawer 04 requires the confirmed blood type as its code and one compatible red cell unit', () => {
+  const s = resume();
+  for (const key of ['call', 'bed', 'band', 'key', 'tube', 'legend']) assert.ok(finish(s, key));
+  assert.equal(need(s, 'bags'), 'type');
+  assert.ok(!finish(s, 'seal'));
+  assert.ok(finish(s, 'type'));
+  assert.equal(need(s, 'bags'), 'seal');
+  assert.ok(!finish(s, 'bags', 'A−'));
+  for (const [dial, group] of groups.entries())
+    for (const minus of [false, true]) {
+      assert.equal(!check('seal', { dial, minus }), group === 'A' && minus);
+    }
+  assert.ok(finish(s, 'seal'));
+  const opened = resume(s);
+  assert.ok(opened.unlocked);
+  assert.equal(need(opened, 'bags'), 'bags');
+  assert.ok(!opened.items.includes('match'));
+  assert.ok(check('bags', draft(), opened));
+  assert.deepEqual(units.slice().sort(), ['A−', 'A+', 'B−', 'B+', 'AB−', 'AB+', '0−', '0+'].sort());
+  for (const donor of units) {
+    const b = resume(opened);
+    const correct = donor === 'A−' || donor === '0−';
+    if (correct) {
+      assert.equal(check('bags', { donor }, b), '');
+      assert.ok(finish(b, 'bags', donor));
+      assert.equal(resume(b).donor, donor);
+      assert.ok(!has(b, 'match'));
+    } else {
+      assert.match(check('bags', { donor }, b), /i stuen/);
+      assert.ok(!finish(b, 'bags', donor));
+      assert.ok(finish(b, 'match'));
+      assert.match(check('bags', { donor }, b), /under Fund/);
+      assert.ok(!finish(b, 'bags', donor));
+      assert.ok(finish(b, 'bags', '0−'));
+    }
+  }
+  assert.ok(!resume({ done: ['call'], unlocked: true, searched: ['four'] }).unlocked);
+  const old = resume({
+    done: [...s.done, 'bags'],
+    items: [...s.items, 'match'],
+    searched: ['four'],
+  });
+  assert.ok(old.unlocked && has(old, 'bags'));
+  assert.deepEqual(old.searched, []);
 });
