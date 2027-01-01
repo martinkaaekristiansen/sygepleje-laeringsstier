@@ -15,6 +15,7 @@ import {
   stations,
   scales,
   has,
+  references,
   requirements,
   need,
   next,
@@ -66,12 +67,11 @@ test('All reachable subsets have a playable next station, also in overtime and a
   assert.deepEqual(resume({ time: -1, done: ['win', 'dose', 'drain', 'invalid'] }), resume());
 });
 
-test('Items are required, reusable, and can be found before visiting a station', () => {
+test('Equipment is reusable and references can be found before visiting a station', () => {
   const s = resume();
   for (const key of Object.keys(requirements)) if (key !== 'call') assert.ok(!finish(s, key));
   assert.ok(finish(s, 'call'));
-  for (const key of ['tube', 'vial', 'osmosis', 'flow', 'fluid', 'type', 'bags', 'dose'])
-    assert.ok(!finish(s, key));
+  for (const key of ['tube', 'vial', 'osmosis', 'type', 'bags', 'dose']) assert.ok(!finish(s, key));
   for (const key of [
     'key',
     'tube',
@@ -92,22 +92,61 @@ test('Items are required, reusable, and can be found before visiting a station',
   assert.deepEqual(b.searched, ['two', 'right']);
   for (const key of ['bed', 'band', 'type', 'seal']) assert.ok(finish(b, key));
   assert.ok(finish(b, 'bags', 'A−'));
-  assert.equal(need(b, 'dose'), 'chart');
+  assert.equal(need(b, 'dose'), 'lock');
   assert.ok(!finish(b, 'win'));
-  assert.ok(!has(resume({ done: ['call', 'flow'], items: ['tube', 'vial', 'invalid'] }), 'flow'));
+  const saved = resume({ done: ['call', 'flow'], items: ['tube', 'vial', 'invalid'] });
+  assert.ok(has(saved, 'flow'));
+  assert.deepEqual(saved.items, []);
+});
+
+test('A complete solo run needs no reference clues and requires a fresh bedside check to leave', () => {
+  const s = resume();
+  for (const key of [
+    'call',
+    'flow',
+    'fluid',
+    'lock',
+    'vial',
+    'dose',
+    'key',
+    'tube',
+    'bed',
+    'band',
+    'type',
+    'seal',
+    'bags',
+    'find',
+    'drain',
+    'chart',
+  ]) {
+    assert.ok(!finish(s, 'reassess'));
+    assert.ok(!finish(s, 'win'));
+    assert.ok(finish(s, key, '0−'), key);
+  }
+  assert.deepEqual(s.items, ['vial', 'key', 'tube']);
+  for (const id of Object.values(references)) assert.ok(!has(s, id));
+  assert.equal(need(s), 'reassess');
+  assert.ok(!finish(s, 'win'));
+  assert.ok(finish(s, 'reassess'));
+  const atDoor = resume(s);
+  assert.equal(vitals(atDoor)[1], '104/66');
+  assert.equal(need(atDoor), 'win');
+  assert.ok(finish(atDoor, 'win'));
+  assert.equal(resume(atDoor).done.length, 13);
+  assert.ok(!resume({ done: ['call'], reassessed: true }).reassessed);
 });
 
 test('First edition saves retain completed milestones and only their required finds', () => {
   const saved = resume({
     done: ['call', 'fluid', 'bed', 'find', 'chart', 'drain', 'lock', 'dose'],
   });
-  assert.deepEqual(saved.items.sort(), ['film', 'osmosis', 'paper', 'vial']);
+  assert.deepEqual(saved.items, ['vial']);
   assert.ok(saved.done.includes('dose'));
   assert.equal(need(saved), 'band');
   assert.equal(resume({ done: milestones }).done.length, 13);
 });
 
-test('Clock, escalation, team reassessment and independent simulation checks', () => {
+test('Clock, escalation, bedside observations and independent simulation checks', () => {
   const s = resume();
   assert.equal(clock(0), '13:00');
   assert.equal(clock(limit - 1), '00:01');

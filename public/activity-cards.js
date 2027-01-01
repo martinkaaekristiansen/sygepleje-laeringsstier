@@ -1,5 +1,5 @@
 import { CREATININE_ID, creatininePath } from './creatinine-data.js';
-import { ROOM_ID } from './stue13-catalog.js';
+import { ROOM_ID, roomPath } from './stue13-catalog.js';
 import { VISION_ID } from './vision-catalog.js';
 import { AGE_ID } from './age-catalog.js';
 import { KINETIC_ID } from './kinetic-catalog.js';
@@ -27,7 +27,7 @@ const cards = {
     action: 'Start spillet',
     cover: 'stue13',
     alt: 'En hospitalsseng i nattelys bag døren til stue 13',
-    hook: 'En patient bliver akut dårligere. Find sporene i stuen, og opklar, hvad der skete på 13 minutter.',
+    hook: roomPath.description,
     metric: '13 min · Mobil, computer og XR',
   },
   [VISION_ID]: {

@@ -1,13 +1,44 @@
-// Device sounds only. A band-limited noise loop represents rain and ventilation.
+// The rain bed, individual thunder rolls and device tones share one volume control.
 export function soundscape() {
   let ctx,
     master,
+    thunder,
+    strike = -Infinity,
+    nextStrike = 0,
     muted = false,
     quiet = false,
     beat = 0;
+  const requests = new AbortController(),
+    { signal } = requests;
   function level() {
     if (!master) return;
     master.gain.setTargetAtTime(muted || quiet ? 0 : 0.34, ctx.currentTime, 0.025);
+  }
+  async function weather(request, rain) {
+    try {
+      const response = await request;
+      if (!response.ok) return;
+      const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+      if (signal.aborted) return;
+      if (rain) {
+        play(buffer, 0.21, 1, true);
+      } else {
+        thunder = buffer;
+        nextStrike = ctx.currentTime + 1;
+      }
+    } catch {
+      // A missing or unsupported audio file must not disable the other sounds.
+    }
+  }
+  function play(buffer, volume, speed, loop = false) {
+    const source = ctx.createBufferSource(),
+      gain = ctx.createGain();
+    source.buffer = buffer;
+    source.loop = loop;
+    source.playbackRate.value = speed;
+    gain.gain.value = volume;
+    source.connect(gain).connect(master);
+    source.start();
   }
   function start() {
     if (ctx) {
@@ -18,18 +49,11 @@ export function soundscape() {
     try {
       ctx = new AudioContext();
       master = ctx.createGain();
+      master.gain.value = 0;
       master.connect(ctx.destination);
       level();
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate),
-        data = buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = 0.13 * (Math.random() - 0.5);
-      const noise = ctx.createBufferSource(),
-        filter = ctx.createBiquadFilter();
-      filter.frequency.value = 960;
-      noise.buffer = buffer;
-      noise.loop = true;
-      noise.connect(filter).connect(master);
-      noise.start();
+      weather(fetch(new URL('./stue13-regn.mp3', import.meta.url), { signal }), true);
+      weather(fetch(new URL('./stue13-torden.mp3', import.meta.url), { signal }), false);
     } catch {
       muted = true;
     }
@@ -56,7 +80,7 @@ export function soundscape() {
     },
     toggle() {
       muted = !muted;
-      if (!muted) start();
+      if (!muted && ctx) start();
       level();
     },
     quiet(val) {
@@ -78,12 +102,25 @@ export function soundscape() {
       tone(720, 0.12, 0.1, 78);
     },
     pulse(hr) {
-      if (ctx && ctx.currentTime >= beat) {
+      if (!ctx || muted || quiet) return;
+      if (thunder && ctx.currentTime >= nextStrike) {
+        strike = ctx.currentTime;
+        nextStrike = strike + 22 + Math.random() * 26;
+        play(thunder, 0.52 + Math.random() * 0.32, 0.81 + Math.random() * 0.35);
+      }
+      if (ctx.currentTime >= beat) {
         beat = ctx.currentTime + 60 / hr;
         tone(885, 0.136, 0.075);
       }
     },
+    lightning() {
+      if (!ctx || muted || quiet) return 0;
+      // The recording has a short lead-in before the low rumble arrives.
+      const age = ctx.currentTime - strike;
+      return age < 1 ? Math.sin(Math.PI * age) ** 2 : 0;
+    },
     close() {
+      requests.abort();
       ctx?.close().catch(() => {});
     },
   };

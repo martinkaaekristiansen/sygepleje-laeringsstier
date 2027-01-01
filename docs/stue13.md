@@ -4,19 +4,21 @@
 
 ## Brug i undervisningen
 
-Den studerende er sammen med en vejleder på en kirurgisk afdeling. Anna Lund er blevet dårlig efter en abdominaloperation. Da journalen kommer tilbage efter et nedbrud, viser en tilsyneladende rigtig følgeseddel sig at tilhøre en anden patient.
+Klokken er 02.13 på kirurgisk afdeling. Anna Lund er blevet dårlig efter en abdominaloperation. Et lynnedslag har afbrudt forbindelsen til hospitalets system og sat døren i baglås. Den studerende står alene på stuen med Anna. Akutkaldet sendes straks og gentages på nødlinjen, men ingen svarer. Målet er at finde årsagen, stabilisere Anna og få hjælp ind på stuen.
 
 Start med akutkaldet. Træk i stuen med mus eller finger, eller brug piletasterne. Du kan se hele vejen rundt og ned på gulvet. **Vend dig om** skifter mellem patienten og arbejdsbordet. Tryk på selve genstanden eller dens lille lyspunkt. Undersøg også indersiden af skabslåger og de enkelte skuffer. Et flueben på en skuffe betyder, at den er undersøgt, og eventuelle genstande er taget.
 
 Vagtloggen gemmer både de kliniske observationer og billeder af dine fund. Under en opgave kan du åbne **Fund** og vende tilbage til opgaven uden at miste dine indstillinger. Pæren i rummet og spørgsmålstegnet ved en opgave giver et diskret spor. Vælg **Mere hjælp** for at få en mere præcis oplysning. Du kan derefter få vist stedet uden at få løsningen. Tab og Enter giver adgang til knapperne. Esc lukker et panel eller sætter spillet på pause. I pausemenuen er der også en udstyrsliste.
 
-Der er 13 minutter til spiludfordringen. Derefter fortsætter øvelsen, så alle kan afslutte. Tiden er fiktiv og må aldrig bruges som acceptabel responstid i klinikken. Behandlingen fortsætter under gåderne. Øvevognen, laboratoriet og dokumentkontrollen er undervisningsmodeller. Ingen øvelse styrer den rigtige akutvogn, afgør visitation eller udløser medicin, væske eller blod. Patientens målinger er konstruerede øjebliksbilleder, som skifter med tid, teamets indsats og fund. Drænet viser kun en del af det mulige blodtab.
+Nedtællingen starter, når spilleren har læst introduktionen ved akutkaldet. Efter 13 minutter kan spilleren fortsætte i øvetid. Fristen og dørlåsen hører alene til spillet. I klinikken skal der straks tilkaldes hjælp, også ad alternative veje ved teknisk svigt. Vent aldrig på stabilisering, målinger eller prøvesvar. Følg lokale nødprocedurer.
+
+Øvevognen, laboratoriet og dokumentkontrollen er undervisningsmodeller. Ingen opgave udløser medicin, væske eller blod. Målingerne er forudbestemte øjebliksbilleder af Annas tilstand. Den midlertidige bedring i spillet er ingen garanti for, at blødningen er standset.
 
 Gennemførelse er formativ. Gennemgå scenariet med en klinisk underviser, og følg lokale instrukser, gældende ordinationer og ansvarsfordeling. Spillet er ikke godkendt til bedømmelse eller klinisk brug.
 
 ## Til underviseren · spor i rummet
 
-Efter akutkaldet kan den studerende samle op til ni fund i forskellig rækkefølge. Donorkortet er en frivillig hjælp. Intet fund kan bruges op. Her er en mulig vej gennem stuen.
+Efter akutkaldet kan den studerende samle op til ni fund i forskellig rækkefølge. Alle faglige hjælpespor er valgfrie. Begge plakater, formelsedlen, folien med lyskassen og donorkortet kan springes over. De tre nødvendige genstande er nøglen, prøverøret og ampullen. Intet fund kan bruges op. Her er en mulig vej gennem stuen.
 
 | Sted | Fund og sammenhæng |
 | --- | --- |
@@ -27,15 +29,16 @@ Efter akutkaldet kan den studerende samle op til ni fund i forskellig rækkeføl
 | Arbejdsbordet bag dig | Åbn K7 med nøglen. Tag det forseglede øverør med Annas trænings-ID. Læg folien på lyskassen, og find den isotone reference. |
 | Ved væguret | Undersøg figuren med blodtab og blodtryk. Genskab årsagskæden på patientmonitoren. |
 | Væskestativ | Brug billedet fra lyskassen til at forudsige vandets bevægelse i tre saltopløsninger. |
-| Blodbank | Sammenhold prøve og armbånd. Aflæs prøven med plakaten. Blodbanken bekræfter typen, og svaret gemmes i vagtloggen. Donorkortet sidder på indersiden af den venstre blå låge. Den højre låge indeholder tape. |
+| Blodbank | Sammenhold prøve og armbånd. Aflæs prøven, eventuelt ved hjælp af plakaten. Sammenlign med blodbankens gemte svar fra før stormen. Donorkortet sidder på indersiden af den venstre blå låge. Den højre låge indeholder tape. |
 | Skuffe 04 | Indstil AB0 og RhD på låsen til Annas bekræftede type, A−. Vælg én af otte øveposer med erytrocytter, og kontrollér valget. Ved fejl henviser spillet til et spor i stuen eller til donorkortet under **Fund**, hvis kortet allerede er samlet op. |
-| Dør | Sammenlign følgesedlen med oplysningerne fra armbåndet i vagtloggen. Stop ved en uoverensstemmelse. |
+| Tilbage ved sengen | Revurdér Anna efter ABCDE. Døren er låst, indtil spilleren har konstateret, at hun er midlertidigt stabil. |
+| Dør | Sammenlign følgesedlen med armbåndet i vagtloggen, og tilbagehold posen ved forkert ID. Lås døren op og kald på hjælp over samtaleanlægget. Bliv hos Anna, til hjælpen er fremme. |
 
 Prøverør, ampul, kodelås, formelseddel og blodposer er rekvisitter i en undervisningssimulation. Rigtige blodkomponenter opbevares og udleveres efter blodbankens instrukser. Brug aldrig en løs seddel som grundlag for klinisk medicinhåndtering. En ægte blodprøve skal tages, mærkes, transporteres og analyseres efter gældende instrukser.
 
 ## Faglig nøgle og debriefing
 
-- Vejlederen påbegynder ABCDE. Den studerende alarmerer akutteam og kirurg. Hurtig puls, lavt blodtryk, kold klam hud, forlænget kapillærrespons og uro giver mistanke om kredsløbssvigt. Drænfundet meldes med det samme. Ved alvorlig blødning arbejder teamet parallelt med revurdering, blødningskontrol, blodbank og transfusionsberedskab.
+- Den studerende aktiverer akutkaldet og undersøger Anna efter ABCDE. Hurtig puls, lavt blodtryk, kold klam hud, forlænget kapillærrespons og uro giver mistanke om kredsløbssvigt. Drænfundet meldes med det samme. Drøft, hvordan man i praksis tilkalder hjælp ved et nedbrud og sikrer parallel revurdering, blødningskontrol, kontakt til blodbank og transfusionsberedskab.
 - Anna bekræfter navn og simuleret ID. Løft lagenet, aflæs drænet, og vend papiret ved fodenden. Fra kl. 02.00 til 02.13 stiger drænvolumen fra 40 til 340 ml. Forskellen på 300 ml åbner simulationsvognen.
 - Ved fastholdt puls og karmodstand giver faldende blodvolumen lavere venøst tilbageløb, lavere slagvolumen og faldende minutvolumen. Det får middelblodtrykket til at falde i denne model. Takykardi kan i praksis delvist kompensere. Diskutér, hvordan saturation kan være høj, selv om ilttilbuddet til vævene er utilstrækkeligt.
 - Ordinationen gælder den fiktive patient med alvorlig postoperativ blødning. 1 g tranexamsyre ved 100 mg/ml svarer til 10 ml. Med den angivne maksimale IV-hastighed på 1 ml/min tager indgiften mindst 10 minutter. Drøft antifibrinolytisk virkning, nyrefunktion, kontraindikationer, risiko ved forkert administrationsvej og hypotension ved hurtig indgift. Ingen generel anbefaling om at give stoffet ved alle blødninger.
@@ -54,7 +57,9 @@ Prøverør, ampul, kodelås, formelseddel og blodposer er rekvisitter i en under
 
 ## Teknik og test
 
-Three.js indlæses sammen med spillet. Seng, patient, tekstiler, udstyr, monitor og rum er geometri og lokalt genererede materialer. Titelbillede og regntekstur er genereret til spillet. Lyde syntetiseres lokalt med Web Audio. Ingen kamerabilleder eller lyd optages af spillet. Ved manglende WebGL2 er der en listevisning. Tid, fund og undersøgte skuffer gemmes i appens lokale progressionspost. Tidligere gennemførte opgaver bevares ved opdatering. Uafsluttede indstillinger i et minispil nulstilles ved genindlæsning.
+Three.js indlæses sammen med spillet. Seng, patient, tekstiler, udstyr, monitor og rum er geometri og lokalt genererede materialer. Titelbillede og regntekstur er genereret til spillet. Web Audio blander udstyrslyde med regn og torden skabt til stuen i Sound. Regnen kører i løkke, og tordenen varierer i styrke, tonehøjde og interval. Lyset fra vinduet tiltager kort før tordenbraget. Denne lysændring er slået fra i XR og ved reduceret bevægelse.
+
+Ingen kamerabilleder eller lyd optages af spillet. Ved manglende WebGL2 er der en listevisning. Tid, fund, revurdering og undersøgte skuffer gemmes i appens lokale progressionspost. Tidligere gennemførte opgaver bevares ved opdatering. Uafsluttede indstillinger i et minispil nulstilles ved genindlæsning.
 
 WebXR tilbydes på understøttede enheder i sikker kontekst. VR viser stuen i fuld størrelse, AR en åben miniature foran spilleren i et lokalt koordinatsystem uden overfladegenkendelse. I AR vender arbejdsbordet fremad, så det kan undersøges uden at gå rundt om modellen. Spil siddende eller stå sikkert på ét sted. Peg og vælg med controlleren. Vælg et tomt sted for at åbne listen over udstyr. Afslut XR i systemmenuen. Begge tilstande deler opgaveflade med mobil og computer.
 

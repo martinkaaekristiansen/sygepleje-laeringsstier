@@ -7,13 +7,14 @@ export const roomPath = {
   subjects: ['Sygepleje', 'Anatomi og fysiologi', 'Sygdomslære', 'Farmakologi'],
   contentVersion: 1,
   durationMinutes: 13,
-  description: 'Et klinisk escape room om akut forværring efter en operation.',
+  description:
+    'Stormen har låst dig inde med en nyopereret patient. Kan du stabilisere Anna på 13 minutter?',
   steps: [
     {
       id: 'nattevagt',
       title: 'Nattevagt',
       type: 'text',
-      text: 'Undersøg patientstuen.',
+      text: 'Find årsagen til Annas forværring, stabilisér hende, og få døren op.',
       questions: [],
     },
   ],

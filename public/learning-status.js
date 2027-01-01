@@ -146,7 +146,7 @@ export function activityStatus(path, record = {}, storage) {
     const found = Array.isArray(record.stue13?.done) ? record.stue13.done.length : 0;
     return {
       ...generic, step,
-      label: generic.complete ? 'Nattevagten er gennemført' : `${found} af 13 spor fundet`,
+      label: generic.complete ? 'Nattevagten er gennemført' : `${found} af 13 trin gennemført`,
       inSession: found > 0 && found < 13,
     };
   }

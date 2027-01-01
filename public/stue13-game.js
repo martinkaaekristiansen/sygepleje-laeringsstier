@@ -9,6 +9,7 @@ import {
   scales,
   need,
   items,
+  references,
   requirements,
   storage,
   resume,
@@ -55,63 +56,43 @@ function control(act, name, symbol = act) {
 const faults = {
   band: [
     'Ubekræftet identitet',
-    'Systemet mangler en kontrol hos patienten.',
+    'Er det Annas prøve? Bekræft hendes navn og ID ved sengen, før du bruger prøven.',
     'PATIENT-ID   /   —',
   ],
-  curve: [
-    'Kurve afbrudt',
-    'En stump af kredsløbsfiguren er revet af. Et lille ur er tegnet i margen.',
-    'BT ↓    /    MANGLER FIGUR',
-  ],
-  lock: [
-    'SIM-skuffe låst',
-    'På mærkaten står der “Δ ml”. Låsen kræver en registreret måling fra hvert tidspunkt.',
-    '02.00    →    02.13',
-  ],
   vial: [
-    'RX-terminal',
-    'Øveampullens etiket er ikke scannet. Der står SIM på holderen.',
+    'Tom ampulholder',
+    'Terminalen kører på batteri. Den kan aflæse styrken, når du har hentet ampullen fra SIM-skuffen.',
     'STYRKE   /   — mg/ml',
-  ],
-  paper: [
-    'En revet seddel',
-    'På bordet er kun et afrevet hjørne. “g → mg”. Har nogen smidt resten væk?',
-    'RX    /    BEREGNING MANGLER',
   ],
   key: [
     'Øveskab K7',
-    'Skabet med øveprøver er låst. En lille rød vogn er ridset ind under låsen.',
+    'Skabet er låst. Nogen har ridset en lille vogn i den røde maling under nøglehullet.',
     'K7    /    LÅST',
   ],
   tube: [
     'Tom prøveholder',
-    'Annas prøve er ikke blandt rørene på bordet. Den står i en aflåst holder til øvemateriale.',
+    'Annas prøve er væk fra bordet. I stativet ligger en lille mærkat.',
     'SIM-713    /    K7',
-  ],
-  legend: [
-    'Manglende signatur',
-    'Navnene under testfelterne er utydelige. Du mangler et billede af laboratoriets aflæsningsskema.',
-    'AB0    /    RhD',
   ],
   type: [
     'Skuffe 04 er låst',
-    'En dråbe er præget i låsen. De to kodehjul er spærret, indtil blodbanken har bekræftet Annas blodtype.',
+    'En dråbe er præget i låsen. Hjulene frigøres, når du har bestemt Annas blodtype.',
     'AB0    /    RhD    •    AFVENTER SVAR',
   ],
   film: [
     'Lyskasse',
-    'Lyset er tændt, men der mangler en gennemsigtig folie på de to tapper.',
+    'Nødstrømmen holder pladen tændt. Der mangler en gennemsigtig folie på de to tapper.',
     'NaCl    /    0,9 %',
   ],
-  osmosis: [
-    'Uskarpt billede',
-    'Cellemodellen på væskestativet mangler en gennemlyst kopi af saltserien.',
-    'H₂O    /    NaCl',
-  ],
   win: [
-    'Overflytning',
-    'Teamet fortsætter behandlingen. Forbindelsen til journalen mangler stadig nogle af vagtens registreringer.',
-    'FORBINDELSE AFBRUDT',
+    'Døren er låst',
+    'Døren rykker sig ikke. Anna er stadig kritisk syg. Bliv hos hende, find årsagen, og stabilisér hende, før du kan åbne døren.',
+    'NØDKALD AKTIVT    /    INTET SVAR',
+  ],
+  reassess: [
+    'Døren er låst',
+    'Du hører et klik i samtaleanlægget. Tjek først ved sengen, om Anna er stabil nok til, at du kan åbne døren.',
+    'AFVENTER NY ABCDE',
   ],
 };
 const puzzles = [
@@ -155,12 +136,12 @@ export function mountRoom(root, { homeHref, record, save }) {
   <div class="s-hero">
    <div class="s-eyeline"><b></b>5. SEMESTER &nbsp; / &nbsp; ESCAPE ROOM</div>
    <h1>STUE <em>13</em><span>Kampen mod tiden</span></h1>
-   <p>Kl. 02.13. Journalen er gået ned. Anna er lige blevet opereret, og hendes blodtryk styrtdykker. Hvad skete der de sidste 13 minutter?</p>
+   <p>Kl. 02.13. Et lyn oplyser stuen. Døren går i baglås. “Der er noget galt …” hvisker Anna fra sengen.</p>
    <div class="s-actions"><button data-act="start">${has('win') ? 'Spil igen' : returning ? 'Fortsæt vagten' : 'Gå ind på stuen'}${icon('start')}</button>
    <button data-act="immersive-vr" hidden>${icon('vr')} VR</button><button data-act="immersive-ar" hidden>AR</button></div>
    <div class="s-legend">${icon('timer')} 13 min + fri øvetid <i></i> Træk for at se dig omkring</div>
   </div>
-  <div class="s-fine">Fiktiv simulation under vejledning. Følg altid lokale instrukser i praksis.</div>
+  <div class="s-fine">Fiktivt spil. I praksis skal du straks tilkalde hjælp og følge lokale instrukser.</div>
  </div>
  <div class="s-play" hidden>
   <div class="s-world"></div>
@@ -213,6 +194,7 @@ export function mountRoom(root, { homeHref, record, save }) {
       items: [...s.items],
       searched: [...s.searched],
       unlocked: s.unlocked,
+      reassessed: s.reassessed,
       donor: s.donor,
     };
     record.updatedAt = Date.now();
@@ -222,8 +204,13 @@ export function mountRoom(root, { homeHref, record, save }) {
   function progress() {
     find('.s-time span').textContent = clock(s.time);
     find('.s-time').classList.toggle('urgent', limit - s.time < 120);
+    const goal = s.reassessed
+      ? 'TIL DØREN'
+      : available(s, 'reassess')
+        ? 'REVURDÉR ANNA'
+        : 'NATTEVAGT';
     find('.s-task small').textContent =
-      'NATTEVAGT   /   ' + String(s.done.length).padStart(2, '0') + ' AF ' + milestones.length;
+      goal + '   /   ' + String(s.done.length).padStart(2, '0') + ' AF ' + milestones.length;
     find('.s-task span').textContent = !has('call')
       ? 'Aktivér akutkaldet'
       : world && !host.classList.contains('simple')
@@ -244,14 +231,15 @@ export function mountRoom(root, { homeHref, record, save }) {
     now = stamp;
     if (!playing || paused || has('win') || document.hidden) return;
     sound.pulse(vitals(s)[0]);
+    if (!has('call')) return;
     elapsed += delta;
     if (Math.floor(elapsed) === s.time) return;
     const before = s.time;
     s.time = Math.floor(elapsed);
     if (before < limit && s.time >= limit)
-      toast('Øvetid · Alle spor er bevaret. Fortsæt i dit eget tempo.');
-    if (before < 90 && s.time >= 90 && !has('find'))
-      toast('BT 80/46 · Teamet revurderer straks. Find blødningskilden.');
+      toast('De 13 minutter er gået. Fortsæt i øvetid med dine fund.');
+    else if (before < 90 && s.time >= 90 && !has('find'))
+      toast('BT 80/46 · Annas blodtryk falder. Hvad kan du have overset?');
     progress();
     if (s.time % 15 === 0) store();
   }
@@ -289,6 +277,7 @@ export function mountRoom(root, { homeHref, record, save }) {
     world?.changed();
   }
   function show(key, opts = {}) {
+    if (key === 'call') find('.s-toast').hidden = true;
     if (['hint', 'finds'].includes(key) && puzzles.includes(panel)) back = { panel, view };
     if (!['hint', 'clue', 'finds', 'notes'].includes(key)) back = null;
     view = opts;
@@ -309,7 +298,7 @@ export function mountRoom(root, { homeHref, record, save }) {
     }
   }
   function blocked(id) {
-    show('blocked', { reason: faults[id], task: need(s, id) });
+    show('blocked', { reason: faults[id], task: id === 'win' ? need(s) : need(s, id) });
   }
   function puzzle(key) {
     if (has(key)) return show('result-' + key);
@@ -330,8 +319,7 @@ export function mountRoom(root, { homeHref, record, save }) {
       sound.slide();
       return show(has('bags') ? 'result-bags' : 'bags', { slot });
     }
-    if (slot === 'sim' && !has('lock'))
-      return available(s, 'lock') ? show('lock') : blocked('lock');
+    if (slot === 'sim' && !has('lock')) return show('lock');
     if (slot === 'cupboard' && !s.items.includes('key')) return blocked('key');
     if (!storage[slot][1] && !s.searched.includes(slot)) {
       s.searched.push(slot);
@@ -351,7 +339,14 @@ export function mountRoom(root, { homeHref, record, save }) {
         complete('find');
         return show(has('drain') ? 'result-drain' : 'drain');
       case 'call':
+        return show(has('call') ? 'signal' : 'call');
       case 'bed':
+        if (available(s, 'reassess')) {
+          complete('reassess');
+          return show('reassess');
+        }
+        complete(id);
+        return show(id);
       case 'band':
         complete(id);
         return show(id);
@@ -389,7 +384,9 @@ export function mountRoom(root, { homeHref, record, save }) {
             ? take('osmosis')
             : show('light');
       case 'door':
-        return available(s, 'win') ? show('win') : blocked('win');
+        if (!available(s, 'reassess')) return blocked('win');
+        if (!s.reassessed) return blocked('reassess');
+        return show('win');
     }
   }
   function toggle(a, i) {
@@ -409,6 +406,10 @@ export function mountRoom(root, { homeHref, record, save }) {
     d.error = '';
     switch (op) {
       case 'close':
+        if (panel === 'call') {
+          now = performance.now();
+          complete('call');
+        }
         if (panel !== 'won') show('');
         return;
       case 'go':
@@ -444,9 +445,12 @@ export function mountRoom(root, { homeHref, record, save }) {
       case 'reset':
         show(op);
         return;
-      case 'hint':
-        if (panel === 'bags' && !s.items.includes('match')) return show('hint', { task: 'match' });
+      case 'hint': {
+        const reference = references[panel];
+        if (reference && !s.items.includes(reference))
+          return show('hint', { task: need(s, reference) });
         return show('hint', { task: view.task || (puzzles.includes(panel) ? panel : need(s)) });
+      }
       case 'home':
         if (world?.inXR) world.dispose();
         location.hash = homeHref;
@@ -521,17 +525,21 @@ export function mountRoom(root, { homeHref, record, save }) {
         d.id = false;
         d.error = 'Navnet er ens. Tjek også patientens ID.';
         break;
+      case 'rescue':
+        if (panel !== 'rescue' || !d.id || !available(s, 'win')) return;
+        complete('win');
+        return show('won');
       case 'check': {
         d.error = check(panel, d, s);
         if (d.error) {
           sound.error();
           break;
         }
+        if (panel === 'win') return show('rescue');
         complete(panel);
         if (panel === 'lock') return open('sim');
         if (panel === 'seal') return open('four');
         if (panel === 'bags') return show('result-bags', { slot: 'four' });
-        if (panel === 'win') return show('won');
         return show('result-' + panel);
       }
     }
@@ -563,7 +571,7 @@ export function mountRoom(root, { homeHref, record, save }) {
         host,
         instrument,
         markers,
-        () => ({ s, panel, paused, slot: view.slot }),
+        () => ({ s, panel, paused, slot: view.slot, lightning: sound.lightning() }),
         {
           act,
           visit,
@@ -596,7 +604,7 @@ export function mountRoom(root, { homeHref, record, save }) {
     progress();
     store();
     if (!has('call') && !world?.inXR && world)
-      toast('Din vejleder er hos Anna. Tryk på det røde akutkald nu.');
+      toast('Anna har det dårligt. Tryk på det røde akutkald nu.');
   }
   root.addEventListener(
     'click',
@@ -606,7 +614,7 @@ export function mountRoom(root, { homeHref, record, save }) {
       else if ((el?.dataset.cmd?.startsWith('slide-') || el?.dataset.cmd === 'gauge') && e.detail)
         return;
       else if (el) act(el.dataset.act || el.dataset.cmd);
-      else if (e.target === desk) act('close');
+      else if (e.target === desk && panel !== 'call') act('close');
     },
     { signal },
   );

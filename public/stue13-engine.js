@@ -1,4 +1,4 @@
-// Persistent milestones. A simulation console is separate from ongoing clinical care.
+// Clinical observations, physical objects and optional references are kept separate.
 export const limit = 13 * 60;
 export const stations = {
   call: 'Akutkald',
@@ -13,7 +13,7 @@ export const stations = {
   blood: 'Blodbank',
   left: 'Venstre skabslåge',
   right: 'Højre skabslåge',
-  door: 'Overflytning',
+  door: 'Dør og nødkald',
   poster: 'Opslag ved væguret',
   chartAB: 'Plakat ved gardinet',
   cupboard: 'Vægskab K7',
@@ -22,12 +22,8 @@ export const stations = {
 };
 // Hints go from a question to a location. No answers are displayed by default.
 export const tasks = {
-  call: [
-    'call',
-    'Aktivér akutkaldet',
-    'Tryk på det røde kald ved sengens hovedgærde. Din vejleder er allerede hos patienten.',
-  ],
-  bed: ['bed', 'Hvorfor fryser Anna?', 'Undersøg Anna i sengen sammen med din vejleder.'],
+  call: ['call', 'Aktivér akutkaldet', 'Tryk på det røde akutkald ved sengens hovedgærde.'],
+  bed: ['bed', 'Hvorfor fryser Anna?', 'Gå hen til sengen. Undersøg Anna efter ABCDE.'],
   band: ['band', 'Hvem er patienten?', 'Tal med Anna, og sammenhold hendes svar med armbåndet.'],
   find: ['drain', 'Hvad gemmer lagenet?', 'Følg slangen fra Annas mave til sengehesten.'],
   drain: [
@@ -39,17 +35,17 @@ export const tasks = {
   flow: [
     'monitor',
     'Hvad får trykket til at falde?',
-    'Genskab kæden på monitoren. Sammenhold leddene med figuren i dine fund.',
+    'Genskab kæden på monitoren. Hvad sker der med hjertets fyldning, når Anna mister blod?',
   ],
   lock: [
     'drawers',
     'Hvad har ændret sig på 13 minutter?',
-    'Se på de to tidspunkter i vagtloggen. Indstil forskellen i ml på SIM-skuffen.',
+    'Sammenlign drænet med notatet fra kl. 02.00 i papirjournalen. Brug forskellen i ml på SIM-skuffen.',
   ],
   dose: [
     'cart',
     'Hvor hurtigt må det gå?',
-    'Brug formelsedlen og ampullens etiket sammen med ordinationen på RX-terminalen.',
+    'Sammenhold ordinationen på RX-terminalen med ampullens styrke og maksimale hastighed.',
   ],
   fluid: [
     'iv',
@@ -59,7 +55,7 @@ export const tasks = {
   type: [
     'blood',
     'Hvad viser klumperne?',
-    'Aktivér alle tre prøvefelter på blodbankens skærm. Sammenlign dem med plakaten i dine fund.',
+    'Aflæs alle tre prøvefelter på blodbankens skærm. Klumper viser, at antigenet er til stede.',
   ],
   seal: [
     'drawers',
@@ -69,12 +65,17 @@ export const tasks = {
   bags: [
     'drawers',
     'Hvilke røde blodlegemer passer til Anna?',
-    'Åbn skuffe 04. Brug både modtagerens række og RhD-reglen på donorkortet.',
+    'Åbn skuffe 04. Vurdér både AB0 og RhD, når du vælger en pose til Anna.',
+  ],
+  reassess: [
+    'bed',
+    'Hvordan har Anna det nu?',
+    'Gå tilbage til Anna i sengen. Revurdér hende efter ABCDE, før du forsøger at åbne døren.',
   ],
   win: [
     'door',
-    'Hvem er sedlen til?',
-    'Tjek følgesedlen ved døren mod oplysningerne fra Anna i vagtloggen.',
+    'Hvem er følgesedlen til?',
+    'Tjek følgesedlen ved døren mod Annas ID i vagtloggen. Brug så nødkaldet ved døren.',
   ],
 };
 export const items = {
@@ -146,6 +147,14 @@ export const storage = {
   cupboard: ['K7', 'tube'],
 };
 export const drawers = ['sim', 'two', 'three', 'four', 'five'];
+// These can help with a puzzle but never block an attempt.
+export const references = {
+  flow: 'curve',
+  dose: 'paper',
+  fluid: 'osmosis',
+  type: 'legend',
+  bags: 'match',
+};
 export const requirements = {
   call: [],
   bed: ['call'],
@@ -153,14 +162,15 @@ export const requirements = {
   find: ['bed'],
   drain: ['find'],
   chart: ['call'],
-  flow: ['curve'],
-  lock: ['chart', 'drain'],
-  dose: ['vial', 'paper'],
-  fluid: ['osmosis'],
-  type: ['band', 'tube', 'legend'],
+  flow: ['call'],
+  lock: ['call'],
+  dose: ['vial'],
+  fluid: ['call'],
+  type: ['band', 'tube'],
   seal: ['type'],
   bags: ['seal'],
-  win: ['band', 'drain', 'chart', 'flow', 'dose', 'fluid', 'bags'],
+  reassess: ['band', 'drain', 'chart', 'flow', 'dose', 'fluid', 'bags'],
+  win: ['reassess'],
   curve: ['call'],
   key: ['call'],
   tube: ['key'],
@@ -171,10 +181,13 @@ export const requirements = {
   paper: ['call'],
   vial: ['lock'],
 };
-// The latch is part of the existing blood selection milestone.
-export const milestones = Object.keys(tasks).filter((key) => key !== 'seal');
-export const has = (s, key) =>
-  key === 'seal' ? s.unlocked : (Object.hasOwn(items, key) ? s.items : s.done).includes(key);
+// The latch and bedside reassessment are parts of existing milestones.
+const stages = { seal: 'unlocked', reassess: 'reassessed' };
+export const milestones = Object.keys(tasks).filter((key) => !Object.hasOwn(stages, key));
+export function has(s, key) {
+  if (Object.hasOwn(stages, key)) return s[stages[key]];
+  return (Object.hasOwn(items, key) ? s.items : s.done).includes(key);
+}
 export const units = ['0−', 'A+', 'B−', 'A−', 'AB−', '0+', 'AB+', 'B+'];
 export const annaType = 'A−';
 export const compatible = (donor) => donor === annaType || donor === '0−';
@@ -184,6 +197,7 @@ export function resume(raw) {
     items: [],
     searched: [],
     unlocked: false,
+    reassessed: false,
     donor: '',
     time: Number.isFinite(raw?.time) ? Math.max(0, Math.floor(raw.time)) : 0,
   };
@@ -192,12 +206,14 @@ export function resume(raw) {
   // would have been needed for milestones the player actually completed.
   function restore(key) {
     if (has(s, key)) return true;
-    if (key === 'seal') {
-      // Saves made before the drawer was introduced can already contain bags.
-      if (raw?.unlocked !== true && !(Array.isArray(raw?.done) && raw.done.includes('bags')))
+    if (Object.hasOwn(stages, key)) {
+      // Earlier saves can already contain the corresponding completed milestone.
+      const field = stages[key],
+        milestone = key === 'seal' ? 'bags' : 'win';
+      if (raw?.[field] !== true && !(Array.isArray(raw?.done) && raw.done.includes(milestone)))
         return false;
-      s.unlocked = restore('type');
-      return s.unlocked;
+      s[field] = requirements[key].every(restore);
+      return s[field];
     }
     const item = Object.hasOwn(items, key);
     if (!(item && old)) {
@@ -214,6 +230,7 @@ export function resume(raw) {
   }
   milestones.forEach(restore);
   restore('seal');
+  restore('reassess');
   if (has(s, 'bags') && compatible(raw?.donor)) s.donor = raw.donor;
   if (!old) for (const id of raw.items) if (Object.hasOwn(items, id)) restore(id);
   if (Array.isArray(raw?.searched) && has(s, 'call'))
@@ -233,8 +250,8 @@ export function available(s, key) {
 }
 export function finish(s, key, donor) {
   if (!available(s, key) || has(s, key)) return false;
-  if (key === 'seal') {
-    s.unlocked = true;
+  if (Object.hasOwn(stages, key)) {
+    s[stages[key]] = true;
     return true;
   }
   if (key === 'bags') {
@@ -251,8 +268,8 @@ export function clock(time) {
     : 'Øvetid';
 }
 export function vitals(s) {
-  // Snapshots from the team, not treatment effects computed from an answer.
-  if (s.done.includes('win')) return [102, '104/66', 98, 21];
+  // Scripted observations, never a calculated effect of a drug or a blood bag.
+  if (s.reassessed) return [102, '104/66', 98, 21];
   if (s.done.includes('find')) return [116, '94/58', 98, 24];
   return s.time >= 90 ? [132, '80/46', 96, 30] : [124, '86/52', 97, 26];
 }
@@ -291,14 +308,12 @@ export function check(key, d, s) {
     case 'flow':
       return d.order.join() === '0,1,2,3'
         ? ''
-        : 'Hvad fylder hjertet inden næste slag? Se pilene i kredsløbsfiguren.';
+        : 'Hvad fylder hjertet inden næste slag? Prøv igen, eller brug et hint.';
     case 'lock':
-      return d.digits.join('') === '300'
-        ? ''
-        : 'Låst. Hvad forbinder de to tidspunkter i journalen?';
+      return d.digits.join('') === '300' ? '' : 'Låst. Hvad ændrede sig mellem de to tidspunkter?';
     case 'dose':
       return d.volume !== 10
-        ? 'Tjek enhederne på formelsedlen og styrken på ampullen.'
+        ? 'Tjek enhederne i ordinationen og styrken på ampullen.'
         : d.minutes !== 10
           ? 'Find korteste tid ved den angivne maks. hastighed.'
           : '';

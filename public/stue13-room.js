@@ -28,7 +28,7 @@ export function buildRoom(root) {
   const point = (c, x, y, z, i, r) => put(root, new T.PointLight(c, i, r), x, y, z);
   root.add(new T.HemisphereLight(0xc8eaff, 0x628ca0, 0.41));
   point(0xb7f6ff, 0, 1.88, -1.85, 1.52, 4);
-  point(0x49cfff, -2.36, 2.25, 0.25, 4, 5.6);
+  const windowLight = point(0x49cfff, -2.36, 2.25, 0.25, 4, 5.6);
   point(0xffcdac, 1.46, 2.3, 0.28, 2.7, 4.2);
   const alarm = point(0xff2a16, 2.41, 2.2, -2.06, 1.65, 2.2);
   const rain = new T.TextureLoader().load(new URL('./stue13-regn.webp', import.meta.url).href);
@@ -122,7 +122,7 @@ export function buildRoom(root) {
   const portal = group(solid, 2.34, 0, -2.43);
   box(portal, dark, 0, 2.214, 0, 1.48, 0.13, 0.13);
   for (const side of [-1, 1]) box(portal, dark, side * 0.685, 1.08, 0, 0.095, 2.16, 0.13);
-  // The passage is concealed until the team has cleared the transfer.
+  // The door stays shut until the bedside check and the emergency call.
   const hall = group(root, 2.34, 0, -2.42);
   box(hall, '!#c7dee0', 0, 1.22, -3.63, 2.55, 2.44, 0.05);
   for (const side of [-1, 1]) {
@@ -405,7 +405,7 @@ export function buildRoom(root) {
     shell,
     rear: bench.rear,
     rain,
-    update(t, s, reduced, slot) {
+    update(t, s, reduced, slot, lightning = 0) {
       const has = (key) => s.done.includes(key),
         [hr, bp, sat, rf] = vitals(s);
       if (t - last > 0.075) {
@@ -414,6 +414,7 @@ export function buildRoom(root) {
         last = t;
       }
       const wave = reduced ? 0 : Math.sin(t * 4);
+      windowLight.intensity = (4 + 8 * lightning) * root.scale.x ** 2;
       halo.visible = !has('call');
       halo.material.opacity = 0.59 + 0.29 * wave;
       call.material.color.set(has('call') ? 0x42ebbf : 0xff362c);
@@ -443,8 +444,9 @@ function drawMonitor(c, hr, bp, sat, rf, t) {
   c.font = 'bold 20px Arial';
   c.fillStyle = '#91b6be';
   c.fillText('13     /     OVERVÅGNING', 14, 26);
-  c.fillStyle = '#ff6366';
-  c.fillText('BT   LAVT', 470, 26);
+  const low = parseInt(bp, 10) < 100;
+  c.fillStyle = low ? '#ff6366' : '#74f0de';
+  c.fillText(low ? 'BT   LAVT' : 'BT   STIGER', 458, 26);
   for (let j = 0; j < 3; j++) {
     c.strokeStyle = c.fillStyle = ['#52ff99', '#62e1ff', '#ffcb59'][j];
     c.lineWidth = 3;

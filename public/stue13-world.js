@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import { buildRoom } from './stue13-room.js';
 import { paint } from './stue13-model.js';
-import { clock, milestones, vitals } from './stue13-engine.js';
+import { available, clock, milestones, vitals } from './stue13-engine.js';
 
 // Target, pick volume and close-up viewpoint in room coordinates.
 const spots = {
@@ -99,7 +99,9 @@ const spots = {
 const V = (...a) => new T.Vector3(...a);
 const clamp = T.MathUtils.clamp;
 const down = (key, s) =>
-  key === 'bed' ? s.done.includes('bed') : key === 'call' ? s.done.includes('call') : false;
+  key === 'bed'
+    ? s.done.includes('bed') && !available(s, 'reassess')
+    : key === 'call' && s.done.includes('call');
 export function createWorld(host, panel, markers, read, actions) {
   const renderer = new T.WebGLRenderer({
     antialias: true,
@@ -355,7 +357,11 @@ export function createWorld(host, panel, markers, read, actions) {
       '   /   ' +
       (!s.done.includes('call')
         ? 'Aktivér akutkaldet'
-        : 'Nattevagt   ' + s.done.length + ' af ' + milestones.length);
+        : s.reassessed
+          ? 'Dør og nødkald'
+          : available(s, 'reassess')
+            ? 'Revurdér Anna'
+            : 'Nattevagt   ' + s.done.length + ' af ' + milestones.length);
     if (lastHud !== text) {
       const c = hud.image.getContext('2d');
       c.fillStyle = '#081921';
@@ -509,7 +515,9 @@ export function createWorld(host, panel, markers, read, actions) {
         }
       }
     }
-    const task = !s.done.includes('call') ? 'call' : highlighted;
+    const task = !s.done.includes('call')
+      ? 'call'
+      : highlighted || (s.reassessed ? 'door' : available(s, 'reassess') ? 'bed' : null);
     for (const [id, pin] of Object.entries(pins)) {
       const show = !panel && visible(id, s),
         mark = markers[id];
@@ -543,7 +551,7 @@ export function createWorld(host, panel, markers, read, actions) {
     if (room.rain.image) room.rain.userData.drawn = true;
     dirty = false;
     lastRender = ms;
-    room.update(ms * 0.001, s, reduced, now.slot);
+    room.update(ms * 0.001, s, reduced, now.slot, reduced || mode ? 0 : now.lightning);
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(tick);

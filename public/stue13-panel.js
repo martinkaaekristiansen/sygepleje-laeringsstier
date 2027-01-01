@@ -1,4 +1,5 @@
 import {
+  available,
   chain,
   clock,
   fluids,
@@ -10,6 +11,7 @@ import {
   tasks,
   units,
   water,
+  vitals,
 } from './stue13-engine.js';
 
 import { drawSearch } from './stue13-search.js';
@@ -25,35 +27,35 @@ const white = '#f1f8fa',
   ink = '#09212c',
   amber = '#ffd298';
 const results = {
-  call: [
-    'Kald modtaget',
-    'Kirurg og akutteam er alarmeret. Din vejleder er i gang med ABCDE.',
-    '“Bliv hos mig. Hun er kold og klam, selv om saturationen er 97 %.”',
-    'Teamet fortsætter behandlingen. Udforsk hele stuen, også bag dig. Vagtloggen gemmer dine fund.',
+  signal: [
+    'Akutkaldet er aktivt',
+    'Nødlinjen gentager dit kald. Du kan kun høre susen i højttaleren.',
+    '“Du går ikke fra mig, vel?”',
+    'Bliv hos Anna. Samtaleanlægget ved døren er din anden mulighed for at få kontakt.',
   ],
   bed: [
     '“Jeg fryser …”',
     'A · Taler med fri luftvej.\nB · RF 26, SpO₂ 97 % på ilt ved kaldet.\nC · Kold, klam, kapillærrespons 4 sek.\nD · Vågen, men urolig.\nE · Tør forbinding, spændt abdomen.',
     '“Der er noget varmt nede ved min side.”',
-    'Din vejleder fortsætter med at revurdere Anna.',
+    'Blodtrykket var 86/52 ved kaldet. Hvad kan du overse, når forbindingen ser tør ud?',
   ],
   band: [
     'Anna Lund · 58 år',
-    'Anna oplyser selv navn og ID. Armbånd og journal stemmer.',
+    'Anna siger sit navn og ID. Begge dele passer med armbåndet.',
     'ANNA LUND    /    SIM-713',
     'Trænings-ID erstatter CPR i spillet. Stuenummer er aldrig patientens ID.',
   ],
   'result-drain': [
     'Friskt blod i drænet',
     '02.13    /    340 ml i alt',
-    'Fund meldt straks. Teamet mistænker blødningsshock og forbereder akut kirurgisk blødningskontrol.',
-    'Efter teamets første indsats er BT 94/58 og puls 116. Fortsat kritisk. Revurdér ABCDE.',
+    'Du melder mistanke om blødningsshock over nødlinjen. Stadig intet svar.',
+    'Der er akut behov for kirurgisk blødningskontrol. Drænet viser kun en del af det mulige blodtab.',
   ],
   chart: [
     'Det skjulte notat',
     '02.00    /    Dræn 40 ml i alt\nPuls 82    ·    BT 124/76 mmHg',
-    '“Vi mistede forbindelsen. SIM-lås  /  Ændring i drænvolumen (ml) siden 02.00.”',
-    'Drænmængden viser ikke nødvendigvis hele blodtabet.',
+    'I margen står der “SIM-lås  /  Ændring i drænvolumen i ml siden kl. 02.00”.',
+    'Det er den sidste måling før lynnedslaget. Hvad har ændret sig siden da?',
   ],
   'result-flow': [
     'Kredsløbssvigt',
@@ -65,25 +67,25 @@ const results = {
     'Beregning kontrolleret',
     '1.000 mg ÷ 100 mg/ml = 10 ml\n10 ml ÷ 1 ml/min = mindst 10 min.',
     'Tranexamsyre bremser fibrinolyse og beskytter det dannede koagel.',
-    'Kun IV her. For hurtig injektion kan give hypotension. Tjek ID, ordination, allergi og lokal instruks med vejleder.',
+    'Kun IV her. For hurtig injektion kan give hypotension. Tjek altid ID, ordination, allergi og lokal instruks.',
   ],
   'result-fluid': [
     'Vandets vej',
     'Hypoton → vand ind i cellen\nIsoton → ingen nettobevægelse\nHyperton → vand ud af cellen',
     'Isoton NaCl fordeles i det ekstracellulære rum. Kun en del forbliver i karbanen.',
-    'Ved alvorlig blødning begrænser teamet krystalloid. Blødningskontrol og relevant blodkomponentterapi er afgørende.',
+    'Ved alvorlig blødning begrænses brugen af krystalloid. Det er afgørende at standse blødningen og vurdere behovet for blod.',
   ],
   'result-type': [
     'Blodtypen er bekræftet',
-    'Anna Lund    /    SIM-713',
+    'Blodbankens gemte svar fra før stormen stemmer med din aflæsning.',
     'A RhD-negativ    •    A−',
-    'På udskriften er der en lille bloddråbe ved tallet 04. Prøvesvaret er gemt i vagtloggen.',
+    'Anna Lund  /  SIM-713\nVed tallet 04 på udskriften ser du en lille bloddråbe. Svaret er gemt i vagtloggen.',
   ],
   'result-bags': [
-    'Blodbanken svarer',
+    'Blodtypen passer',
     'SIM-713    /    Bekræftet A RhD-negativ',
     'A− er typeidentisk. 0− er også forligelig i AB0/RhD-modellen. Blodbanken står for forligelighedsundersøgelse og udlevering.',
-    'En følgeseddel er dukket op efter nedbruddet. Er den virkelig Annas?',
+    'Der sidder en følgeseddel ved døren. Er den virkelig Annas? Giv aldrig blod uden sikker identifikation.',
   ],
 };
 export function drawPanel(canvas, key, s, d, opts = {}) {
@@ -206,14 +208,34 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     260,
     true,
   );
-  if (!['won', 'reset'].includes(key)) {
+  if (!['call', 'won', 'reset'].includes(key)) {
     button('close', '×', 366, 12, 44, 43);
     if (puzzle) {
       button('hint', '?', 312, 12, 44, 43);
       button('finds', 'Fund', 236, 12, 68, 43);
     }
   }
-  if (results[key]) {
+  if (key === 'call') {
+    title('Alene på stue 13');
+    rect(24, 103, 376, 43, '#38262c', 8, '#88484a');
+    dot(43, 124, 5, red);
+    text('AKUTKALD SENDT   /   INTET SVAR', 59, 125, 16, red, true, false, 325, true);
+    let y = para(
+      'Anna er lige blevet opereret i maven. Nu er hun kold og klam, og blodtrykket falder.',
+      172,
+    );
+    y = para(
+      'Et lynnedslag i stormen har slået systemet ud. Døren er gået i baglås. Nødlinjen gentager dit kald. Du er på egen hånd.',
+      y + 10,
+    );
+    text('Du har 13 minutter', 26, y + 15, 22, accent, true);
+    para(
+      'Find årsagen, og stabilisér Anna. Bliv hos hende. Først når hun er stabil, kan du låse døren op og kalde på hjælp.',
+      y + 47,
+      17,
+    );
+    primary('close', 'Start de 13 minutter  →');
+  } else if (results[key]) {
     const [name, a, b, f] = results[key];
     title(name);
     const line =
@@ -231,14 +253,15 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
       const end = para(b, h + 25, 19, accent, 349, 40);
       para(f, end + 31, 17, muted);
     }
-    primary('close', key === 'bed' ? 'Se nærmere  →' : 'Tilbage til stuen  →');
+    if (available(s, 'reassess') && !s.reassessed) primary('go-bed', 'Revurdér Anna ved sengen  →');
+    else primary('close', key === 'bed' ? 'Se nærmere  →' : 'Tilbage til stuen  →');
   } else if (key === 'page') {
     title('Papirjournal');
     rect(23, 111, 378, 314, '#f0ebdd', 4);
     text('KIRURGISK AFDELING', 45, 147, 17, '#366679', true);
     text('Anna Lund    /    SIM-713', 45, 198, 23, ink, true);
     para(
-      '01.36   Retur efter abdominalkirurgi. Dræn anlagt.\n\n02.00   Systemet er nede.\nSe bagsiden …',
+      '01.36   Retur efter abdominalkirurgi. Dræn anlagt.\n\n02.00   Sidste observation før strømsvigtet. Se bagsiden …',
       239,
       18,
       ink,
@@ -255,7 +278,7 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     primary('flip', 'Vend arket  ↻');
   } else if (key === 'drain') {
     title('Det skjulte dræn');
-    desc('Friskt blod! Teamet er straks orienteret. Træk målelinjen til overfladen.');
+    desc('Friskt blod under lagenet. Hvor meget er der i drænet? Træk målelinjen til overfladen.');
     rect(37, 161, 171, 222, '#abc8d0', 15, '#edffff');
     rect(43, 251, 159, 126, '#a62436', 10);
     rect(43, 251, 159, 11, '#cc4852', 1);
@@ -309,8 +332,8 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     note(d.error || 'Tryk øverst eller nederst på cifrene.');
     primary('check', 'Lås op');
   } else if (key === 'dose') {
-    title('Dobbeltkontrol');
-    desc('Anna Lund  /  SIM-713   ·   Lægeordination\nTranexamsyre 1 g langsomt IV én gang.');
+    title('Dosis til Anna');
+    desc('SIM-713   ·   Gemt lægeordination\nTranexamsyre 1 g langsomt IV én gang.');
     rect(24, 160, 376, 59, '#dbedef', 6);
     text('100 mg/ml   •   højst 1 ml/min', 212, 190, 20, ink, true, true);
     for (let i = 0; i < 2; i++) {
@@ -339,7 +362,7 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     note(d.error || 'Træk skyderne. Der gives ingen medicin.');
     primary('check', 'Kontrollér beregning');
   } else if (key === 'fluid') {
-    title('Osmoselaboratorium');
+    title('Væske og osmose');
     desc('Tryk på cellerne for at vise nettobevægelsen af vand ved hver NaCl-koncentration.');
     for (const [position, i] of [2, 0, 1].entries()) {
       const x = 23 + position * 129,
@@ -471,9 +494,23 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
       if (s.items.includes('match')) primary('finds', 'Åbn dine fund');
       else primary('close', 'Led videre i stuen');
     } else primary('check', d.donor ? 'Kontrollér pose  ' + d.donor : 'Kontrollér valg');
+  } else if (key === 'reassess') {
+    const [hr, bp, sat, rf] = vitals(s);
+    title('Tilbage ved sengen');
+    desc('“Jeg fryser ikke så meget mere.” Anna er vågen. Du revurderer hende efter ABCDE.');
+    row(164, 'Blodtryk', bp + ' mmHg');
+    row(213, 'Puls', hr + ' / min');
+    row(262, 'RF  /  SpO₂', rf + ' / min   ·   ' + sat + ' %');
+    text('Midlertidigt stabil', 26, 337, 21, accent, true);
+    para(
+      '300 ml mere i drænet på 13 minutter og lavt blodtryk tyder på blødning efter operationen. Anna har stadig brug for akut kirurgisk hjælp.',
+      369,
+      17,
+    );
+    primary('close', 'Tilbage til stuen  →');
   } else if (key === 'win') {
     title('Den sidste kontrol');
-    desc('Netværket er tilbage. Hvilken oplysning på følgesedlen afviger fra Annas armbånd?');
+    desc('En følgeseddel sidder fast i dørsprækken. Hvilken oplysning afviger fra Annas armbånd?');
     rect(24, 163, 376, 84, '#deeeea', 8);
     text('BLODBANK     /     KONTROL VED SENGEN', 40, 183, 16, ink, true);
     barcode(40, 203, 331);
@@ -481,7 +518,20 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     button('name', 'Anna Lund', 24, 300, 182, 60);
     button('id', 'SIM-731', 220, 300, 180, 60, d.id);
     note(d.error || 'Kontrol ved patienten er stadig påkrævet. Her tjekker du kun dokumenterne.');
-    primary('check', 'Stop og kontakt blodbanken');
+    primary('check', 'Tilbagehold posen');
+  } else if (key === 'rescue') {
+    title('Nødstrøm ved døren');
+    desc('SIM-731 er ikke Anna. Du har stoppet en forveksling. Der er ikke givet blod.');
+    rect(24, 174, 376, 64, '#0b333b', 9, '#34736f');
+    dot(45, 206, 6, accent);
+    text('SAMTALEANLÆG   /   KLAR', 66, 207, 18, accent, true, false, 313, true);
+    text('Din melding', 26, 277, 19, white, true);
+    para(
+      '“Stue 13. Anna Lund er nyopereret. Jeg mistænker blødningsshock. Hun er midlertidigt stabil. Send akutteam og kirurg nu. Kontakt blodbanken om forkert ID.”',
+      311,
+      18,
+    );
+    primary('rescue', 'Lås døren op og kald på hjælp');
   } else if (key === 'won') {
     title('Døren er åben');
     desc(
@@ -490,18 +540,18 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
         : 'Du klarede forløbet i øvetid.',
     );
     let y = para(
-      'Blodbanken bekræfter en forbytning. Komponenten er tilbageholdt. Anna overflyttes med teamet til akut reoperation.',
+      '“Stue 13, vi kan høre dig!” Døren glider op. Du bliver hos Anna, mens akutteamet og kirurgen kommer ind.',
       162,
       19,
     );
     y = para(
-      'Operationen afslører en blødning i bughulen. Den tørre forbinding og høje saturation skjulte risikoen for shock.',
+      'Ved reoperationen finder kirurgen en blødning i bughulen. Den tørre forbinding skjulte, hvor alvorligt det var.',
       y + 18,
       18,
       accent,
     );
     para(
-      'Hvad ville du give videre i ISBAR? Husk udvikling, teamets indsats og behovet for ny ABCDE.',
+      'Du fik hjælp ind og stoppede en forbytning. Hvilke ændringer i Annas tilstand ville du fremhæve i en ISBAR?',
       y + 22,
       17,
       muted,
