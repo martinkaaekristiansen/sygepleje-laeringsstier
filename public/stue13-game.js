@@ -5,6 +5,7 @@ import {
   draft,
   finish,
   limit,
+  medicineDrawer,
   milestones,
   scales,
   need,
@@ -24,6 +25,7 @@ import { soundscape } from './stue13-sound.js';
 const icons = {
   back: 'M20 12H4m7-7-7 7 7 7',
   start: 'M4 12h16m-7-7 7 7-7 7',
+  restart: 'M4 10a8 8 0 1 1 1 7M4 4v6h6',
   pause: 'M8 5v14m8-14v14',
   hint: 'M9 17c0-4-4-3-4-9a7 7 0 0 1 14 0c0 6-4 5-4 9zM10 21h4',
   notes: 'M8 5H5v16h14V5h-3M9 3h6v4H9zM9 12h6m-6 4h4',
@@ -52,6 +54,14 @@ function control(act, name, symbol = act) {
     '</button>'
   );
 }
+function xrButtons(prefix = '') {
+  return ['vr', 'ar']
+    .map(
+      (mode) =>
+        `<button data-act="${prefix}immersive-${mode}" data-mode="immersive-${mode}" hidden>${mode === 'vr' ? icon('vr') : ''}${mode.toUpperCase()}</button>`,
+    )
+    .join('');
+}
 // These displays identify a missing input, without telling the player where to look.
 const faults = {
   band: [
@@ -61,7 +71,9 @@ const faults = {
   ],
   vial: [
     'Tom ampulholder',
-    'Terminalen kører på batteri. Den kan aflæse styrken, når du har hentet ampullen fra SIM-skuffen.',
+    'Hent ampullen i skuffen “' +
+      medicineDrawer +
+      '” på den røde vogn, så terminalen kan aflæse styrken.',
     'STYRKE   /   — mg/ml',
   ],
   key: [
@@ -128,7 +140,12 @@ export function mountRoom(root, { homeHref, record, save }) {
     { signal } = events;
   const find = (selector) => root.querySelector(selector);
   const has = (key) => s.done.includes(key);
-  const returning = has('win') || s.done.length > 0 || s.time > 0;
+  const returning = !has('win') && (s.done.length > 0 || s.time > 0);
+  const timeLabel = returning
+    ? s.time < limit
+      ? clock(s.time) + ' tilbage'
+      : 'Øvetid'
+    : '13 min + fri øvetid';
   root.className = 's13';
   root.innerHTML = `
  <div class="s-intro">
@@ -138,10 +155,21 @@ export function mountRoom(root, { homeHref, record, save }) {
    <h1>STUE <em>13</em><span>Kampen mod tiden</span></h1>
    <p>Kl. 02.13. Et lyn oplyser stuen. Døren går i baglås. “Der er noget galt …” hvisker Anna fra sengen.</p>
    <div class="s-actions"><button data-act="start">${has('win') ? 'Spil igen' : returning ? 'Fortsæt vagten' : 'Gå ind på stuen'}${icon('start')}</button>
-   <button data-act="immersive-vr" hidden>${icon('vr')} VR</button><button data-act="immersive-ar" hidden>AR</button></div>
-   <div class="s-legend">${icon('timer')} 13 min + fri øvetid <i></i> Træk for at se dig omkring</div>
+   ${returning ? '<button data-act="new">' + icon('restart') + 'Start forfra</button>' : ''}
+   ${xrButtons()}</div>
+   <div class="s-legend">${icon('timer')} ${timeLabel} <i></i> ${returning ? s.done.length + ' af ' + milestones.length + ' trin gennemført' : 'Træk for at se dig omkring'}</div>
   </div>
   <div class="s-fine">Fiktivt spil. I praksis skal du straks tilkalde hjælp og følge lokale instrukser.</div>
+  ${
+    returning
+      ? `<dialog class="s-startover" aria-labelledby="s-startover-title">
+   <h2 id="s-startover-title">Start forfra?</h2>
+   <p>Den gemte vagt erstattes. Du starter med 13 minutter, og dine fund og opgaver nulstilles.</p>
+   <div class="s-actions"><button data-act="cancel" autofocus>Annuller</button>
+   <button data-act="fresh-start">Start forfra</button>${xrButtons('fresh-')}</div>
+  </dialog>`
+      : ''
+  }
  </div>
  <div class="s-play" hidden>
   <div class="s-world"></div>
@@ -173,7 +201,10 @@ export function mountRoom(root, { homeHref, record, save }) {
     navigator.xr
       ?.isSessionSupported(kind)
       .then((ok) => {
-        if (!disposed && ok) find('[data-act="' + kind + '"]').hidden = false;
+        if (!disposed && ok)
+          root
+            .querySelectorAll('[data-mode="' + kind + '"]')
+            .forEach((button) => (button.hidden = false));
       })
       .catch(() => {});
   }
@@ -394,8 +425,19 @@ export function mountRoom(root, { homeHref, record, save }) {
     if (j === -1) a.push(i);
     else a.splice(j, 1);
   }
+  function resetRound() {
+    s = resume();
+    d = draft();
+    elapsed = 0;
+  }
   function act(command, percent) {
     if (!command) return;
+    if (command === 'new') return find('.s-startover').showModal();
+    if (command === 'cancel') return find('.s-startover').close();
+    if (command.startsWith('fresh-')) {
+      find('.s-startover').close();
+      return start(command.slice(6), true);
+    }
     if (command === 'start' || command.startsWith('immersive-')) {
       start(command);
       return;
@@ -465,9 +507,7 @@ export function mountRoom(root, { homeHref, record, save }) {
         if (panel === 'pause') draw();
         return;
       case 'restart':
-        s = resume();
-        d = draft();
-        elapsed = 0;
+        resetRound();
         world?.centre();
         progress();
         store();
@@ -561,7 +601,7 @@ export function mountRoom(root, { homeHref, record, save }) {
     progress();
     toast('3D er utilgængelig. Du kan fortsætte med rummets genstandsliste.');
   }
-  async function start(kind) {
+  async function start(kind, fresh = false) {
     if (locked || playing) return;
     locked = true;
     sound.start();
@@ -594,10 +634,7 @@ export function mountRoom(root, { homeHref, record, save }) {
       }
     }
     if (disposed) return;
-    if (has('win')) {
-      s = resume();
-      elapsed = 0;
-    }
+    if (fresh || has('win')) resetRound();
     find('.s-intro').hidden = true;
     playing = true;
     now = performance.now();

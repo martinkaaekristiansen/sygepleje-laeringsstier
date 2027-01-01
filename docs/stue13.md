@@ -8,7 +8,9 @@ Klokken er 02.13 på kirurgisk afdeling. Anna Lund er blevet dårlig efter en ab
 
 Start med akutkaldet. Træk i stuen med mus eller finger, eller brug piletasterne. Du kan se hele vejen rundt og ned på gulvet. **Vend dig om** skifter mellem patienten og arbejdsbordet. Tryk på selve genstanden eller dens lille lyspunkt. Undersøg også indersiden af skabslåger og de enkelte skuffer. Et flueben på en skuffe betyder, at den er undersøgt, og eventuelle genstande er taget.
 
-Vagtloggen gemmer både de kliniske observationer og billeder af dine fund. Under en opgave kan du åbne **Fund** og vende tilbage til opgaven uden at miste dine indstillinger. Pæren i rummet og spørgsmålstegnet ved en opgave giver et diskret spor. Vælg **Mere hjælp** for at få en mere præcis oplysning. Du kan derefter få vist stedet uden at få løsningen. Tab og Enter giver adgang til knapperne. Esc lukker et panel eller sætter spillet på pause. I pausemenuen er der også en udstyrsliste.
+Vagtloggen gemmer både de kliniske observationer og billeder af dine fund. Tryk på et billede under **Dine fund** for at se genstanden og læse en kort forklaring. Under en opgave kan du åbne **Fund** og vende tilbage til opgaven uden at miste dine indstillinger. Pæren i rummet og spørgsmålstegnet ved en opgave giver et diskret spor. Vælg **Mere hjælp** for at få en mere præcis oplysning. Du kan derefter få vist stedet uden at få løsningen. Tab og Enter giver adgang til knapperne. Esc lukker et panel eller sætter spillet på pause. I pausemenuen er der også en udstyrsliste.
+
+Har du en uafsluttet vagt, viser startsiden den resterende tid og antallet af gennemførte trin. Vælg **Fortsæt vagten** for at spille videre eller **Start forfra** for at begynde med 13 minutter og tom vagtlog. Den gemte runde erstattes først, når du bekræfter dit valg.
 
 Nedtællingen starter, når spilleren har læst introduktionen ved akutkaldet. Efter 13 minutter kan spilleren fortsætte i øvetid. Fristen og dørlåsen hører alene til spillet. I klinikken skal der straks tilkaldes hjælp, også ad alternative veje ved teknisk svigt. Vent aldrig på stabilisering, målinger eller prøvesvar. Følg lokale nødprocedurer.
 
@@ -23,7 +25,7 @@ Efter akutkaldet kan den studerende samle op til ni fund i forskellig rækkeføl
 | Sted | Fund og sammenhæng |
 | --- | --- |
 | Seng og fodende | Se til Anna, tjek ID, følg slangen under lagenet, og vend journalarket. Sammenhold de to drænmålinger. |
-| Rød øvevogn | Åbn SIM-skuffen med ændringen i ml. Tag øveampullen. Undersøg også skuffe 03 og 05 for at finde en folie og en nøgle. Skuffe 02 indeholder øvesprøjter. Skuffe 04 har en separat lås. |
+| Rød øvevogn | Koden til **Medicin til akut blødning** er blodtabet i ml målt i drænet fra kl. 02.00 til kl. 02.13. Tag TXA-ampullen. Undersøg også skuffe 03 og 05 for at finde en folie og en nøgle. Skuffe 02 indeholder øvesprøjter. Skuffe 04 har en separat lås. |
 | Ved papirkurven | Fold sedlen på gulvet ud. Brug formlerne sammen med ampullens etiket og ordinationen på RX-terminalen. |
 | Højre væg | Gem et billede af plakaten ved gardinet. Sammenlign senere de tre prøvefelter med illustrationerne og tabellen. |
 | Arbejdsbordet bag dig | Åbn K7 med nøglen. Tag det forseglede øverør med Annas trænings-ID. Læg folien på lyskassen, og find den isotone reference. |
@@ -39,7 +41,8 @@ Prøverør, ampul, kodelås, formelseddel og blodposer er rekvisitter i en under
 ## Faglig nøgle og debriefing
 
 - Den studerende aktiverer akutkaldet og undersøger Anna efter ABCDE. Hurtig puls, lavt blodtryk, kold klam hud, forlænget kapillærrespons og uro giver mistanke om kredsløbssvigt. Drænfundet meldes med det samme. Drøft, hvordan man i praksis tilkalder hjælp ved et nedbrud og sikrer parallel revurdering, blødningskontrol, kontakt til blodbank og transfusionsberedskab.
-- Anna bekræfter navn og simuleret ID. Løft lagenet, aflæs drænet, og vend papiret ved fodenden. Fra kl. 02.00 til 02.13 stiger drænvolumen fra 40 til 340 ml. Forskellen på 300 ml åbner simulationsvognen.
+- Anna bekræfter navn og simuleret ID. Løft lagenet, aflæs drænet, og vend papiret ved fodenden. Fra kl. 02.00 til 02.13 stiger drænvolumen fra 40 til 340 ml. Forskellen på 300 ml åbner skuffen **Medicin til akut blødning**. Drænet kan kun vise det blod, der er løbet ud gennem det.
+- TXA (tranexamsyre) kan mindske blødning ved at hæmme nedbrydningen af blodkoagler.
 - Ved fastholdt puls og karmodstand giver faldende blodvolumen lavere venøst tilbageløb, lavere slagvolumen og faldende minutvolumen. Det får middelblodtrykket til at falde i denne model. Takykardi kan i praksis delvist kompensere. Diskutér, hvordan saturation kan være høj, selv om ilttilbuddet til vævene er utilstrækkeligt.
 - Ordinationen gælder den fiktive patient med alvorlig postoperativ blødning. 1 g tranexamsyre ved 100 mg/ml svarer til 10 ml. Med den angivne maksimale IV-hastighed på 1 ml/min tager indgiften mindst 10 minutter. Drøft antifibrinolytisk virkning, nyrefunktion, kontraindikationer, risiko ved forkert administrationsvej og hypotension ved hurtig indgift. Ingen generel anbefaling om at give stoffet ved alle blødninger.
 - Ved 0,45 %, 0,9 % og 3 % NaCl viser modellen henholdsvis nettoindstrømning, ligevægt og nettoudstrømning af vand i erytrocytter. Tegningerne viser retningen, ikke de faktiske volumenændringer. Tal om det ekstracellulære rum, revurdering og begrænset brug af krystalloid ved alvorlig blødning.

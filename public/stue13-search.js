@@ -1,6 +1,24 @@
 import { drawers, has, items, storage } from './stue13-engine.js';
 import { artwork } from './stue13-clues.js';
 
+const descriptions = {
+  curve: 'Figuren viser, hvordan blodtab kan få blodtrykket til at falde.',
+  key: 'Messingnøglen åbner vægskabet med mærket K7.',
+  tube: 'Annas blodprøve til blodtypebestemmelse. Tjek navn og ID mod armbåndet.',
+  legend: 'Plakaten viser, hvad klumper i prøvefelterne fortæller om blodtypen.',
+  match: 'Kortet viser, hvilke erytrocytter der passer til modtagerens AB0- og RhD-type.',
+  film: 'Hold folien op mod lyskassen for at se, hvad der sker med cellerne i de tre væsker.',
+  osmosis: 'Når vand bevæger sig ind eller ud af de røde blodlegemer, ændrer de størrelse.',
+  paper: 'Formlerne hjælper dig med at beregne volumen i ml og den korteste indgiftstid.',
+  vial: 'TXA (tranexamsyre) kan mindske blødning ved at hæmme nedbrydningen af blodkoagler.',
+};
+
+function storageTitle(id) {
+  const tag = storage[id][0];
+  if (id === 'cupboard') return 'Øveskab ' + tag;
+  return drawers.includes(id) && id !== 'sim' ? 'Skuffe ' + tag : tag;
+}
+
 export function drawSearch(key, s, opts, ui) {
   const { c, texts, title, desc, text, hit, rect, dot, button, primary } = ui;
   const ink = '#0b2637',
@@ -26,8 +44,18 @@ export function drawSearch(key, s, opts, ui) {
       g.addColorStop(0, '#bf4251');
       g.addColorStop(1, '#752433');
       rect(33, y, 358, 60, g, 6, '#dd616c');
-      rect(45, y + 15, 55, 30, '#f3eadc', 2);
-      text(tag, id === 'four' ? 62 : 72, y + 31, 17, ink, true, true);
+      if (id === 'sim') {
+        rect(46, y + 23, 262, 29, '#fff3da', 3);
+        text(tag, 177, y + 38, 18, '#762d35', true, true, 250);
+        rect(85, y + 9, 185, 11, '#96a5ab', 4);
+        rect(85, y + 8, 185, 5, '#e5e9e9', 3);
+      } else {
+        rect(45, y + 15, 55, 30, '#f3eadc', 2);
+        text(tag, id === 'four' ? 62 : 72, y + 31, 17, ink, true, true);
+        rect(117, y + 24, 186, 20, '#641c27', 5);
+        rect(116, y + 18, 188, 15, '#96a5ab', 4);
+        rect(116, y + 17, 188, 7, '#e5e9e9', 3);
+      }
       if (id === 'four') {
         c.beginPath();
         c.moveTo(85, y + 21);
@@ -35,9 +63,6 @@ export function drawSearch(key, s, opts, ui) {
         c.fillStyle = '#a42b40';
         c.fill();
       }
-      rect(117, y + 24, 186, 20, '#641c27', 5);
-      rect(116, y + 18, 188, 15, '#96a5ab', 4);
-      rect(116, y + 17, 188, 7, '#e5e9e9', 3);
       if (locked) {
         rect(329, y + 11, 21, 24, '#ccc8ba', 8);
         rect(334, y + 16, 11, 14, '#902d3a', 5);
@@ -46,8 +71,7 @@ export function drawSearch(key, s, opts, ui) {
       } else if (checked) text('✓', 348, y + 30, 24, mint, true, true);
       hit(
         'open-' + id,
-        'Skuffe ' +
-          tag +
+        storageTitle(id) +
           (id === 'four' ? ' med dråbe' : '') +
           (checked ? ' gennemset' : locked ? ' låst' : ''),
         33,
@@ -58,9 +82,9 @@ export function drawSearch(key, s, opts, ui) {
     }
   } else if (key === 'tray') {
     const id = opts.slot;
-    const [tag, item, extra] = storage[id];
+    const [, item, extra] = storage[id];
     const taken = item && has(s, item);
-    title(drawers.includes(id) ? 'Skuffe ' + tag : tag === 'K7' ? 'Øveskab K7' : tag);
+    title(storageTitle(id));
     const name = extra || items[item][1];
     desc(
       taken
@@ -71,7 +95,7 @@ export function drawSearch(key, s, opts, ui) {
               key: 'På messingmærket står der K7.',
               film: 'Arket er næsten gennemsigtigt.',
               tube: 'Se efter patientens navn og ID.',
-              vial: 'Etiketten angiver styrke og hastighed.',
+              vial: descriptions.vial,
             }[item],
     );
     rect(26, 158, 372, 222, '#617c89', 12);
@@ -169,7 +193,9 @@ export function drawSearch(key, s, opts, ui) {
     primary('open-cupboard', 'Åbn lågen');
   } else if (key === 'clue') {
     title(items[opts.item][1]);
-    art(opts.item, 32, 101, 1);
+    const top = desc(descriptions[opts.item]);
+    const scale = Math.min(1, (443 - top) / 320);
+    art(opts.item, 212 - 180 * scale, top, scale);
     const cart = drawers.includes(opts.slot);
     if (opts.review) primary('finds', 'Tilbage til dine fund');
     else if (cart) primary('drawers', 'Se de andre skuffer');

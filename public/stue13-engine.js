@@ -1,5 +1,6 @@
 // Clinical observations, physical objects and optional references are kept separate.
 export const limit = 13 * 60;
+export const medicineDrawer = 'Medicin til akut blødning';
 export const stations = {
   call: 'Akutkald',
   bed: 'Undersøg patienten',
@@ -39,8 +40,10 @@ export const tasks = {
   ],
   lock: [
     'drawers',
-    'Hvad har ændret sig på 13 minutter?',
-    'Sammenlign drænet med notatet fra kl. 02.00 i papirjournalen. Brug forskellen i ml på SIM-skuffen.',
+    'Hvor meget blod er der kommet i drænet på 13 minutter?',
+    'Træk journalens måling kl. 02.00 fra drænmålingen kl. 02.13. Forskellen i ml åbner “' +
+      medicineDrawer +
+      '”.',
   ],
   dose: [
     'cart',
@@ -129,15 +132,15 @@ export const items = {
   ],
   vial: [
     'drawers',
-    'Ampul',
+    'TXA-ampul',
     'Hvilken styrke står der på etiketten?',
-    'Tag øveampullen fra SIM-skuffen i vognen.',
+    'Tag ampullen fra skuffen “' + medicineDrawer + '” øverst i den røde vogn.',
   ],
 };
 // All drawers and both doors can be searched independently. A dash in the
 // inventory would reveal what is hidden, so only collected items are listed.
 export const storage = {
-  sim: ['SIM', 'vial'],
+  sim: [medicineDrawer, 'vial'],
   two: ['02', '', 'Pakkede øvesprøjter'],
   three: ['03', 'film'],
   four: ['04', 'bags'],
@@ -310,7 +313,9 @@ export function check(key, d, s) {
         ? ''
         : 'Hvad fylder hjertet inden næste slag? Prøv igen, eller brug et hint.';
     case 'lock':
-      return d.digits.join('') === '300' ? '' : 'Låst. Hvad ændrede sig mellem de to tidspunkter?';
+      return d.digits.join('') === '300'
+        ? ''
+        : 'Låst. Træk målingen kl. 02.00 i papirjournalen fra drænmålingen kl. 02.13.';
     case 'dose':
       return d.volume !== 10
         ? 'Tjek enhederne i ordinationen og styrken på ampullen.'

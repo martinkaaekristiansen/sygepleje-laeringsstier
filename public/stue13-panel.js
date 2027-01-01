@@ -6,6 +6,7 @@ import {
   groups,
   scales,
   limit,
+  medicineDrawer,
   items,
   stations,
   tasks,
@@ -54,7 +55,9 @@ const results = {
   chart: [
     'Det skjulte notat',
     '02.00    /    Dræn 40 ml i alt\nPuls 82    ·    BT 124/76 mmHg',
-    'I margen står der “SIM-lås  /  Ændring i drænvolumen i ml siden kl. 02.00”.',
+    'I margen står der “' +
+      medicineDrawer +
+      '”. Skuffens kode er blodtabet i ml målt i drænet siden kl. 02.00.',
     'Det er den sidste måling før lynnedslaget. Hvad har ændret sig siden da?',
   ],
   'result-flow': [
@@ -315,11 +318,11 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     note(d.error || 'Tryk igen for at fjerne et led.');
     primary('check', 'Afprøv kæden');
   } else if (key === 'lock') {
-    title('Kodelås · Øvevogn');
-    desc('Et falmet mærkat under låsen …');
-    rect(52, 163, 320, 85, '#ecddba', 4);
-    text('SIM    /    02.00 – 02.13', 212, 190, 20, ink, true, true, 292, true);
-    text('Δ  …  ml', 212, 221, 22, '#7f3029', true, true);
+    title(medicineDrawer);
+    desc('Hvor meget blod har Anna mistet via drænet fra kl. 02.00 til kl. 02.13?');
+    rect(34, 163, 356, 92, '#f4e7ca', 6);
+    text('Koden er blodtabet i ml', 212, 191, 23, '#842535', true, true, 330);
+    text('Dræn kl. 02.13  −  dræn kl. 02.00', 212, 227, 19, ink, true, true, 330);
     for (let i = 0; i < 3; i++) {
       const x = 64 + 103 * i;
       rect(x, 283, 88, 92, '#071622', 8, '#5f828f');
@@ -330,7 +333,7 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
       hit('down-' + i, 'Sænk ciffer ' + (i + 1), x, 329, 89, 46);
     }
     note(d.error || 'Tryk øverst eller nederst på cifrene.');
-    primary('check', 'Lås op');
+    primary('check', 'Lås skuffen op');
   } else if (key === 'dose') {
     title('Dosis til Anna');
     desc('SIM-713   ·   Gemt lægeordination\nTranexamsyre 1 g langsomt IV én gang.');

@@ -2,6 +2,8 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const base = process.env.APP_URL || 'http://127.0.0.1:3000/';
 const entry = base + '#/sti/stue-13/nattevagt';
+const drawer = 'Medicin til akut blødning';
+const txa = /TXA \(tranexamsyre\).*mindske blødning.*nedbrydningen af blodkoagler/;
 async function play(browser, mobile) {
   const page = await browser.newPage({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1100, height: 710 },
@@ -90,6 +92,28 @@ async function play(browser, mobile) {
     assert.equal(await page.locator('.s-time span').textContent(), '13:00');
     await close();
     console.log('PASS storm audio, mission and timer', mobile);
+    if (mobile) {
+      await look(-5);
+      await spot('drawers');
+      await cmd('open-five');
+      await cmd('take-key');
+      await close();
+      await page.reload();
+      heading = 0;
+      await page.getByText('Fortsæt vagten').waitFor();
+      await shot('resume');
+      await act('new');
+      await shot('confirm');
+      await act('fresh-start');
+      await page.waitForSelector('.s-world canvas');
+      assert.equal(await page.locator('.s-time span').textContent(), '13:00');
+      assert.equal(await page.locator('.s-log b').textContent(), '0');
+      assert.match(await page.locator('.s-task small').textContent(), /00 AF 13/);
+      await spot('call');
+      await expect(/Alene på stue 13/);
+      await close();
+      console.log('PASS restart with a saved round, clock and empty inventory');
+    }
     await act('pause');
     await cmd('mute');
     await expect(/Slå lyd til/);
@@ -100,13 +124,17 @@ async function play(browser, mobile) {
       await inspect('door', /Døren er låst.*kritisk syg/);
       await spot('drawers');
       await cmd('open-sim');
-      await expect(/Kodelås/);
+      await expect(/Koden er blodtabet i ml/);
+      await cmd('hint');
+      await cmd('morehint');
+      await expect(new RegExp(drawer));
       await close();
       await spot('chart');
       await cmd('flip');
       await expect(/40 ml/);
+      await expect(new RegExp(drawer));
       await close();
-      await inspect('cart', /STYRKE/);
+      await inspect('cart', new RegExp(drawer + '.*STYRKE'));
       await inspect('blood', /Ubekræftet/);
       await spot('iv');
       await expect(/Væske og osmose/);
@@ -155,6 +183,11 @@ async function play(browser, mobile) {
     console.log('PASS observations, ID, chart, drain', mobile);
     await look(-5);
     await spot('drawers');
+    await expect(new RegExp(drawer));
+    assert.match(
+      await page.locator('[data-cmd=open-sim]').getAttribute('aria-label'),
+      new RegExp(drawer),
+    );
     await shot('drawers');
     await cmd('open-two');
     await cmd('drawers');
@@ -173,18 +206,25 @@ async function play(browser, mobile) {
       await cmd('drawers');
     }
     await cmd('open-sim');
+    await expect(new RegExp(drawer));
+    await expect(/Koden er blodtabet i ml.*02\.13.*02\.00/);
+    await shot('lock');
     assert.doesNotMatch(await dialog.getAttribute('aria-label'), /340 ml|300 ml/);
     await cmd('check');
-    await expect(/Låst/);
+    await expect(/Låst.*papirjournalen.*drænmålingen/);
     for (let i = 0; i < 3; i++) await cmd('up-0');
     await cmd('finds');
     await cmd('notes');
     await expect(/340 ml/);
     await cmd('back');
     await cmd('check');
-    await expect(/Skuffe SIM/);
+    await expect(new RegExp(drawer));
+    await expect(txa);
+    await shot('ampoule');
     await cmd('take-vial');
+    await expect(txa);
     await expect(/100 mg/);
+    await shot('txa');
     await close();
     await inspect('cart', /Dosis til Anna/);
     if (mobile) {
@@ -222,11 +262,17 @@ async function play(browser, mobile) {
     } else {
       await page.reload();
       await page.getByText('Fortsæt vagten').waitFor();
+      await shot('resume');
+      await act('new');
+      await act('cancel');
       await act('start');
       await page.locator('.s-world canvas').waitFor();
       heading = 0;
       await act('notes');
       await expect(/Dine fund  ·  3/);
+      await cmd('finds');
+      await cmd('read-vial');
+      await expect(txa);
       await close();
     }
     console.log(
@@ -294,7 +340,30 @@ async function play(browser, mobile) {
       await expect(/donorer/);
       await close();
     }
-    if (mobile) await card();
+    if (mobile) {
+      await card();
+      await act('notes');
+      await cmd('finds');
+      await shot('inventory');
+      const descriptions = {
+        vial: txa,
+        key: /Messingnøglen åbner/,
+        tube: /Tjek navn og ID/,
+        curve: /Figuren viser/,
+        legend: /Plakaten viser/,
+        match: /Kortet viser/,
+        film: /Hold folien/,
+        osmosis: /ændrer de størrelse/,
+        paper: /Formlerne hjælper/,
+      };
+      for (const [id, description] of Object.entries(descriptions)) {
+        await cmd('read-' + id);
+        await expect(description);
+        await cmd('finds');
+      }
+      await close();
+      console.log('PASS all nine inventory descriptions');
+    }
     await spot('blood');
     await cmd('check');
     await expect(/tre felter/);

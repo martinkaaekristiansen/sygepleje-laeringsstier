@@ -311,18 +311,9 @@ export function buildRoom(root) {
       for (let i = 0; i < 5; i++)
         box(contents, ivory, -0.27 + i * 0.14, -0.024, 0.084, 0.126, 0.041, 0.217, 0.012);
     box(p, steel, 0, y + 0.016, 0.334, 0.488, 0.024, 0.053, 0.009);
-    label(
-      p,
-      j === 0 ? 'SIM' : '0' + (j + 1),
-      -0.318,
-      y,
-      0.312,
-      0.112,
-      0.053,
-      '#fae8d4',
-      '#762d35',
-      true,
-    );
+    const tag = storage[id][0];
+    if (id === 'sim') label(p, tag, 0, -0.034, 0.312, 0.62, 0.052, '#fff3da', '#762d35', true);
+    else label(p, tag, -0.318, y, 0.312, 0.112, 0.053, '#fae8d4', '#762d35', true);
     batch(p);
     batch(contents);
     p.add(contents);
@@ -342,7 +333,7 @@ export function buildRoom(root) {
   const pad = group(cart, 0, 1.181, 0.119);
   pad.rotation.x = -0.26;
   box(pad, dark, 0, 0, 0, 0.407, 0.286, 0.041, 0.016);
-  label(pad, 'RX   •   SIM', 0, 0.025, 0.023, 0.361, 0.129, '#16263a', '#ff947d');
+  label(pad, 'RX   •   ØVELSE', 0, 0.025, 0.023, 0.361, 0.129, '#16263a', '#ff947d');
   for (let j = 0; j < 3; j++)
     box(pad, '!#ff9b72', -0.085 + j * 0.085, -0.073, 0.022, 0.051, 0.009, 0.006);
   for (let i = 0; i < 4; i++) {
