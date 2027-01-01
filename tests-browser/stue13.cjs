@@ -15,9 +15,15 @@ async function play(browser, mobile) {
   await page.addInitScript(() => {
     const start = AudioBufferSourceNode.prototype.start;
     window.weather = [];
+    window.narration = [];
     AudioBufferSourceNode.prototype.start = function (...args) {
       start.apply(this, args);
       if (this.buffer) window.weather.push({ duration: this.buffer.duration, loop: this.loop });
+      if (this.buffer?.duration > 30 && !this.loop) {
+        const entry = { offset: args[1] || 0, ended: false };
+        window.narration.push(entry);
+        this.addEventListener('ended', () => (entry.ended = true));
+      }
     };
   });
   const errors = [];
@@ -35,6 +41,12 @@ async function play(browser, mobile) {
   const close = () => cmd('close');
   const dialog = page.locator('.s-surface');
   const expect = async (regex) => assert.match(await dialog.getAttribute('aria-label'), regex);
+  const tune = async (n) => {
+    await cmd('tune-' + n);
+    await page.locator('.s-surface[aria-label*="Afspiller"]').waitFor();
+    await expect(new RegExp('KANAL 0' + n));
+    await page.waitForFunction(() => window.narration.filter((x) => !x.ended).length === 1);
+  };
   const shot = async (label) => {
     if (process.env.STUE_SHOTS)
       await page.screenshot({
@@ -120,6 +132,46 @@ async function play(browser, mobile) {
     await cmd('mute');
     await expect(/Slå lyd fra/);
     await close();
+    if (mobile) {
+      await spot('monitor');
+      await expect(/Kanal 3/);
+      await cmd('listen');
+      await expect(/vindueskarmen til venstre for blodbanken/);
+      await close();
+      await expect(/Trykket falder/);
+      await close();
+      await look(9);
+      await shot('window');
+      await spot('radio');
+      await expect(/Vælg en kanal/);
+      assert.equal(await page.locator('[data-cmd^="tune-"]').count(), 4);
+      await tune(1);
+      await shot('receiver');
+      await close();
+      await look(0);
+      await page.waitForFunction(
+        () => parseInt(document.querySelector('.s-pocket').style.getPropertyValue('--played')) > 0,
+      );
+      await shot('pocket');
+      await act('play');
+      await act('listen');
+      await expect(/På pause.*KANAL 01/);
+      await cmd('play');
+      assert.ok(await page.evaluate(() => window.narration.at(-1).offset > 0));
+      await tune(2);
+      await close();
+      await act('pause');
+      await page.waitForFunction(() => window.narration.every((x) => x.ended));
+      await close();
+      await act('mute');
+      await page.waitForFunction(() => window.narration.every((x) => x.ended));
+      await act('mute');
+      await act('listen');
+      await expect(/Afspiller.*KANAL 02/);
+      await tune(3);
+      await close();
+      console.log('PASS radio, minimize, reopen, audio resume, mute and channel change');
+    }
     if (!mobile) {
       await inspect('door', /Døren er låst.*kritisk syg/);
       await spot('drawers');
@@ -143,6 +195,7 @@ async function play(browser, mobile) {
       await close();
       await spot('monitor');
       await expect(/Trykket falder/);
+      await expect(/Kanal 3/);
       await cmd('hint');
       await expect(/vægopslag/);
       await cmd('morehint');
@@ -230,6 +283,7 @@ async function play(browser, mobile) {
     if (mobile) {
       await look(-13);
       await spot('chartAB');
+      await expect(/Kanal 1/);
       await expect(/Anti-D/);
       await shot('legend');
       await close();
@@ -250,11 +304,13 @@ async function play(browser, mobile) {
     await shot('tube');
     await cmd('take-tube');
     await expect(/SIM-713/);
+    await expect(/Kanal 1/);
     await close();
     if (mobile) {
       await look(5);
       await spot('light');
       await cmd('take-osmosis');
+      await expect(/Kanal 2/);
       await expect(/Hypoton/);
       await shot('osmosis');
       await close();
@@ -283,11 +339,22 @@ async function play(browser, mobile) {
     await cmd('chain-1');
     await cmd('check');
     await expect(/hjertet/);
+    if (mobile) {
+      await cmd('listen');
+      await tune(3);
+      await close();
+      await expect(/hjertet/);
+    }
     await cmd('chain-1');
     await cmd('chain-0');
     if (mobile) {
       await cmd('finds');
       await cmd('read-curve');
+      await expect(/Kanal 3/);
+      await expect(/Blodvolumen/);
+      await cmd('listen');
+      await tune(2);
+      await close();
       await expect(/Blodvolumen/);
       await cmd('finds');
       await cmd('back');
@@ -325,6 +392,7 @@ async function play(browser, mobile) {
     console.log('PASS circulation, lock, pump', mobile);
     await look(-2);
     await spot('iv');
+    await expect(/Kanal 2/);
     await cmd('check');
     await expect(/partikler/);
     for (let i = 0; i < 3; i++) for (let j = 0; j <= i; j++) await cmd('cell-' + i);
@@ -337,6 +405,7 @@ async function play(browser, mobile) {
     async function card() {
       await spot('left');
       await cmd('take-match');
+      await expect(/Kanal 4/);
       await expect(/donorer/);
       await close();
     }
@@ -365,6 +434,7 @@ async function play(browser, mobile) {
       console.log('PASS all nine inventory descriptions');
     }
     await spot('blood');
+    await expect(/Kanal 1/);
     await cmd('check');
     await expect(/tre felter/);
     for (let i = 0; i < 3; i++) await cmd('well-' + i);
@@ -377,6 +447,7 @@ async function play(browser, mobile) {
     await look(-5);
     await spot('drawers');
     await cmd('open-four');
+    await expect(/Kanal 1/);
     await shot('seal');
     await cmd('check');
     await expect(/Låst/);
@@ -390,6 +461,7 @@ async function play(browser, mobile) {
     await cmd('sign-down');
     await cmd('check');
     await expect(/Blodskuffe 04/);
+    await expect(/Kanal 4/);
     assert.equal(await page.locator('[data-cmd^="bag-"]').count(), 8);
     await cmd('check');
     await expect(/Vælg én pose/);
@@ -398,9 +470,18 @@ async function play(browser, mobile) {
     await expect(mobile ? /donorkortet under Fund/ : /i stuen/);
     await shot('wrongbag');
     if (mobile) {
+      await cmd('listen');
+      await tune(4);
+      await close();
+      await expect(/donorkortet under Fund/);
       await cmd('finds');
       await cmd('read-match');
       await expect(/donorer/);
+      await expect(/Kanal 4/);
+      await cmd('listen');
+      await cmd('off');
+      assert.equal(await page.locator('.s-pocket').isVisible(), false);
+      await page.waitForFunction(() => window.narration.every((x) => x.ended));
       await cmd('finds');
       await cmd('back');
     } else {

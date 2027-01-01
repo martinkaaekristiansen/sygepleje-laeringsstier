@@ -20,6 +20,7 @@ export const stations = {
   cupboard: 'Vægskab K7',
   light: 'Lyskasse',
   floor: 'På gulvet',
+  radio: 'Radio i vindueskarmen',
 };
 // Hints go from a question to a location. No answers are displayed by default.
 export const tasks = {
@@ -202,6 +203,7 @@ export function resume(raw) {
     unlocked: false,
     reassessed: false,
     donor: '',
+    radioFound: false,
     time: Number.isFinite(raw?.time) ? Math.max(0, Math.floor(raw.time)) : 0,
   };
   const old = !Array.isArray(raw?.items);
@@ -232,6 +234,7 @@ export function resume(raw) {
     return true;
   }
   milestones.forEach(restore);
+  s.radioFound = has(s, 'call') && raw?.radioFound === true;
   restore('seal');
   restore('reassess');
   if (has(s, 'bags') && compatible(raw?.donor)) s.donor = raw.donor;

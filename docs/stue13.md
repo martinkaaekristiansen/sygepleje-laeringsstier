@@ -12,6 +12,8 @@ Vagtloggen gemmer både de kliniske observationer og billeder af dine fund. Tryk
 
 Har du en uafsluttet vagt, viser startsiden den resterende tid og antallet af gennemførte trin. Vælg **Fortsæt vagten** for at spille videre eller **Start forfra** for at begynde med 13 minutter og tom vagtlog. Den gemte runde erstattes først, når du bekræfter dit valg.
 
+Et lille radiosymbol med et kanalnummer viser, hvor du kan høre en forklaring. Tryk på symbolet for at få et spor om radioens placering. Når du har fundet den, kan du åbne den direkte fra opgaverne. Vælg en kanal, og tryk **Minimér** for at lytte videre, mens du spiller. Tryk på kanalnummeret i den lille afspiller for at skifte kanal. Et tryk på den samme kanal starter optagelsen forfra. **Pause** og **Fortsæt** i radioen styrer oplæsningen, mens spillets ur går videre.
+
 Nedtællingen starter, når spilleren har læst introduktionen ved akutkaldet. Efter 13 minutter kan spilleren fortsætte i øvetid. Fristen og dørlåsen hører alene til spillet. I klinikken skal der straks tilkaldes hjælp, også ad alternative veje ved teknisk svigt. Vent aldrig på stabilisering, målinger eller prøvesvar. Følg lokale nødprocedurer.
 
 Øvevognen, laboratoriet og dokumentkontrollen er undervisningsmodeller. Ingen opgave udløser medicin, væske eller blod. Målingerne er forudbestemte øjebliksbilleder af Annas tilstand. Den midlertidige bedring i spillet er ingen garanti for, at blødningen er standset.
@@ -32,6 +34,7 @@ Efter akutkaldet kan den studerende samle op til ni fund i forskellig rækkeføl
 | Ved væguret | Undersøg figuren med blodtab og blodtryk. Genskab årsagskæden på patientmonitoren. |
 | Væskestativ | Brug billedet fra lyskassen til at forudsige vandets bevægelse i tre saltopløsninger. |
 | Blodbank | Sammenhold prøve og armbånd. Aflæs prøven, eventuelt ved hjælp af plakaten. Sammenlign med blodbankens gemte svar fra før stormen. Donorkortet sidder på indersiden af den venstre blå låge. Den højre låge indeholder tape. |
+| Vindueskarm til venstre for blodbanken | Den batteridrevne radio er valgfri. Kanal 1 forklarer blodtypebestemmelse, kanal 2 saltvand og osmose, kanal 3 faldende blodtryk ved blødning og kanal 4 forligelighed ved transfusion af erytrocytter. |
 | Skuffe 04 | Indstil AB0 og RhD på låsen til Annas bekræftede type, A−. Vælg én af otte øveposer med erytrocytter, og kontrollér valget. Ved fejl henviser spillet til et spor i stuen eller til donorkortet under **Fund**, hvis kortet allerede er samlet op. |
 | Tilbage ved sengen | Revurdér Anna efter ABCDE. Døren er låst, indtil spilleren har konstateret, at hun er midlertidigt stabil. |
 | Dør | Sammenlign følgesedlen med armbåndet i vagtloggen, og tilbagehold posen ved forkert ID. Lås døren op og kald på hjælp over samtaleanlægget. Bliv hos Anna, til hjælpen er fremme. |
@@ -63,6 +66,8 @@ Prøverør, ampul, kodelås, formelseddel og blodposer er rekvisitter i en under
 Three.js indlæses sammen med spillet. Seng, patient, tekstiler, udstyr, monitor og rum er geometri og lokalt genererede materialer. Titelbillede og regntekstur er genereret til spillet. Web Audio blander udstyrslyde med regn og torden skabt til stuen i Sound. Regnen kører i løkke, og tordenen varierer i styrke, tonehøjde og interval. Lyset fra vinduet tiltager kort før tordenbraget. Denne lysændring er slået fra i XR og ved reduceret bevægelse.
 
 Ingen kamerabilleder eller lyd optages af spillet. Ved manglende WebGL2 er der en listevisning. Tid, fund, revurdering og undersøgte skuffer gemmes i appens lokale progressionspost. Tidligere gennemførte opgaver bevares ved opdatering. Uafsluttede indstillinger i et minispil nulstilles ved genindlæsning.
+
+De fire danske radioindslag er AI-oplæste med den indbyggede stemme M5 i [Supertonic 3](https://huggingface.co/Supertone/supertonic-3). Teksterne beskriver spillets forenklede undervisningsmodeller. Lydfilerne følger med ved download til offlinebrug. Stormen dæmpes under oplæsning. Spilpause, lyd fra og skift til en anden fane sætter også radioen på pause. Ved genindlæsning husker spillet, om radioen er fundet, uden at starte lyd automatisk.
 
 WebXR tilbydes på understøttede enheder i sikker kontekst. VR viser stuen i fuld størrelse, AR en åben miniature foran spilleren i et lokalt koordinatsystem uden overfladegenkendelse. I AR vender arbejdsbordet fremad, så det kan undersøges uden at gå rundt om modellen. Spil siddende eller stå sikkert på ét sted. Peg og vælg med controlleren. Vælg et tomt sted for at åbne listen over udstyr. Afslut XR i systemmenuen. Begge tilstande deler opgaveflade med mobil og computer.
 

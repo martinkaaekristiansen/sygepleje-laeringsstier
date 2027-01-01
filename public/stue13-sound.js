@@ -1,4 +1,7 @@
-// The rain bed, individual thunder rolls and device tones share one volume control.
+import { radioPlayer } from './stue13-radio.js';
+
+// Leave the storm audible under speech. The voice uses the same AudioContext
+// but stops at its current position during mute, pause and backgrounding.
 export function soundscape() {
   let ctx,
     master,
@@ -7,12 +10,20 @@ export function soundscape() {
     nextStrike = 0,
     muted = false,
     quiet = false,
-    beat = 0;
+    beat = 0,
+    speaking = false;
+  const radio = radioPlayer(
+    () => ctx,
+    (active) => {
+      speaking = active;
+      level();
+    },
+  );
   const requests = new AbortController(),
     { signal } = requests;
   function level() {
     if (!master) return;
-    master.gain.setTargetAtTime(muted || quiet ? 0 : 0.34, ctx.currentTime, 0.025);
+    master.gain.setTargetAtTime(muted || quiet ? 0 : speaking ? 0.13 : 0.34, ctx.currentTime, 0.06);
   }
   async function weather(request, rain) {
     try {
@@ -75,16 +86,19 @@ export function soundscape() {
   }
   return {
     start,
+    radio,
     get muted() {
       return muted;
     },
     toggle() {
       muted = !muted;
       if (!muted && ctx) start();
+      radio.suspend(muted || quiet);
       level();
     },
     quiet(val) {
       quiet = val;
+      radio.suspend(muted || quiet);
       level();
     },
     click() {
@@ -120,6 +134,7 @@ export function soundscape() {
       return age < 1 ? Math.sin(Math.PI * age) ** 2 : 0;
     },
     close() {
+      radio.stop();
       requests.abort();
       ctx?.close().catch(() => {});
     },

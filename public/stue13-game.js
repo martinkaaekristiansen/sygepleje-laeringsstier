@@ -22,11 +22,15 @@ import {
 import { drawPanel, W, H } from './stue13-panel.js';
 import { createWorld } from './stue13-world.js';
 import { soundscape } from './stue13-sound.js';
+import { radioHint } from './stue13-radio.js';
 const icons = {
   back: 'M20 12H4m7-7-7 7 7 7',
   start: 'M4 12h16m-7-7 7 7-7 7',
   restart: 'M4 10a8 8 0 1 1 1 7M4 4v6h6',
   pause: 'M8 5v14m8-14v14',
+  play: 'M7 4v16l13-8z',
+  radio:
+    'M3 8l15-6M5 8h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3zM11 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0M15 13h4m-4 4h2',
   hint: 'M9 17c0-4-4-3-4-9a7 7 0 0 1 14 0c0 6-4 5-4 9zM10 21h4',
   notes: 'M8 5H5v16h14V5h-3M9 3h6v4H9zM9 12h6m-6 4h4',
   volume: 'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
@@ -132,10 +136,15 @@ export function mountRoom(root, { homeHref, record, save }) {
     now = performance.now(),
     elapsed = s.time,
     station,
+    pocket = s.radioFound,
+    coveredPanel = '',
+    lastRadio = '',
+    lastProgress = -1,
     view = {},
     back,
     noticeTimer;
   const sound = soundscape(),
+    radio = sound.radio,
     events = new AbortController(),
     { signal } = events;
   const find = (selector) => root.querySelector(selector);
@@ -178,12 +187,18 @@ export function mountRoom(root, { homeHref, record, save }) {
    <div class="s-time">${icon('timer')}<span></span></div>
    <div class="s-right">${control('mute', 'Slå lyd fra', 'volume')}${control('hint', 'Få et hint')}</div>
    <div class="s-bottom"><button class="s-task" data-act="turn"><small></small><span></span></button>
+   <div class="s-pocket" hidden>
+    <button data-act="listen" aria-label="Åbn radioen">${icon('radio')}<span>Radio</span></button>
+    <button data-act="play" hidden></button>
+    <i></i>
+   </div>
    <button class="s-log" aria-label="Vagtlog og fund" data-act="notes">${icon('notes')}<span>Vagtlog</span><b hidden></b></button></div>
   </div>
   <div class="s-desk" hidden><div class="s-surface" role="dialog" aria-modal="true" tabindex="-1"><canvas width="${W * 2}" height="${H * 2}"></canvas><div class="s-keys"></div></div></div>
  </div><div class="s-toast" role="status" hidden></div>`;
   const host = find('.s-world'),
     desk = find('.s-desk'),
+    player = find('.s-pocket'),
     instrument = find('.s-surface canvas'),
     keys = find('.s-keys');
   const markers = {};
@@ -227,6 +242,7 @@ export function mountRoom(root, { homeHref, record, save }) {
       unlocked: s.unlocked,
       reassessed: s.reassessed,
       donor: s.donor,
+      radioFound: s.radioFound,
     };
     record.updatedAt = Date.now();
     if (has('win')) record.done = ['nattevagt'];
@@ -261,6 +277,7 @@ export function mountRoom(root, { homeHref, record, save }) {
       delta = (stamp - now) / 1000;
     now = stamp;
     if (!playing || paused || has('win') || document.hidden) return;
+    if (pocket) refreshRadio();
     sound.pulse(vitals(s)[0]);
     if (!has('call')) return;
     elapsed += delta;
@@ -282,13 +299,19 @@ export function mountRoom(root, { homeHref, record, save }) {
     store();
     if (key === 'win') sound.quiet(true);
   }
-  function draw() {
+  function draw(repaint = false) {
     surface = drawPanel(instrument, panel, s, d, {
       muted: sound.muted,
+      radio,
+      found: s.radioFound,
+      pocket,
+      suggested: coveredPanel ? radioHint(coveredPanel, view) : 0,
       xr: world?.inXR,
       back: !!back,
       ...view,
     });
+    world?.changed();
+    if (repaint) return;
     const focus = document.activeElement?.dataset?.cmd;
     keys.replaceChildren();
     for (const area of surface.areas) {
@@ -305,9 +328,61 @@ export function mountRoom(root, { homeHref, record, save }) {
     }
     find('.s-surface').setAttribute('aria-label', surface.text);
     if (focus) keys.querySelector('[data-cmd="' + focus + '"]')?.focus({ preventScroll: true });
+  }
+  function refreshRadio() {
+    const state = [pocket, radio.channel, radio.status, sound.muted].join('/');
+    const percent = Math.floor(radio.progress * 100);
+    if (percent !== lastProgress) {
+      lastProgress = percent;
+      player.style.setProperty('--played', percent + '%');
+      if (panel === 'radio' && lastRadio === state) draw(true);
+    }
+    if (lastRadio === state) return;
+    lastRadio = state;
+    player.hidden = !pocket;
+    const n = radio.channel;
+    const opener = find('.s-pocket [data-act=listen]');
+    const toggle = find('.s-pocket [data-act=play]');
+    opener.querySelector('span').textContent = n ? 'Kanal ' + n : 'Radio';
+    opener.setAttribute('aria-label', 'Åbn radioen' + (n ? ' · Kanal ' + n : ''));
+    toggle.hidden = !n;
+    const on = ['playing', 'loading'].includes(radio.status);
+    toggle.innerHTML = icon(sound.muted ? 'mute' : on ? 'pause' : 'play');
+    toggle.title = sound.muted
+      ? 'Slå lyd til'
+      : on
+        ? 'Sæt radioen på pause'
+        : radio.status === 'error'
+          ? 'Prøv igen'
+          : radio.status === 'ended'
+            ? 'Hør igen'
+            : 'Afspil radio';
+    toggle.setAttribute('aria-label', toggle.title);
+    if (panel) draw();
     world?.changed();
   }
+  // The receiver can cover a puzzle, clue or hint. Keep its draft, error,
+  // nested return path and focus on the same station while changing channels.
+  function coverWithRadio() {
+    if (!panel) return visit('radio');
+    if (s.radioFound) {
+      pocket = true;
+      refreshRadio();
+    }
+    coveredPanel = panel;
+    panel = 'radio';
+    draw();
+    find('.s-surface').focus({ preventScroll: true });
+  }
+  function minimize() {
+    if (!coveredPanel) return show('');
+    panel = coveredPanel;
+    coveredPanel = '';
+    draw();
+    find('.s-surface').focus({ preventScroll: true });
+  }
   function show(key, opts = {}) {
+    coveredPanel = '';
     if (key === 'call') find('.s-toast').hidden = true;
     if (['hint', 'finds'].includes(key) && puzzles.includes(panel)) back = { panel, view };
     if (!['hint', 'clue', 'finds', 'notes'].includes(key)) back = null;
@@ -329,7 +404,8 @@ export function mountRoom(root, { homeHref, record, save }) {
     }
   }
   function blocked(id) {
-    show('blocked', { reason: faults[id], task: id === 'win' ? need(s) : need(s, id) });
+    const topic = { blood: 'type', light: 'fluid', cupboard: 'tube', drawers: 'seal' }[station];
+    show('blocked', { reason: faults[id], task: id === 'win' ? need(s) : need(s, id), topic });
   }
   function puzzle(key) {
     if (has(key)) return show('result-' + key);
@@ -357,7 +433,7 @@ export function mountRoom(root, { homeHref, record, save }) {
       store();
     }
     sound.slide();
-    show('tray', { slot });
+    show('tray', { slot, item: storage[slot][1] });
   }
   function visit(id) {
     if (!has('call') && id !== 'call') return show('hint', { task: 'call' });
@@ -366,6 +442,11 @@ export function mountRoom(root, { homeHref, record, save }) {
     station = id;
     sound.click();
     switch (id) {
+      case 'radio':
+        s.radioFound = pocket = true;
+        store();
+        refreshRadio();
+        return show('radio');
       case 'drain':
         complete('find');
         return show(has('drain') ? 'result-drain' : 'drain');
@@ -426,6 +507,9 @@ export function mountRoom(root, { homeHref, record, save }) {
     else a.splice(j, 1);
   }
   function resetRound() {
+    radio.stop();
+    pocket = false;
+    refreshRadio();
     s = resume();
     d = draft();
     elapsed = 0;
@@ -445,7 +529,23 @@ export function mountRoom(root, { homeHref, record, save }) {
     sound.click();
     const [op, n] = command.split('-'),
       i = Number(n);
-    d.error = '';
+    if (op === 'listen') return coverWithRadio();
+    if (panel === 'radio' && op === 'close') return minimize();
+    if (op === 'off') {
+      radio.stop();
+      pocket = false;
+      refreshRadio();
+      return minimize();
+    }
+    if (op === 'play' && sound.muted) return act('mute');
+    if (op === 'tune' || op === 'play') {
+      sound.start();
+      if (op === 'tune') radio.tune(i);
+      else radio.toggle();
+      refreshRadio();
+      return;
+    }
+    if (op !== 'mute') d.error = '';
     switch (op) {
       case 'close':
         if (panel === 'call') {
@@ -478,7 +578,7 @@ export function mountRoom(root, { homeHref, record, save }) {
       case 'back':
         return back ? show(back.panel, back.view) : show('');
       case 'morehint':
-        return show('hint', { task: view.task, more: true });
+        return show('hint', { ...view, more: true });
       case 'drawers':
       case 'finds':
       case 'notes':
@@ -489,9 +589,13 @@ export function mountRoom(root, { homeHref, record, save }) {
         return;
       case 'hint': {
         const reference = references[panel];
+        const topic = view.topic || (puzzles.includes(panel) ? panel : null);
         if (reference && !s.items.includes(reference))
-          return show('hint', { task: need(s, reference) });
-        return show('hint', { task: view.task || (puzzles.includes(panel) ? panel : need(s)) });
+          return show('hint', { task: need(s, reference), topic });
+        return show('hint', {
+          task: view.task || (puzzles.includes(panel) ? panel : need(s)),
+          topic,
+        });
       }
       case 'home':
         if (world?.inXR) world.dispose();
@@ -505,6 +609,7 @@ export function mountRoom(root, { homeHref, record, save }) {
           b.setAttribute('aria-label', b.title);
         });
         if (panel === 'pause') draw();
+        refreshRadio();
         return;
       case 'restart':
         resetRound();
@@ -611,7 +716,14 @@ export function mountRoom(root, { homeHref, record, save }) {
         host,
         instrument,
         markers,
-        () => ({ s, panel, paused, slot: view.slot, lightning: sound.lightning() }),
+        () => ({
+          s,
+          panel,
+          paused,
+          slot: view.slot,
+          lightning: sound.lightning(),
+          radio: pocket ? radio : null,
+        }),
         {
           act,
           visit,
@@ -639,6 +751,7 @@ export function mountRoom(root, { homeHref, record, save }) {
     playing = true;
     now = performance.now();
     progress();
+    refreshRadio();
     store();
     if (!has('call') && !world?.inXR && world)
       toast('Anna har det dårligt. Tryk på det røde akutkald nu.');

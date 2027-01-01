@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import { buildRoom } from './stue13-room.js';
 import { paint } from './stue13-model.js';
+import { radioIcon } from './stue13-tuner.js';
 import { available, clock, milestones, vitals } from './stue13-engine.js';
 
 // Target, pick volume and close-up viewpoint in room coordinates.
@@ -89,6 +90,11 @@ const spots = {
     [-2.46, 1.19, -0.714],
     [0.85, 0.498, 0.596],
     [-1.534, 1.51, 0.188],
+  ],
+  radio: [
+    [-3.03, 0.988, 0.53],
+    [0.26, 0.33, 0.54],
+    [-2.095, 1.245, 0.823],
   ],
   door: [
     [2.565, 1.27, -2.2],
@@ -216,6 +222,10 @@ export function createWorld(host, panel, markers, read, actions) {
     if (target) {
       eye.set(...target.at(-1));
       aim.set(...target[0]);
+      if (focus === 'radio' && camera.aspect < 0.75) {
+        // Fit the whole receiver above the controls on tall phones.
+        eye.lerp(aim, 1 - Math.min(1.65, 0.75 / camera.aspect));
+      }
       // Shift the composition to the left of the notebook.
       if (wide)
         aim.addScaledVector(
@@ -330,7 +340,7 @@ export function createWorld(host, panel, markers, read, actions) {
   let lastHud = '',
     recenter = true;
   function updateVR(now) {
-    const { s, panel } = now;
+    const { s, panel, radio } = now;
     const xrCam = renderer.xr.getCamera();
     if (!display.visible && panel) recenter = true;
     display.visible = !!panel;
@@ -362,17 +372,32 @@ export function createWorld(host, panel, markers, read, actions) {
           : available(s, 'reassess')
             ? 'Revurdér Anna'
             : 'Nattevagt   ' + s.done.length + ' af ' + milestones.length);
-    if (lastHud !== text) {
+    const stamp = text + (radio ? radio.status + radio.channel : '');
+    if (lastHud !== stamp) {
       const c = hud.image.getContext('2d');
       c.fillStyle = '#081921';
       c.fillRect(0, 0, 960, 110);
       c.fillStyle = '#a5fff0';
       c.font = 'bold 34px Arial';
-      c.fillText(text, 25, 66, 663);
+      c.fillText(text, 25, 66, radio ? 458 : 663);
+      if (radio) {
+        c.fillStyle = '#173947';
+        c.beginPath();
+        c.roundRect(501, 16, 191, 78, 22);
+        c.fill();
+        radioIcon(c, 518, 33, 42);
+        c.fillStyle = '#fff';
+        c.fillText(
+          radio.channel ? (radio.status === 'playing' ? '▶︎ ' : 'Ⅱ ') + radio.channel : 'Radio',
+          580,
+          68,
+          97,
+        );
+      }
       c.fillStyle = '#fff';
       c.fillText('Spor    |    Ⅱ', 728, 66, 209);
       hud.needsUpdate = true;
-      lastHud = text;
+      lastHud = stamp;
     }
   }
   const controllers = [0, 1].map((i) => {
@@ -397,7 +422,14 @@ export function createWorld(host, panel, markers, read, actions) {
         else recenter = true;
       } else {
         const hit = ray.intersectObject(bar, false)[0];
-        if (hit) actions.act(hit.uv.x > 0.9 ? 'pause' : 'notes');
+        if (hit)
+          actions.act(
+            hit.uv.x > 0.9
+              ? 'pause'
+              : read().radio && hit.uv.x >= 0.52 && hit.uv.x <= 0.73
+                ? 'listen'
+                : 'notes',
+          );
         else {
           const id = cast();
           if (id) actions.visit(id);
@@ -551,7 +583,7 @@ export function createWorld(host, panel, markers, read, actions) {
     if (room.rain.image) room.rain.userData.drawn = true;
     dirty = false;
     lastRender = ms;
-    room.update(ms * 0.001, s, reduced, now.slot, reduced || mode ? 0 : now.lightning);
+    room.update(ms * 0.001, s, reduced, now.slot, reduced || mode ? 0 : now.lightning, now.radio);
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(tick);

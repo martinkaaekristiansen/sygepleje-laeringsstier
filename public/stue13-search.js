@@ -1,5 +1,7 @@
 import { drawers, has, items, storage } from './stue13-engine.js';
 import { artwork } from './stue13-clues.js';
+import { radioBadge } from './stue13-tuner.js';
+import { radioHint } from './stue13-radio.js';
 
 const descriptions = {
   curve: 'Figuren viser, hvordan blodtab kan få blodtrykket til at falde.',
@@ -209,6 +211,7 @@ export function drawSearch(key, s, opts, ui) {
         y = 101 + Math.floor(i / 3) * 115;
       rect(x, y, 120, 107, '#1b3c4c', 9, '#3a5865');
       art(id, x + 20, y + 6, 0.22);
+      radioBadge(ui, x + 76, y + 4, radioHint(id));
       text(items[id][1], x + 60, y + 91, 16, 'white', true, true, 113);
       hit('read-' + id, items[id][1], x, y, 120, 107);
     }

@@ -3,6 +3,7 @@ import { kit, batch, paint } from './stue13-model.js';
 import { workbench } from './stue13-store.js';
 import { drawers, storage, units, vitals } from './stue13-engine.js';
 import { bedside } from './stue13-bed.js';
+import { receiver } from './stue13-receiver.js';
 
 export function buildRoom(root) {
   const k = kit(root),
@@ -80,6 +81,7 @@ export function buildRoom(root) {
   const left = group(shell, -3.22, 1.776, 0);
   left.rotation.y = Math.PI / 2;
   windowFrame(left, 4.76);
+  const tune = receiver(k, solid);
   for (let i = 0; i < 26; i++)
     box(solid, ivory, -3.09 + i * 0.067, 0.473, -2.43, 0.054, 0.59, 0.11, 0.013);
   for (const z of [-1.48, -0.9, -0.45, 0.1, 0.76, 1.25, 1.97])
@@ -396,7 +398,8 @@ export function buildRoom(root) {
     shell,
     rear: bench.rear,
     rain,
-    update(t, s, reduced, slot, lightning = 0) {
+    update(t, s, reduced, slot, lightning = 0, radio) {
+      tune(radio);
       const has = (key) => s.done.includes(key),
         [hr, bp, sat, rf] = vitals(s);
       if (t - last > 0.075) {

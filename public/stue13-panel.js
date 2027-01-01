@@ -16,6 +16,8 @@ import {
 } from './stue13-engine.js';
 
 import { drawSearch } from './stue13-search.js';
+import { drawRadio, radioHeader, radioBadge } from './stue13-tuner.js';
+import { radioHint } from './stue13-radio.js';
 
 // One instrument surface for mouse, touch and XR rays. Every interactive
 // rectangle is also exposed as a focusable button on the flat display.
@@ -188,6 +190,11 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
   gradient.addColorStop(1, '#06131e');
   c.clearRect(0, 0, W, H);
   rect(1, 1, W - 2, H - 2, gradient, 20, '#52717a');
+  const ui = { c, texts, title, desc, text, para, hit, rect, dot, button, primary };
+  if (key === 'radio') {
+    drawRadio(opts, ui);
+    return { areas, text: texts.join(' ') };
+  }
   const puzzle = [
     'drain',
     'flow',
@@ -200,17 +207,18 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     'win',
     'blocked',
   ].includes(key);
-  text(
-    '13  /  ' + (opts.tag || (puzzle ? 'NATTEVAGT' : 'KIRURGI    •    NATTEVAGT')),
-    25,
-    30,
-    14,
-    accent,
-    true,
-    false,
-    260,
-    true,
-  );
+  if (!radioHeader(key, opts, ui))
+    text(
+      '13  /  ' + (opts.tag || (puzzle ? 'NATTEVAGT' : 'KIRURGI    •    NATTEVAGT')),
+      25,
+      30,
+      14,
+      accent,
+      true,
+      false,
+      260,
+      true,
+    );
   if (!['call', 'won', 'reset'].includes(key)) {
     button('close', '×', 366, 12, 44, 43);
     if (puzzle) {
@@ -581,7 +589,14 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
   } else if (key === 'map') {
     title('Undersøg stuen');
     for (const [i, [id, name]] of Object.entries(stations).entries()) {
-      button('go-' + id, name, 20 + (i % 2) * 195, 97 + Math.floor(i / 2) * 46, 188, 42);
+      button(
+        'go-' + id,
+        name,
+        20 + (i % 2) * 195,
+        93 + Math.floor(i / 2) * 42,
+        id === 'radio' ? 383 : 188,
+        38,
+      );
     }
   } else if (key === 'hint') {
     title('Et spor');
@@ -610,7 +625,10 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
       ['dose', 'Tranexamsyre', '10 ml · ≥10 min'],
       ['type', 'Blodtype', 'A RhD-negativ'],
     ];
-    lines.forEach(([a, b, f], i) => row(99 + i * 48, b, s.done.includes(a) ? f : '—'));
+    lines.forEach(([a, b, f], i) => {
+      row(99 + i * 48, b, s.done.includes(a) ? f : '—');
+      if (s.done.includes(a)) radioBadge(ui, 169, 109 + i * 48, radioHint(a));
+    });
     button('finds', 'Dine fund  ·  ' + s.items.length, 24, 459, 175, 53, false, true);
     button(
       opts.back ? 'back' : opts.xr ? 'hint' : 'close',
@@ -627,7 +645,7 @@ export function drawPanel(canvas, key, s, d, opts = {}) {
     text(opts.reason[2], 212, 343, 18, amber, true, true, 352, true);
     primary('close', 'Tilbage til stuen');
   } else {
-    drawSearch(key, s, opts, { c, texts, title, desc, text, hit, rect, dot, button, primary });
+    drawSearch(key, s, opts, ui);
   }
   return { areas, text: texts.join(' ') };
 }

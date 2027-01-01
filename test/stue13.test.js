@@ -23,6 +23,95 @@ import {
   tasks,
   vitals,
 } from '../public/stue13-engine.js';
+import { broadcasts, radioHint, radioPlayer } from '../public/stue13-radio.js';
+
+test('Radio topics match their puzzles, clues, hints and reports, without adding milestones', () => {
+  assert.equal(broadcasts.length, 4);
+  assert.equal(new Set(broadcasts.map((b) => b.title)).size, 4);
+  for (const [task, clue, channel] of [
+    ['type', 'legend', 1],
+    ['fluid', 'osmosis', 2],
+    ['flow', 'curve', 3],
+    ['bags', 'match', 4],
+  ]) {
+    assert.equal(radioHint(task), channel);
+    assert.equal(radioHint('result-' + task), channel);
+    assert.equal(radioHint('hint', { task: clue }), channel);
+    assert.equal(radioHint('clue', { item: clue }), channel);
+  }
+  assert.equal(radioHint('tray', { item: 'tube' }), 1);
+  assert.equal(radioHint('tray', { item: 'film' }), 2);
+  assert.equal(radioHint('seal'), 1);
+  assert.equal(radioHint('dose'), 0);
+  assert.equal(resume({ done: ['call'] }).radioFound, false);
+  assert.equal(resume({ done: ['call'], radioFound: true }).radioFound, true);
+  assert.ok(!milestones.includes('radio'));
+});
+
+test('Only the last requested radio channel can play, including after pauses and a delayed decode', async (t) => {
+  const starts = [],
+    events = [];
+  const delayed = Promise.withResolvers();
+  const decoding = Promise.withResolvers();
+  t.mock.method(globalThis, 'fetch', async (file) => ({
+    ok: true,
+    arrayBuffer: async () => file,
+  }));
+  const ctx = {
+    currentTime: 0,
+    decodeAudioData: async (file) => {
+      if (file.pathname.endsWith('stue13-kanal-1.mp3')) {
+        decoding.resolve();
+        await delayed.promise;
+      }
+      return { duration: 40, file };
+    },
+    createBufferSource: () => ({
+      connect() {},
+      disconnect() {},
+      start(_, offset) {
+        starts.push({ source: this, offset });
+      },
+      stop() {
+        this.stopped = true;
+      },
+    }),
+  };
+  const player = radioPlayer(
+    () => ctx,
+    (v) => events.push(v),
+  );
+  const first = player.tune(1);
+  await decoding.promise;
+  await player.tune(2);
+  delayed.resolve();
+  await first;
+  assert.equal(starts.length, 1);
+  assert.ok(starts[0].source.buffer.file.pathname.endsWith('stue13-kanal-2.mp3'));
+  ctx.currentTime = 12;
+  player.suspend(true);
+  assert.equal(starts[0].source.stopped, true);
+  assert.equal(player.status, 'paused');
+  ctx.currentTime = 27;
+  player.suspend(false);
+  assert.equal(starts[1].offset, 12);
+  player.toggle();
+  player.suspend(true);
+  player.suspend(false);
+  assert.equal(starts.length, 2);
+  player.toggle();
+  await player.tune(4);
+  assert.equal(starts[2].source.stopped, true);
+  assert.equal(starts[3].offset, 0);
+  starts[3].source.onended();
+  assert.equal(player.status, 'ended');
+  assert.equal(player.progress, 1);
+  player.toggle();
+  assert.equal(starts[4].offset, 0);
+  player.stop();
+  assert.equal(player.status, 'idle');
+  assert.equal(events.at(-1), false);
+});
 
 test('Stue 13 is a fifth semester game with one stable route', () => {
   const path = builtins.find((p) => p.id === 'stue-13');
