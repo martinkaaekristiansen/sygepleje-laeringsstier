@@ -4,8 +4,8 @@ import { toothPose } from './digestion-anatomy.js';
 import { chewingPose } from './digestion-audio.js';
 
 export const TONGUE_RADII = Object.freeze([1.45, 0.28, 1.4]);
-export function chewingAnatomicalPose(time, active = true) {
-  const closure = active ? chewingPose(time) : 0;
+export function chewingAnatomicalPose(time, active = true, bite = 1) {
+  const closure = active ? chewingPose(time) * bite : 0;
   return {
     closure,
     jawLift: 1.2 * closure,
@@ -129,8 +129,8 @@ export function buildChewingAnatomy() {
   }
   pad(upper, [0, 1.76, -2.65], [1.84, 0.48, 0.58]);
   pad(upper, [0, 1.03, -2.66], [0.19, 0.51, 0.23]).name = 'uvula';
-  function update(time, active = true) {
-    const pose = chewingAnatomicalPose(time, active);
+  function update(time, active = true, bite = 1) {
+    const pose = chewingAnatomicalPose(time, active, bite);
     lower.position.y = pose.jawLift;
     tongue.position.fromArray(pose.tongue);
     return pose;

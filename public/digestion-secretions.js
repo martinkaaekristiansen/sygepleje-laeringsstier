@@ -50,6 +50,7 @@ export function addSecretions(parent, stage, character) {
       opacity: 0.8,
     });
     const m = new T.InstancedMesh(geometry, mat, count);
+    m.visible = false;
     group.add(m);
     systems.push({
       m,
@@ -134,7 +135,7 @@ export function addSecretions(parent, stage, character) {
   if (stage.id === 'jejunum' && character !== 'trine') {
     for (let i = 0; i < 6; i++) {
       const brush = enzymeModel(enzymeLabel);
-      brush.scale.setScalar(0.16);
+      brush.scale.setScalar(0.1);
       brush.position.set((i - 3) * 0.28, -1.8, -5);
       brush.name = character === 'stanley' ? 'Maltase ved børstesøm' : 'Peptidase ved børstesøm';
       group.add(brush);
@@ -155,13 +156,14 @@ export function addSecretions(parent, stage, character) {
     get proteinVisible() {
       return systems.some((s) => s.protein && s.m.visible);
     },
-    setProgress({ enzyme, bile }) {
+    setProgress({ active = false, enzyme, bile }) {
       for (const s of systems) {
-        s.m.visible = s.protein ? enzyme : s.bile ? bile : true;
+        s.m.visible = active && (s.protein ? enzyme : s.bile ? bile : true);
       }
     },
     update(t, ph) {
       for (const s of systems) {
+        if (!s.m.visible) continue;
         for (let i = 0; i < s.m.count; i++) {
           const f = (t * 0.33 + i * 0.618) % 1;
           dummy.position.copy(s.from).lerp(s.to, f);

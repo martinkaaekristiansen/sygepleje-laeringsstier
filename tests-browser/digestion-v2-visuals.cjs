@@ -49,7 +49,6 @@ fs.mkdirSync(frames, { recursive: true });
        import {buildOrganSurface} from ${JSON.stringify(moduleBase + 'digestion-anatomy.js')};
        import {buildGastricFolds,gastricFrame} from ${JSON.stringify(moduleBase + 'digestion-gastric.js')};
        import {createMotility,motionParameters,motionScale,motionWeights,MOTILITY} from ${JSON.stringify(moduleBase + 'digestion-motility.js')};
-       import {lumenFlow} from ${JSON.stringify(moduleBase + 'digestion-flow.js')};
        import {mucosaTexture} from ${JSON.stringify(moduleBase + 'digestion-secretions.js')};
        import {ROUTE} from ${JSON.stringify(moduleBase + 'digestion-data.js')};
        const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true});
@@ -62,14 +61,13 @@ fs.mkdirSync(frames, { recursive: true });
        motion.material(wallMaterial);scene.add(new T.Mesh(built.geometry,wallMaterial));
        const folds=buildGastricFolds(),foldMaterial=new T.MeshStandardMaterial({color:0xcb7c8b,roughness:.63,side:T.DoubleSide});
        motion.geometry(folds);motion.material(foldMaterial);scene.add(new T.Mesh(folds,foldMaterial));
-       const flow=lumenFlow('stomach',built);scene.add(flow.mesh);
        const gate=new T.Mesh(new T.TorusGeometry(.7,.17,10,32),new T.MeshStandardMaterial({color:0xd6979d,roughness:.63}));
        gate.position.set(4.5,-1.8,-6.8);gate.rotation.y=Math.PI/2;scene.add(gate);
        const cameras=[10,-23.6].map(z=>{const c=new T.PerspectiveCamera(40,1,.03,100);c.position.set(.4,.1,z);c.lookAt(.4,-1,-6.8);return c;});
        const points=[['Cardia',[-1.6,2.5,-3.8]],['Fundus',[-2,2,-7]],['Corpus',[-2,-.5,-9]],['Antrum',[3,-2,-8]],['Pylorus',[4.5,-1.8,-6.8]]];
        const labels=cameras.map((c,side)=>points.map(([name,xyz])=>{const d=document.createElement('span');d.className='label';d.textContent=name;document.querySelector('#labels').append(d);return {d,p:new T.Vector3(...xyz)};}));
        window.renderGastricPose=(time)=>{
-        motion.update(time);flow.update(time);
+        motion.update(time);
         const phase=(time/20)%1;gate.scale.setScalar(.72+(phase>.88?(1-phase)/.12:0)*.28);
         renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);
         for(let i=0;i<2;i++){

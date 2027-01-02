@@ -202,10 +202,7 @@ fs.mkdirSync(output, { recursive: true });
       await page.screenshot({
         path: path.join(output, 'protein-foer-denaturering-' + size + '.png'),
       });
-      await page
-        .locator('[data-choice]')
-        .filter({ hasText: 'De mister en del af deres tredimensionelle struktur' })
-        .click();
+      await page.locator('[data-choice]').filter({ hasText: 'De foldes delvist ud' }).click();
       await pauseAt('denaturation', 2);
       let during;
       await pauseResume('denaturation', async () => {
@@ -257,7 +254,7 @@ fs.mkdirSync(output, { recursive: true });
       await page.waitForFunction(
         () => document.querySelector('canvas').dataset.digestMode === 'boss',
       );
-      await choosePaused('Spalter peptidbindinger og danner kortere peptider');
+      await choosePaused('Spalter det til kortere peptider');
       await page.waitForFunction(
         () => document.querySelector('canvas').dataset.digestMode === 'reaction',
       );

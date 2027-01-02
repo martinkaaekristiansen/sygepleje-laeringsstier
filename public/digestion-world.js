@@ -1,7 +1,6 @@
 import { bindLook, journeyView } from './journey-view.js';
 import { buildChewingAnatomy, chewingBolusPose } from './digestion-chewing.js';
 import { anatomicalLook } from './digestion-camera-frames.js';
-import { buildMicrobiota } from './digestion-microbiota.js';
 import { buildAcidSecretion } from './digestion-acid.js';
 import { buildDetailedFace } from './digestion-face.js';
 import { buildPyloricGate, pyloricAperture } from './digestion-pylorus.js';
@@ -13,11 +12,9 @@ import {
 import { createTractVisibility } from './digestion-visibility.js';
 import { buildDigestiveTract } from './digestion-tract.js';
 import { createRouteCamera, sceneStep, digestionFieldOfView } from './digestion-route-camera.js';
-import { buildGastricFolds, gastricFrame } from './digestion-gastric.js';
+import { buildGastricFolds } from './digestion-gastric.js';
 import { createMotility } from './digestion-motility.js';
-import { lumenFlow } from './digestion-flow.js';
 import { buildFinale } from './digestion-finale.js';
-import { anatomicalLabel, createAnatomicalLabelLayer } from './digestion-anatomy-labels.js';
 import { buildSwallowAnatomy } from './digestion-swallow.js';
 import { buildVilli, MUCOSA_REGIONS } from './digestion-mucosa.js';
 import { buildIleocaecalLips, ileocaecalGap } from './digestion-caecum.js';
@@ -28,7 +25,7 @@ import { renderBudget } from './digestion-performance.js';
 import { chewingPose, chewBeat } from './digestion-audio.js';
 import { addSecretions, mucosaTexture } from './digestion-secretions.js';
 import { nutrientModel } from './digestion-molecules.js';
-import { ORAL_CENTER, stomachPoint } from './digestion-anatomy.js';
+import { ORAL_CENTER } from './digestion-anatomy.js';
 import { relativeActivity } from './digestion-engine.js';
 import * as T from './three.module.min.js';
 import { ROUTE, BOSSES } from './digestion-data.js';
@@ -67,9 +64,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
   scene.add(root);
   const enzymeLife = createEnzymeLifecycle(free);
   scene.add(enzymeLife.layer);
-  const labelLayer = createAnatomicalLabelLayer(canvas, wake);
-  let anatomyAnchors = [],
-    labelOccluders = [];
   let stage,
     character = 'stanley',
     product = 'polysaccharide',
@@ -78,7 +72,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     enzymes = [],
     teeth = [],
     villi = [],
-    drops = [],
     moving = true,
     disposed = false,
     raf = 0,
@@ -94,9 +87,7 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     teachingOrientation = new T.Quaternion(),
     swallow = null,
     mucosa = null,
-    microbiota = null,
     motility = null,
-    flow = null,
     epithelium = null,
     epithelialState = null,
     finale = null,
@@ -131,9 +122,7 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     camera.fov = digestionFieldOfView(camera.aspect);
     camera.updateProjectionMatrix();
     finaleViewportLook(b.width, b.height);
-    labelLayer.invalidate();
     epithelium?.layout?.(b.width, b.height);
-    if (enzymes.length && mode === 'boss') labelChoices(enzymes.map((e) => e.userData.label || ''));
     wake();
   };
   const obs = new ResizeObserver(resize);
@@ -165,14 +154,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     parent.add(m);
     return m;
   }
-  function enzyme(x, y, z, color, index) {
-    const g = new T.Group();
-    root.add(g);
-    g.position.set(x, y, z);
-    g.userData.choice = index;
-    enzymes.push(g);
-    return g;
-  }
   function free(group) {
     group?.traverse((o) => {
       if (o.userData.geometryLods) o.userData.geometryLods.forEach((g) => g.dispose());
@@ -192,15 +173,13 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     actors = [];
     enzymes = [];
     teeth = [];
-    drops = [];
     targets = [];
     canvas.dataset.villusCount = '0';
     canvas.dataset.mucosaRegion = '';
     wall = null;
     swallow = null;
     mucosa = null;
-    microbiota = null;
-    motility = flow = epithelium = epithelialState = finale = null;
+    motility = epithelium = epithelialState = finale = null;
     secretions = null;
     acid = null;
   }
@@ -209,7 +188,24 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     targets.push(object);
     return object;
   }
+  // In the mouth, keep the teaching models between the lips and the incisors.
+  // Scale positions and sizes together so jaw closure cannot obscure the nutrient.
+  const chemicalStages = new Set(['mouth', 'stomach', 'duodenum', 'jejunum']);
+  const teachingScale = () => (stage.id === 'mouth' ? 0.39 : 1);
+  const enzymeSize = () => 0.39 * teachingScale();
+  const nutrientHeight = () => (stage.id === 'mouth' ? 0.08 : 0.52);
+  // Compensate for the camera light at short range so the colour remains
+  // distinct even with white enamel behind the teaching model.
+  function balanceOralLight(model) {
+    if (stage.id === 'mouth') model.traverse((part) => part.material?.color.multiplyScalar(0.35));
+  }
   function tableau(dx = 0, dy = 0, dz = 0) {
+    if (chemicalStages.has(stage.id)) {
+      return new T.Vector3(dx, dy, -4 - dz)
+        .multiplyScalar(teachingScale())
+        .applyQuaternion(teachingOrientation)
+        .add(cameraTarget);
+    }
     const pose = { position: cameraTarget, look: lookTarget },
       forward = pose.look.clone().sub(pose.position).normalize();
     const right = forward
@@ -247,7 +243,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     );
 
     tag(wall, 'inspect');
-    wall.userData.labelOccluder = true;
     // Small-bowel surfaces face into the lumen. From the station camera the
     // opposite faces are hidden wall backs; other organs retain both sides.
     wall.material.side = small ? T.FrontSide : T.DoubleSide;
@@ -274,12 +269,10 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     }
     motility = createMotility(s.id, built);
     if (motility) motility.material(wall.material);
-    microbiota = buildMicrobiota(s.id, built, motility);
-    if (microbiota) root.add(microbiota.group);
 
     canvas.dataset.organShape = built.geometry.userData.kind;
     if (stomach && character === 'stanley') {
-      const amylase = mesh(new T.TorusKnotGeometry(0.22, 0.06, 32, 7), 0x65d6ec);
+      const amylase = mesh(new T.TorusKnotGeometry(0.12, 0.035, 32, 7), 0x65d6ec);
       amylase.position.set(-0.6, 0.3, -6.5);
       amylase.material.transparent = true;
       actors.push({ object: amylase, type: 'amylase-inhibition' });
@@ -288,7 +281,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       const folds = mesh(buildGastricFolds({ ports: built.stomachPorts }), 0xab596f);
       folds.material.map = texture;
       folds.material.roughness = 0.42;
-      folds.userData.labelOccluder = true;
       motility.geometry(folds.geometry);
       motility.material(folds.material);
       const gate = buildPyloricGate(),
@@ -300,43 +292,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       gate.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), outward);
       root.add(gate);
       actors.push({ object: gate, type: 'pylorus-gate' });
-      for (const [name, port] of [
-        ['Cardia · fra oesophagus', descriptor.inlet],
-        ['Pylorus · til duodenum', descriptor.outlet],
-      ]) {
-        const p = port.center.clone().applyMatrix4(descriptor.inverse);
-        const inward = new T.Vector3(0, -0.5, -6.8).sub(p).normalize();
-        root.add(
-          anatomicalLabel(
-            name,
-            p
-              .clone()
-              .addScaledVector(inward, 0.3)
-              .add(new T.Vector3(0, 0.25, 0))
-              .toArray(),
-            2,
-            { priority: 90 },
-          ),
-        );
-      }
-      for (const [text, u, v] of [
-        ['Fundus', 0.22, 0.5],
-        ['Corpus', 0.43, 0.65],
-        ['Antrum pyloricum', 0.63, 0.12],
-        ['Curvatura major', 0.47, 0.5],
-        ['Curvatura minor', 0.4, 0],
-      ]) {
-        const p = stomachPoint(u, v),
-          center = new T.Vector3(0.8, -1, -6.8);
-        p.lerp(center, 0.08);
-        const frame = gastricFrame(p);
-        root.add(
-          anatomicalLabel(text, p.toArray(), 2, {
-            priority: text === 'Corpus' ? 70 : 50,
-            deform: { motility, rest: p.clone(), u: frame.u, axis: frame.axis },
-          }),
-        );
-      }
       const liquid = mesh(new T.CircleGeometry(5, 48), 0x9e9146);
       liquid.rotation.x = -Math.PI / 2;
       liquid.position.set(0.5, -2.8, -6.8);
@@ -378,11 +333,8 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       }
     }
     if (['pharynx', 'epiglottis'].includes(s.id)) {
-      swallow = buildSwallowAnatomy({ labels: true, continuous: true });
+      swallow = buildSwallowAnatomy({ labels: false, continuous: true });
       root.add(swallow.group);
-      swallow.group.traverse((o) => {
-        if (o.isMesh) o.userData.labelOccluder = true;
-      });
       if (s.id === 'pharynx') tag(swallow.epiglottis, 'epiglottis');
       tag(swallow.trachea, 'trachea');
       tag(swallow.oesophagus, 'oesophagus');
@@ -397,23 +349,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       const lips = buildIleocaecalLips();
       root.add(lips);
       actors.push({ object: lips, type: 'ileocaecal-valve' });
-      for (const [text, p, w] of [
-        ['Caecums blinde bund', [0, -3.5, -6], 2.5],
-        ['Ileocøkalklap', [2.4, 0.9, -5.9], 1.8],
-        ['Appendix · lille åbning', [1.7, -2, -7.4], 2.3],
-        ['Colon ascendens', [0.4, 3.6, -7], 2],
-      ])
-        root.add(
-          anatomicalLabel(text, p, w, {
-            priority: text.includes('Ileoc') ? 90 : 60,
-            deform: {
-              motility,
-              rest: new T.Vector3(...p),
-              u: T.MathUtils.clamp((p[1] + 4.2) / 9, 0, 1),
-              axis: new T.Vector3(0.35, p[1], -6.2),
-            },
-          }),
-        );
       canvas.dataset.caecumBranches = JSON.stringify(built.geometry.userData.branches);
       const target = (point, id) => {
         const marker = new T.Object3D();
@@ -424,37 +359,9 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       target(built.geometry.userData.branches.appendix.center, 'appendix');
       target([0.3, 3, -6], 'ascending');
     }
-    if (['ascending', 'transverse', 'descending', 'sigmoid'].includes(s.id)) {
-      const { along, around } = built.geometry.userData,
-        positions = built.geometry.attributes.position;
-      for (const [text, u, a] of [
-        ['Haustra', 0.18, 0.1],
-        ['Semilunære folder', 0.32, 0.65],
-      ]) {
-        const row = Math.round(along * u),
-          column = Math.round(around * a),
-          p = new T.Vector3().fromBufferAttribute(positions, row * (around + 1) + column);
-        p.lerp(built.path.getPointAt(row / along), 0.08);
-        root.add(
-          anatomicalLabel(text, p.toArray(), 2, {
-            priority: 65,
-            deform: {
-              motility,
-              rest: p.clone(),
-              u: row / along,
-              axis: built.path.getPointAt(row / along),
-            },
-          }),
-        );
-      }
-    }
     // No artificial exit marker: the continuous lumen/folds are the anatomical route.
     secretions = addSecretions(root, s, character);
     if (mouth) secretions.group.position.fromArray(ORAL_CENTER);
-    if (!['mouth', 'pharynx', 'epiglottis'].includes(s.id)) {
-      flow = lumenFlow(s.id, built);
-      root.add(flow.mesh);
-    }
   }
   function freezeStatic(group) {
     group.traverse((object) => {
@@ -479,10 +386,9 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       root.applyMatrix4(d.matrix);
       coreRoot.add(root);
       actors = [];
-      drops = [];
       teeth = [];
       targets = [];
-      swallow = mucosa = microbiota = motility = flow = secretions = wall = null;
+      swallow = mucosa = motility = secretions = wall = null;
       const logical = ROUTE.find((s) => s.id === d.id) || { ...ROUTE.at(-1), id: 'anal' };
       stage = logical;
       lumen(logical);
@@ -492,12 +398,9 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
         wall,
         motility,
         mucosa,
-        microbiota,
-        flow,
         swallow,
         secretions,
         actors: [...actors],
-        drops: [...drops],
         teeth: [...teeth],
         targets: [...targets],
       };
@@ -515,7 +418,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     for (const c of tract.connections) {
       const m = mesh(c.geometry, 0xffffff, coreRoot);
       m.name = c.id;
-      m.userData.labelOccluder = true;
       m.material.vertexColors = true;
       m.material.map = texture;
       m.material.bumpMap = texture;
@@ -546,10 +448,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     bathroom.idle();
     coreRoot.add(bathroom.group);
     visibilityUpdate = createTractVisibility(tract, cores, bathroom.group);
-    coreRoot.traverse((o) => {
-      if (o.userData.anatomicalLabel) anatomyAnchors.push(o);
-      if (o.userData.labelOccluder) labelOccluders.push(o);
-    });
     root = priorRoot;
     stage = priorStage;
     canvas.dataset.environmentBuilds = '1';
@@ -565,13 +463,12 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       if (stage.id === 'mouth') activeCore.secretions.group.position.fromArray(ORAL_CENTER);
       freezeStatic(activeCore.secretions.group);
     }
-    ({ wall, motility, mucosa, microbiota, flow, swallow, secretions } = activeCore);
+    ({ wall, motility, mucosa, swallow, secretions } = activeCore);
     organPath = activeCore.descriptor.built.path;
     activeCore.actors
       .filter((a) => a.type === 'amylase-inhibition')
       .forEach((a) => (a.object.visible = character === 'stanley'));
     actors = [...activeCore.actors];
-    drops = [...activeCore.drops];
     teeth = [...activeCore.teeth];
     targets = [...activeCore.targets];
     root.applyMatrix4(activeCore.descriptor.matrix);
@@ -597,18 +494,12 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
   }
   function labelChoices(labels) {
     enzymes.forEach((e, i) => {
-      e.userData.label = labels[i] || '';
       const identity = enzymeIdentity(labels[i] || '');
       e.visible = Boolean(identity);
       if (!identity) return;
-      const width =
-        cameraTarget.distanceTo(lookTarget) *
-        Math.tan(T.MathUtils.degToRad(camera.fov / 2)) *
-        2 *
-        camera.aspect;
-      const scale = Math.min(0.8, width / 5.5);
-      e.position.copy(tableau((i - (labels.length - 1) / 2) * scale * 1.8, -0.2, 0));
-      e.scale.setScalar(scale);
+      const x = (i - (labels.length - 1) / 2) * 1.24;
+      e.position.copy(tableau(x, -0.61));
+      e.scale.setScalar(enzymeSize());
       e.quaternion.copy(teachingOrientation);
       if (e.userData.enzymeId === identity.id) return;
       for (const child of [...e.children]) {
@@ -616,6 +507,7 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
         e.remove(child);
       }
       const model = enzymeModel(labels[i]);
+      balanceOralLight(model);
       e.add(model);
       e.userData.enzymeId = identity.id;
       e.userData.kind = identity.id === 'bile' ? 'bile-salts' : 'protein-enzyme';
@@ -625,11 +517,23 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     );
     wake();
   }
+  function enzymePosition(binding, exit) {
+    // Keep the selected enzyme clear of the question on short landscape screens.
+    const rest = stage.id === 'mouth' ? -0.6 : -0.32;
+    const y = T.MathUtils.lerp(rest, nutrientHeight() - 0.22, binding);
+    return tableau(-0.8 + 0.45 * binding - exit * 1.3, y, -0.25 + exit * 1.2);
+  }
   function selectEnzyme(label) {
     const identity = enzymeIdentity(label);
     if (!identity || identity.id === 'bile') return;
     const candidate = enzymes.find((e) => e.userData.enzymeId === identity.id);
-    enzymeLife.select(label, character + ':' + stage.id, candidate);
+    const selected = enzymeLife.select(label, character + ':' + stage.id, candidate);
+    selected.scale.setScalar(enzymeSize());
+    if (!candidate) {
+      balanceOralLight(selected);
+      selected.position.copy(enzymePosition(0, 0));
+      selected.quaternion.copy(teachingOrientation);
+    }
     if (candidate) enzymes = enzymes.filter((e) => e !== candidate);
     diagnosticsDirty = true;
     wake();
@@ -652,6 +556,8 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       activeCore.group.add(coats);
       activeCore.retainedUptake = epithelium;
     }
+    // Secretion streams belong to their demonstration, never the background.
+    secretions?.setProgress({});
     disposeRoot();
     stage = s;
     character = id;
@@ -708,6 +614,8 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
         ),
       );
     }
+    // The opening flight initially looks up at the face. Keep the molecule level inside the mouth.
+    if (mode === 'intro') teachingOrientation.identity();
     scene.background.set(0x24101b);
     scene.fog.color.set(0x24101b);
     rim.color.setHex(MUCOSA_REGIONS[s.id] ? 0xffd6cc : 0xc7b5bf);
@@ -745,17 +653,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
             const food = sphere(Math.sin(i) * 0.4, Math.cos(i) * 0.3, -3, 0.25, 0xc39e67);
             actors.push({ object: food, type: 'food', i });
           }
-        if (['caecum', 'ascending', 'transverse', 'descending', 'sigmoid', 'rectum'].includes(s.id))
-          for (let i = 0; i < 8; i++) {
-            const water = sphere(
-              Math.cos(i) * 1.5,
-              Math.sin(i) * 1.5,
-              -3 - i * 0.5,
-              0.06,
-              0x81c8ee,
-            );
-            actors.push({ object: water, type: 'water-out', i });
-          }
         const mol = residue ? new T.Group() : molecule(id);
         if (residue) {
           root.add(mol);
@@ -768,16 +665,17 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
               0.07,
             );
         }
-        mol.position.copy(tableau(0, 0.9, -0.25));
+        mol.position.copy(tableau(0, chemicalStages.has(s.id) ? nutrientHeight() : 0.9, -0.25));
         if (id === 'trine' && s.id === 'duodenum' && mode === 'reaction') {
           const interfaceDrop = sphere(0, 0, 0, 0.9, 0xd6b25f);
-          interfaceDrop.position.copy(tableau(0, 0.9, 0.65));
+          interfaceDrop.position.copy(tableau(0, nutrientHeight(), 0.65));
           interfaceDrop.material.transparent = true;
           interfaceDrop.material.opacity = 0.15;
           interfaceDrop.material.depthWrite = false;
         }
         if (['pharynx', 'epiglottis', 'caecum'].includes(s.id)) mol.visible = false;
-        mol.scale.setScalar(0.65);
+        balanceOralLight(mol);
+        mol.scale.setScalar(s.id === 'mouth' ? 0.8 * teachingScale() : 0.65);
         mol.quaternion.copy(teachingOrientation);
         actors.push({
           object: mol,
@@ -792,29 +690,10 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
           (s.id === 'mouth' && id !== 'stanley') ||
           (s.id === 'stomach' && id === 'stanley')
         );
-        if (['reaction', 'secretion', 'brush-border'].includes(mode) && chemical)
-          for (let i = 0; i < 8; i++) {
-            const w = sphere((i - 4) * 0.3, -0.3, -5, 0.06, 0x80cbe0);
-            drops.push(w);
-          }
-        if (mode === 'bile') {
-          for (let i = 0; i < 8; i++) {
-            const droplet = sphere(
-              ((i % 4) - 1.5) * 0.7,
-              0.7 + Math.floor(i / 4) * 0.7,
-              -5,
-              0.32,
-              0xd6c36e,
-            );
-            actors.push({ object: droplet, type: 'fat-drop', i });
-          }
+        if (mode === 'boss') {
+          enzymes = Array.from({ length: 3 }, () => new T.Group());
+          root.add(...enzymes);
         }
-        if (s.id === 'duodenum')
-          for (let i = 0; i < 32; i++)
-            sphere(2 - i * 0.13, 0.7 - i * 0.03, -6 - i * 0.1, 0.07, i % 2 ? 0xb3cc66 : 0xf3d3ac);
-        if (mode === 'boss')
-          for (let i = 0; i < 3; i++)
-            enzyme((i - 1) * 1.7, 0.8, -6, [0x87d4b6, 0xb29be8, 0xf6b955][i], i);
         if (['reaction', 'secretion', 'brush-border'].includes(mode) && chemical) {
           if (!enzymeLife.current)
             selectEnzyme(
@@ -839,14 +718,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       enzymes.filter((e) => e.visible).map((e) => e.userData.kind || 'protein-enzyme'),
     );
     diagnosticsDirty = true;
-    const teachingAnchors = [];
-    root.traverse((o) => {
-      if (o.userData.anatomicalLabel) teachingAnchors.push(o);
-    });
-    labelLayer.setAnchors([...anatomyAnchors, ...teachingAnchors]);
-    // Keep ambient food specks out of the teaching section; only the relevant
-    // nutrient packets cross its epithelium. Wall/villus motility continues.
-    if (flow) flow.mesh.visible = !absorbing;
     canvas.dataset.digestStage = s.id;
     // Publish the checkpoint together with its mode. The first frame may
     // arrive later, leaving the previous scene's time visible in the interim.
@@ -887,20 +758,13 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       if (c.mucosa) c.mucosa.clock.value = moving ? physiologyTime : 0;
     }
     for (const core of cores.values()) {
-      if (core.microbiota && core.group.visible)
-        core.microbiota.clock.value = moving ? organTime : 0;
       if (core === activeCore) continue;
       core.swallow?.update(3, false);
-      if (core.group.visible) {
-        core.flow?.update(moving ? organTime : 0);
-        core.secretions?.update(moving ? time : 2, ph);
-      }
       core.motility?.update(organTime, moving);
       if (core.mucosa) core.mucosa.clock.value = moving ? physiologyTime : 0;
     }
     motility?.update(organTime, moving);
     for (const core of cores.values()) if (core.group.visible) core.retainedUptake?.update(10);
-    if (flow?.mesh.visible) flow.update(moving ? organTime : 0);
     if (epithelium) epithelialState = epithelium.update(moving ? age : 10, mode, organTime);
     const finalePose = finale?.update(moving ? age : 5.2);
     secretions?.update(moving ? time : 2, ph);
@@ -983,10 +847,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     }
     canvas.dataset.chewingPhase = String(chewingPose(time));
     canvas.dataset.chewBeat = String(chewBeat(time));
-    for (const [i, m] of drops.entries()) {
-      if (moving) m.position.z += dt * 0.5;
-      if (m.position.z > 2) m.position.z = -18;
-    }
     for (const a of actors) {
       const m = a.object;
       if (a.type === 'ileocaecal-valve') {
@@ -1001,13 +861,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
           const p = new T.Vector3(3.06, 0.65 + (i ? 1 : -1) * gap, -6);
           lip.position.copy(motility.point(p, (p.y + 4.2) / 9, new T.Vector3(0.35, p.y, -6.2)));
         });
-      }
-      if (a.type === 'fat-drop') {
-        const f = moving ? Math.min(1, age / 3) : 1;
-        m.scale.setScalar(1 - f * 0.45);
-        m.position.copy(
-          tableau(((a.i % 4) - 1.5) * (0.2 + f * 0.45), 0.5 + Math.floor(a.i / 4) * 0.4, -0.1),
-        );
       }
       if (a.type === 'substrate' && stage.id === 'oesophagus' && organPath && moving) {
         m.position.copy(organPath.getPointAt(Math.min(0.92, motility.clock.value.x + 0.09)));
@@ -1030,7 +883,7 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
         if (mode === 'reaction' && m.userData.update) {
           if (stage.id === 'jejunum') {
             const f = moving ? Math.min(1, age / 1.2) : 1;
-            m.position.copy(tableau(0.2 * f, 0.9 - 0.5 * f, 0));
+            m.position.copy(tableau(0.2 * f, T.MathUtils.lerp(nutrientHeight(), 0.4, f), 0));
           }
           const state = m.userData.update(moving ? age : 7, stage.id, {
             denatured: character === 'poul' && stage.id === 'stomach',
@@ -1051,19 +904,16 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
           3.6 + (mode === 'face-intro' ? 8 * (1 - Math.min(1, age / 3)) : 0),
         );
       }
-      if (a.type === 'chewing')
-        a.update(time, moving && !['menu', 'entry', 'face-intro'].includes(mode));
+      if (a.type === 'chewing') {
+        // Keep the cadence, but ease the jaw open for the questions.
+        const bite = mode === 'intro' ? 1 - 0.84 * T.MathUtils.smoothstep(age, 9, 10) : 0.16;
+        a.update(time, moving && !['menu', 'entry', 'face-intro'].includes(mode), bite);
+      }
       if (a.type === 'food') {
         const f = moving ? Math.min(1, age / 10) : 1;
         const pose = chewingBolusPose(time, a.i, f);
         m.position.fromArray(pose.position).add(new T.Vector3(...ORAL_CENTER));
         m.scale.fromArray(pose.scale);
-      }
-      if (a.type === 'water-out' && moving) {
-        const f = Math.min(1, age / 7);
-        m.position.x = Math.cos(a.i) * (1.5 + f * 2.5);
-        m.position.y = Math.sin(a.i) * (1.5 + f * 2.5);
-        m.scale.setScalar(1 - f * 0.8);
       }
       if (a.type === 'sphincter')
         m.scale.setScalar(
@@ -1079,19 +929,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
             moving ? Math.sin(time + i) * 0.08 : 0,
           ),
         );
-      if (['reaction', 'secretion', 'brush-border'].includes(mode)) {
-        const f = age < 3 ? Math.min(1, age / 2) : age < 6 ? 1 : Math.max(0, 1 - (age - 6) / 2);
-        const approach = f;
-        e.position.copy(tableau(-0.75 * (1 - approach), 0.25, 0.7 * (1 - approach)));
-        const width =
-          cameraTarget.distanceTo(lookTarget) *
-          Math.tan(T.MathUtils.degToRad(camera.fov / 2)) *
-          2 *
-          camera.aspect;
-        e.scale.setScalar(Math.min(0.75, width / 5));
-        e.rotation.z = 0;
-        canvas.dataset.enzymeIntact = String(e.children.length > 0);
-      }
     }
     enzymeLife.stepExit(paused ? 0 : Math.min(0.4, elapsed), moving);
     if (enzymeLife.current) {
@@ -1105,15 +942,9 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
               : 1 - T.MathUtils.smoothstep(age, 6, 7)
           : 0,
         exit = (enzymeLife.current.exit || 0) / 1.2,
-        position = tableau(-0.8 + 0.45 * f - exit * 1.3, 0.4 + 0.35 * f, -0.25 + exit * 1.2),
-        width =
-          cameraTarget.distanceTo(lookTarget) *
-          Math.tan(T.MathUtils.degToRad(camera.fov / 2)) *
-          2 *
-          camera.aspect;
+        position = enzymePosition(f, exit);
       const blend = moving ? 1 - Math.exp(-Math.max(0, elapsed) * 6) : 1;
       e.position.lerp(position, blend);
-      e.scale.lerp(new T.Vector3().setScalar(Math.min(0.75, width / 5)), blend);
       e.quaternion.slerp(
         teachingOrientation
           .clone()
@@ -1132,28 +963,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
     if (coreRoot?.visible)
       canvas.dataset.visibleCells = JSON.stringify(visibilityUpdate(camera, routeCamera.distance));
     display.render(scene, camera);
-    const viewport = canvas.getBoundingClientRect(),
-      teachingClear = [
-        ...actors.filter((a) => a.type === 'substrate').map((a) => a.object),
-        ...enzymes.filter((e) => e.visible),
-        ...(enzymeLife.current ? [enzymeLife.current.object] : []),
-      ]
-        .filter((o) => o.visible)
-        .map((o) => {
-          const p = o.getWorldPosition(new T.Vector3()).project(camera);
-          return {
-            x: ((p.x + 1) * viewport.width) / 2,
-            y: ((1 - p.y) * viewport.height) / 2,
-            radius: 40,
-          };
-        });
-    labelLayer.update(
-      camera,
-      labelOccluders,
-      now,
-      mode !== 'menu' && (routeCamera?.distance ?? -1) >= 0,
-      teachingClear,
-    );
     // WebGLRenderer has already updated scene/camera matrices for this frame.
     // Diagnostic attributes are test hooks, not animation inputs.
     if (diagnosticsDirty || now - lastDiagnostics >= 200 || paused || !moving) {
@@ -1271,14 +1080,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
           : {},
       );
       canvas.dataset.molecularForm = product;
-      canvas.dataset.microbiota = JSON.stringify({
-        region: stage.id,
-        count: microbiota?.count || 0,
-        shapes: microbiota?.meshes.map((m) => m.userData.microbiotaShape) || [],
-        time: microbiota?.clock.value || 0,
-        normalMicrobiota: true,
-        drawCalls: microbiota?.meshes.length || 0,
-      });
       const nutrient = actors.find((a) => a.type === 'substrate')?.object;
       canvas.dataset.proteinState = JSON.stringify(
         character === 'poul' && nutrient?.userData.form === 'protein'
@@ -1368,10 +1169,7 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
         ...(mode !== 'menu' ? routeCamera?.checkpoint() : {}),
       };
     },
-    complete() {
-      finale?.complete();
-      wake();
-    },
+    complete: wake,
     labelChoices,
     selectEnzyme,
     learningState(run) {
@@ -1400,6 +1198,7 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       )
         selectEnzyme(enzymeTask.options[0]);
       secretions?.setProgress({
+        active: ['intro', 'secretion', 'bile'].includes(mode),
         enzyme: Boolean(
           run?.completed?.includes(stage.id) || (sourceIndex >= 0 && run?.task > sourceIndex),
         ),
@@ -1456,7 +1255,6 @@ export function createDigestionWorld(canvas, onPhysiology = () => {}) {
       document.removeEventListener('visibilitychange', visibility);
       disposeRoot();
       enzymeLife.clear();
-      labelLayer.dispose();
       if (coreRoot) {
         scene.remove(coreRoot);
         free(coreRoot);

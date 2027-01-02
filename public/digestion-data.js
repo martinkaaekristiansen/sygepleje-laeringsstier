@@ -73,7 +73,7 @@ export const ROUTE = [
     danish: 'Mavesækken',
     ph: 2.5,
     title: 'Syrebad fra helvede',
-    text: 'Kroppens kemiske vaskemaskine. Temperaturen er behagelig. pH er det ikke.',
+    text: 'Maveporten (pylorus) lukker små portioner af maveindholdet ud i tolvfingertarmen.',
     index: 4,
     automatic: false,
   },
@@ -199,7 +199,7 @@ export const BOSSES = {
       {
         prompt: 'Hvad sker der med stivelsen?',
         options: [
-          'Den spaltes til kortere kulhydratkæder',
+          'Den spaltes i kortere kæder',
           'Den omdannes til aminosyrer',
           'Den omdannes til fedtsyrer',
         ],
@@ -302,12 +302,8 @@ export const BOSSES = {
       },
       {
         id: 'protein-denaturation',
-        prompt: 'Hvad sker der med proteiner, når de udsættes for mavesækkens saltsyre?',
-        options: [
-          'De mister en del af deres tredimensionelle struktur',
-          'De omdannes direkte til frie aminosyrer',
-          'De bliver omdannet til fedt',
-        ],
+        prompt: 'Hvad gør saltsyre ved proteiner i mavesækken?',
+        options: ['De foldes delvist ud', 'De spaltes til frie aminosyrer', 'De omdannes til fedt'],
         why: 'Saltsyren får proteiner til at miste deres tredimensionelle struktur. Det kaldes denaturering og gør dem lettere tilgængelige for pepsin. Denaturering spalter ikke i sig selv peptidbindinger.',
         kind: 'conformation',
         visual: 'denaturation',
@@ -327,11 +323,7 @@ export const BOSSES = {
       },
       {
         prompt: 'Hvad gør pepsin ved proteinet?',
-        options: [
-          'Spalter peptidbindinger og danner kortere peptider',
-          'Danner glukose',
-          'Danner fedtsyrer',
-        ],
+        options: ['Spalter det til kortere peptider', 'Danner glukose', 'Danner fedtsyrer'],
         why: 'Pepsin klipper den udfoldede polypeptidkæde til kortere peptider.',
         kind: 'reaction',
         output: 'peptide',

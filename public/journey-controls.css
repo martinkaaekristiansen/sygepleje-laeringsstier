@@ -697,3 +697,82 @@
     display: none;
   }
 }
+
+/* Let a long Danish compound borrow width from shorter neighbouring answers. */
+.digestion-game .cr-answers .cr-options {
+  display: flex;
+  flex-wrap: wrap;
+}
+.digestion-game .cr-options button {
+  flex: 1 0 0;
+  min-width: min-content;
+  max-width: 100%;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+.digestion-game .cr-options button strong {
+  min-width: min-content;
+  hyphens: manual;
+  text-wrap: balance;
+}
+@media (max-width: 780px) {
+  .digestion-game .digest-separator {
+    display: none;
+  }
+  .digest-route-latin {
+    display: block;
+    margin-top: 3px;
+    color: var(--mint);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .digestion-game .cr-answers .cr-options button {
+    font-size: clamp(0.875rem, 3.85vw, 1rem);
+  }
+  .digestion-game .digest-choices button[data-answer-kind] {
+    flex-direction: column;
+  }
+}
+@media (max-width: 480px) {
+  .digestion-game .cr-answers .cr-options :is([data-exam-answer], .digest-phrases button) {
+    flex: 1 0 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 1rem;
+    text-align: left;
+  }
+  .digestion-game .digest-phrases button strong {
+    text-wrap: pretty;
+  }
+  .digestion-game .digest-phrases button > svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (min-width: 360px) and (max-width: 480px) {
+  .digestion-game .cr-answers .digest-choices:not(.digest-phrases) button[data-answer-kind] {
+    padding-inline: 3px;
+    font-size: clamp(0.875rem, 3.55vw, 1rem);
+  }
+}
+@media (max-width: 359px) {
+  .digestion-game .cr-answers .digest-choices button[data-answer-kind] {
+    flex-basis: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 5px 10px;
+    min-height: 44px;
+    gap: 8px;
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+}
+@media (max-width: 480px) and (max-height: 650px) {
+  .digestion-game .digest-learning {
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+}

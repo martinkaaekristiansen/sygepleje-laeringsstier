@@ -18,6 +18,7 @@ import {
 } from './journey-ui.js';
 import {
   ENTRY_OPTIONS,
+  routeLabel,
   anatomicalOptions,
   anatomicalFeedback,
   renderDigestMap,
@@ -560,7 +561,7 @@ export function mountDigestion(
     panel.append(feedbackNode);
     panel.insertAdjacentHTML(
       'beforeend',
-      `<div class="digest-route-labels cr-options blood3d-labels">${routeButtons(options, 'data-entry')}</div>`,
+      `<div class="digest-route-labels cr-options blood3d-labels">${routeButtons(options, 'data-entry', routeLabel)}</div>`,
     );
     panel.classList.add('digest-nav');
     void store();
@@ -695,7 +696,8 @@ export function mountDigestion(
     world?.labelChoices(options.map((o) => o.label));
     world?.configureChoices(options, task?.kind || 'anatomy');
     world?.learningState(run);
-    panel.innerHTML = `<p class="digest-eyebrow">${task ? `MOLEKYLEUDFORDRING · ${run.task + 1}/${BOSSES[run.character][s.id].length}` : 'FIND DEN ANATOMISKE VEJ'}</p><h2 tabindex="-1">${esc(task?.prompt || 'Hvad er næste anatomiske struktur?')}</h2>${task ? `<div class="digest-choices cr-options">${options.map((o, i) => `<button data-choice="${i}" class="digest-answer-${task.kind}" data-answer-kind="${task.kind}">${answerIcon(task, o.label)}<strong>${esc(o.label)}</strong></button>`).join('')}</div>` : `<div class="digest-route-labels cr-options blood3d-labels">${routeButtons(options, 'data-choice')}</div>`}`;
+    const phrases = task?.options.some((label) => label.split(' ').length > 2);
+    panel.innerHTML = `<p class="digest-eyebrow">${task ? `MOLEKYLEUDFORDRING · ${run.task + 1}/${BOSSES[run.character][s.id].length}` : 'FIND DEN ANATOMISKE VEJ'}</p><h2 tabindex="-1">${esc(task?.prompt || 'Hvad er næste anatomiske struktur?')}</h2>${task ? `<div class="digest-choices cr-options${phrases ? ' digest-phrases' : ''}">${options.map((o, i) => `<button data-choice="${i}" class="digest-answer-${task.kind}" data-answer-kind="${task.kind}">${answerIcon(task, o.label)}<strong>${esc(o.label)}</strong></button>`).join('')}</div>` : `<div class="digest-route-labels cr-options blood3d-labels">${routeButtons(options, 'data-choice', routeLabel)}</div>`}`;
     bindChoiceFocus();
     focusQuestion();
   }

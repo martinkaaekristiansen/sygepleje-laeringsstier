@@ -3,7 +3,8 @@ import { ROUTE, BOSSES } from './digestion-data.js';
 import { MICROBIOTA_INFORMATION } from './digestion-microbiota.js';
 export const STATION_POINTS = {
   mouth: 'Tænderne findeler føden, mens spyt blander og fugter den.',
-  pharynx: 'Svælget fører fødebolus mod spiserøret under koordineret synkning.',
+  pharynx:
+    'Når du synker, løftes strubehovedet (larynx), og stemmelæberne lukker for at beskytte luftvejene.',
   epiglottis: 'Epiglottis hjælper med at beskytte luftvejene, når føden synkes mod spiserøret.',
   oesophagus: 'Peristaltiske sammentrækninger fører føden gennem spiserøret mod mavesækken.',
   stomach:
@@ -100,7 +101,7 @@ const nutrientPoints = {
   },
   trine: {
     stomach:
-      'Mavesækken blander fedtet med resten af føden og doserer indholdet videre til duodenum.',
+      'Mavesækken blander føden. Maveporten (pylorus) sender små portioner videre til tolvfingertarmen.',
     duodenum:
       'Galde emulgerer fedt; bugspytlipase spalter triglycerider til 2-monoglycerid og frie fedtsyrer.',
     jejunum: BASIC_TEXT.trine,

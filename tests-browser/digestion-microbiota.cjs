@@ -32,6 +32,7 @@ fs.mkdirSync(output, { recursive: true });
         [10, 'transverse'],
         [11, 'descending'],
         [12, 'sigmoid'],
+        [13, 'rectum'],
       ]) {
         await seed(page, base, {
           character: 'poul',
@@ -40,22 +41,22 @@ fs.mkdirSync(output, { recursive: true });
           motion: true,
           extra: { product: 'residue' },
         });
+        // Bacterial functions are taught in the station text. The bowel wall
+        // still moves, without the spiral of floating markers.
         await page.waitForFunction(
-          () =>
-            JSON.parse(document.querySelector('canvas').dataset.microbiota || '{}').count === 96,
+          (id) => JSON.parse(document.querySelector('canvas').dataset.motility || '{}').id === id,
+          id,
         );
-        const before = JSON.parse(await page.locator('canvas').getAttribute('data-microbiota'));
-        assert.deepEqual(before.shapes, ['rod', 'coccus', 'curved-rod']);
-        assert.equal(before.drawCalls, 3);
-        assert(before.normalMicrobiota);
+        const before = JSON.parse(await page.locator('canvas').getAttribute('data-motility'));
+        assert.equal(await page.locator('[data-anatomical-label]').count(), 0);
         const text = await page.locator('.digest-explanation').textContent();
         if (index < 12) assert.match(text, /bakterier|mikrobiota|kortkædede/i);
         await page.waitForFunction(
           (time) =>
-            JSON.parse(document.querySelector('canvas').dataset.microbiota || '{}').time > time,
+            JSON.parse(document.querySelector('canvas').dataset.motility || '{}').time > time,
           before.time,
         );
-        const after = JSON.parse(await page.locator('canvas').getAttribute('data-microbiota'));
+        const after = JSON.parse(await page.locator('canvas').getAttribute('data-motility'));
         assert(after.time > before.time);
         const size = mobile ? 'mobil' : 'desktop';
         await page.screenshot({ path: path.join(output, `mikrobiota-${id}-${size}.png`) });
@@ -74,11 +75,11 @@ fs.mkdirSync(output, { recursive: true });
         results.push({
           id,
           size,
-          ...after,
+          motility: after,
           information: text,
           automaticProgressionPreserved: true,
         });
-        console.log('PASS normal microbiota', id, size);
+        console.log('PASS colon station', id, size);
       }
       await page.close();
     }

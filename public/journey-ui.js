@@ -1,10 +1,10 @@
 import { esc } from './ui.js';
 // Shared controls: route hypotheses do not imply invented anatomical openings.
-export function routeButtons(options, attribute = 'data-passage') {
+export function routeButtons(options, attribute = 'data-passage', formatLabel = esc) {
   return options
     .map(
       (p, i) =>
-        `<button ${attribute}="${i}" aria-label="${i ? 'Højre' : 'Venstre'} rutehypotese: ${esc(p.label || p.name)}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="${i ? 'M6 18 18 6M8 6h10v10' : 'M18 18 6 6M6 16V6h10'}"/></svg></span><strong>${esc(p.label || p.name)}</strong></button>`,
+        `<button ${attribute}="${i}" aria-label="${i ? 'Højre' : 'Venstre'} rutehypotese: ${esc(p.label || p.name)}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="${i ? 'M6 18 18 6M8 6h10v10' : 'M18 18 6 6M6 16V6h10'}"/></svg></span><strong>${formatLabel(p.label || p.name)}</strong></button>`,
     )
     .join('');
 }

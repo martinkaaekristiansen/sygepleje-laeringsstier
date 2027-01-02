@@ -1,6 +1,10 @@
 import { ROUTE } from './digestion-data.js';
 import { bodySilhouette } from './journey-ui.js';
 import { esc } from './ui.js';
+export function routeLabel(label) {
+  const [danish, latin] = label.split(' · ');
+  return `${esc(danish)}<span class="digest-separator"> · </span><span class="digest-route-latin">${esc(latin)}</span>`;
+}
 export const ENTRY_OPTIONS = [
   { label: 'Mundhulen · Cavitas oris', target: 'mouth', correct: true },
   { label: 'Næsehulen · Cavitas nasi', target: 'nose', correct: false },
@@ -57,7 +61,7 @@ const distractors = {
   ],
   caecum: [
     'appendix',
-    'Blindtarmsvedhænget',
+    'Blindtarmens vedhæng',
     'Appendix vermiformis',
     'Appendix? Det er en blindgyde. Bogstaveligt talt. Hovedruten fortsætter op gennem colon ascendens.',
   ],

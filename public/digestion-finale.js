@@ -1,5 +1,4 @@
 import * as T from './three.module.min.js';
-import { physiologyLabel as anatomicalLabel } from './digestion-physiology-label.js';
 
 export const NUTRIENT_ENDINGS = {
   stanley:
@@ -94,13 +93,9 @@ export function buildFinale({ continuous = false } = {}) {
   );
   group.add(splashes);
   const dummy = new T.Object3D();
-  group.add(anatomicalLabel('Rectum', [1.9, 1, -6.3], 1.4));
-  group.add(anatomicalLabel('Indre og ydre analsfinkter', [0.7, 0.5, -6.3], 2.2));
-  group.add(anatomicalLabel('Kun den ufordøjelige rest skylles ud', [0, -4, -5.6], 3, true));
   if (continuous) {
     rectum.visible = false;
     sphincters.forEach((m) => (m.visible = false));
-    group.children.filter((o) => o.isSprite).forEach((o) => (o.visible = false));
   }
   return {
     group,
@@ -108,9 +103,6 @@ export function buildFinale({ continuous = false } = {}) {
       residue.visible = false;
       ripples.forEach((m) => (m.visible = false));
       splashes.visible = false;
-    },
-    complete() {
-      group.children.filter((o) => o.isSprite).forEach((o) => (o.visible = false));
     },
     update(age) {
       const pose = defecationPose(age);

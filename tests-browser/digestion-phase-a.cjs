@@ -49,6 +49,19 @@ const viewports = [
           map,
           buttons,
           collision: overlap(panel, info) || overlap(panel, map) || overlap(info, map),
+          brokenWords: [...document.querySelectorAll('[data-choice]')].flatMap((button) => {
+            const broken = [];
+            const nodes = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+            for (let node; (node = nodes.nextNode()); ) {
+              for (const match of node.data.matchAll(/[\p{L}]+/gu)) {
+                const range = document.createRange();
+                range.setStart(node, match.index);
+                range.setEnd(node, match.index + match[0].length);
+                if (range.getClientRects().length > 1) broken.push(match[0]);
+              }
+            }
+            return broken;
+          }),
           answerOverlap: buttons.some(
             (b, i) => overlap(b, heading) || buttons.some((c, j) => i !== j && overlap(b, c)),
           ),
@@ -62,6 +75,7 @@ const viewports = [
         false,
         label + ': panel, information, map separated ' + JSON.stringify(result),
       );
+      assert.deepEqual(result.brokenWords, [], label + ': keep whole words');
       assert.equal(result.answerOverlap, false, label + ': answer and question do not overlap');
       assert.ok(
         result.panel.bottom <= result.height &&
@@ -126,10 +140,7 @@ const viewports = [
     // Complete chemistry to inspect both anatomical choices inside the same compact box.
     await page.locator('[data-choice]').filter({ hasText: 'Spytamylase' }).click();
     await page.locator('[data-choice]').filter({ hasText: 'Spytkirtlerne' }).click();
-    await page
-      .locator('[data-choice]')
-      .filter({ hasText: 'Den spaltes til kortere kulhydratkæder' })
-      .click();
+    await page.locator('[data-choice]').filter({ hasText: 'Den spaltes i kortere kæder' }).click();
     await page.getByRole('heading', { name: 'Hvad er næste anatomiske struktur?' }).waitFor();
     assert.equal(
       await page.locator('.digest-panel h2').textContent(),

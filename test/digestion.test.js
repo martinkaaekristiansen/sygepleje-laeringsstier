@@ -313,12 +313,17 @@ test('salivary, gastric and duodenal secretions use fluid streams and nutrient-s
       char,
     );
     assert.ok(fluid.count >= 2);
-    fluid.update(2, 3);
     const instanced = [];
     parent.traverse((o) => {
       if (o.isInstancedMesh) instanced.push(o);
     });
     assert.ok(instanced.length > 0);
+    assert.ok(instanced.every((o) => !o.visible));
+    fluid.setProgress({ active: true, enzyme: true, bile: true });
+    fluid.update(2, 3);
+    assert.ok(instanced.every((o) => o.visible));
+    fluid.setProgress({});
+    assert.ok(instanced.every((o) => !o.visible));
     if ((id === 'mouth' && char === 'poul') || (id === 'stomach' && char === 'stanley'))
       assert.ok(instanced.every((o) => o.geometry.type !== 'ExtrudeGeometry'));
     if (char === 'stanley' && id === 'mouth')

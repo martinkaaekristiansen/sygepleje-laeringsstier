@@ -37,76 +37,14 @@ fs.mkdirSync(output, { recursive: true });
           motion: false,
           extra: { product: index > 6 ? 'residue' : 'protein' },
         });
-        await page.waitForFunction(() =>
-          [...document.querySelectorAll('[data-anatomical-label]')].some(
-            (el) => getComputedStyle(el).visibility === 'visible',
-          ),
+        const overlays = page.locator(
+          '.digest-anatomy-labels, [data-anatomical-label], .digest-anatomy-leaders',
         );
-        await page.waitForFunction(() => {
-          const labels = [...document.querySelectorAll('[data-anatomical-label]')]
-            .filter((e) => getComputedStyle(e).visibility === 'visible')
-            .map((e) => e.getBoundingClientRect());
-          const ui = [
-            ...document.querySelectorAll(
-              '.blood-game-bar,.digest-hud,.digest-learning,.digest-map,.digest-panel',
-            ),
-          ]
-            .filter((e) => !e.hidden)
-            .map((e) => e.getBoundingClientRect());
-          return (
-            labels.length &&
-            labels.every((l) =>
-              ui.every(
-                (r) =>
-                  !(l.left < r.right && l.right > r.left && l.top < r.bottom && l.bottom > r.top),
-              ),
-            )
-          );
-        });
-        const labels = await page.evaluate(() => {
-          const rect = (e) => {
-            const r = e.getBoundingClientRect();
-            return { x: r.x, y: r.y, width: r.width, height: r.height };
-          };
-          const labels = [...document.querySelectorAll('[data-anatomical-label]')]
-            .filter((e) => getComputedStyle(e).visibility === 'visible')
-            .map((e) => ({
-              text: e.textContent,
-              fontSize: parseFloat(getComputedStyle(e).fontSize),
-              ...rect(e),
-            }));
-          const ui = [
-            ...document.querySelectorAll(
-              '.blood-game-bar,.digest-hud,.digest-learning,.digest-map,.digest-panel',
-            ),
-          ]
-            .filter((e) => !e.hidden)
-            .map(rect);
-          return { labels, ui, width: innerWidth, height: innerHeight };
-        });
-        const overlap = (a, b) =>
-          a.x < b.x + b.width &&
-          a.x + a.width > b.x &&
-          a.y < b.y + b.height &&
-          a.y + a.height > b.y;
-        for (let i = 0; i < labels.labels.length; i++) {
-          const l = labels.labels[i];
-          assert(l.fontSize >= 18 && l.fontSize <= 20);
-          assert(
-            l.x >= 0 &&
-              l.y >= 0 &&
-              l.x + l.width <= labels.width &&
-              l.y + l.height <= labels.height,
-          );
-          assert(!labels.ui.some((r) => overlap(l, r)));
-          assert(!labels.labels.slice(i + 1).some((r) => overlap(l, r)));
-        }
-        assert.equal(
-          await page
-            .locator('.digest-anatomy-labels')
-            .evaluate((e) => getComputedStyle(e).pointerEvents),
-          'none',
-        );
+        await page.locator('[data-choice]').first().waitFor();
+        assert.equal(await overlays.count(), 0, 'no floating anatomy labels or leader lines');
+        const explanation = await page.locator('.digest-explanation').innerText();
+        assert(explanation.trim());
+        assert(await page.locator('[data-body-map] svg').isVisible());
         const size = mobile ? 'mobil' : 'desktop';
         await page.screenshot({ path: path.join(output, `labels-${stage}-${size}.png`) });
         const before = JSON.parse(await page.locator('canvas').getAttribute('data-look'));
@@ -121,13 +59,9 @@ fs.mkdirSync(output, { recursive: true });
         const camera = JSON.parse(await page.locator('canvas').getAttribute('data-camera'));
         assert(Math.abs(camera.rollDegrees) < 1e-6);
         assert(camera.up[1] > 0);
-        results.push({ stage, size, ...labels, manualLookUpright: true });
-        console.log(
-          'PASS anatomical labels',
-          stage,
-          size,
-          labels.labels.map((l) => l.text).join(' / '),
-        );
+        assert.equal(await overlays.count(), 0, 'looking around must not add labels');
+        results.push({ stage, size, explanation, manualLookUpright: true });
+        console.log('PASS unobstructed view', stage, size);
       }
       await page.close();
     }

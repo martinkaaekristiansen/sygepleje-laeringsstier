@@ -1,11 +1,10 @@
 import * as T from './three.module.min.js';
 import { stomachPoint } from './digestion-anatomy.js';
 import { gastricFrame } from './digestion-gastric.js';
-import { anatomicalLabel } from './digestion-anatomy-labels.js';
 
 // HCl dissociates in gastric fluid. These are teaching symbols for H+ and Cl-,
 // not enzymes, and do not cut or alter any protein bond.
-export function buildAcidSecretion({ target, motility, labels = true }) {
+export function buildAcidSecretion({ target, motility }) {
   const group = new T.Group();
   group.name = 'parietal-acid-secretion';
   const sources = [stomachPoint(0.4, 0.12), stomachPoint(0.58, 0.55)];
@@ -19,25 +18,6 @@ export function buildAcidSecretion({ target, motility, labels = true }) {
     group.add(mesh);
     return mesh;
   });
-  if (labels) {
-    group.add(
-      anatomicalLabel(
-        'Parietalceller · saltsyre',
-        sources[0].clone().lerp(target, 0.2).toArray(),
-        2.5,
-      ),
-    );
-    group.add(
-      anatomicalLabel(
-        'H⁺ + Cl⁻',
-        target
-          .clone()
-          .add(new T.Vector3(0, 0.8, 0))
-          .toArray(),
-        1.2,
-      ),
-    );
-  }
   const dummy = new T.Object3D();
   function update(time) {
     const origins = sources.map((p) => {
