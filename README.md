@@ -14,6 +14,10 @@ Efter den første klargøring med internet virker forsiden, semesterfiltrene og 
 
 [Arkitektur, build, test og rollback](docs/pwa-architecture.md)
 
+## Fri udforskning på 4. semester
+
+[**Kroppen indefra**](https://martinkaaekristiansen.github.io/sygepleje-laeringsstier/#/sti/kroppen-indefra/udforsk) samler kredsløb, luftveje, urinveje og fordøjelse i 3D og VR. Gå begge veje, læs praksiseksempler og sammenlign rask anatomi med ti sygdomsvisninger. [Betjening og undervisningsforslag](docs/kroppen-indefra.md).
+
 ## Kig rundt i de fire 3D-rejser
 
 Blodcellens rejse, Iltens rejse, Fordøjelsens vilde rejse og Kreatininets rejse har samme betjening. Træk i 3D-billedet med en finger eller musen. Du kan også bruge W, A, S og D. Dobbelttryk, dobbeltklik eller brug Home for at se frem igen.

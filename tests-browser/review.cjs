@@ -47,11 +47,11 @@ const base = process.env.APP_URL || 'http://127.0.0.1:3001/sygepleje-laeringssti
     await page.locator('.my-learning').waitFor();
     assert.equal(await page.locator('.review-list').count(), 0);
     await catalog.click();
-    await page.locator('.semesters [data-semester="4"]').click();
+    await page.locator('.semesters [data-semester="6"]').click();
     const available = await page.locator('.available-semesters button').evaluateAll(
       (buttons) => buttons.map((button) => Number(button.dataset.semester)),
     );
-    assert.deepEqual(available, [1, 2, 3, 5]);
+    assert.deepEqual(available, [1, 2, 3, 4, 5]);
     await page.locator('.available-semesters [data-semester="5"]').click();
     const { semester5Path } = await import('../public/semester5.js');
     const { roomPath } = await import('../public/stue13-catalog.js');

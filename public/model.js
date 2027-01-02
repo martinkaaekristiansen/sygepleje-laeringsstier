@@ -1,3 +1,4 @@
+import { atlasPath } from './atlas-catalog.js';
 import { creatininePath, CREATININE_LEVELS } from './creatinine-data.js';
 import { roomPath } from './stue13-catalog.js';
 import { visionPath } from './vision-catalog.js';
@@ -123,6 +124,7 @@ export const builtins = [
   visionPath,
   roomPath,
   creatininePath,
+  atlasPath,
 ].map((p) => normalizePath({ ...p, builtinId: p.id, builtinVersion: p.contentVersion || 1 }));
 export function emptyState() {
   return {

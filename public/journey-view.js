@@ -122,7 +122,7 @@ export function panelPoint(pose) {
   };
 }
 
-function headsetPanel(host, rig, session, reference) {
+function headsetPanel(host, rig, session, reference, customPanel) {
   const sheet = document.createElement('canvas');
   sheet.width = W;
   sheet.height = H;
@@ -208,6 +208,17 @@ function headsetPanel(host, rig, session, reference) {
     }
   }
   function refresh() {
+    if (customPanel) {
+      const { signature, draw } = customPanel();
+      if (key === signature) return;
+      key = signature;
+      actions = [];
+      dwell = null;
+      ctx.clearRect(0, 0, W, H);
+      draw({ box, text, button, leave, W, H });
+      texture.needsUpdate = true;
+      return;
+    }
     if (first('.cr-intro')) {
       leave();
       return;
@@ -354,7 +365,7 @@ function headsetPanel(host, rig, session, reference) {
 
 // Desktop rendering is still demand driven. During an XR session Three.js
 // owns the frame clock, including when the teaching animation is paused.
-export function journeyView(renderer, resize) {
+export function journeyView(renderer, resize, customPanel) {
   const canvas = renderer.domElement,
     host = canvas.closest('.journey-game');
   const pending = new Map(),
@@ -448,7 +459,7 @@ export function journeyView(renderer, resize) {
         return;
       }
       active.addEventListener('end', restore, { once: true });
-      panel = headsetPanel(host, rig, session, () => renderer.xr.getReferenceSpace());
+      panel = headsetPanel(host, rig, session, () => renderer.xr.getReferenceSpace(), customPanel);
       host.dataset.vr = 'active';
       host.dispatchEvent(new Event('journey-view-change', { bubbles: true }));
       renderer.setAnimationLoop(frame);

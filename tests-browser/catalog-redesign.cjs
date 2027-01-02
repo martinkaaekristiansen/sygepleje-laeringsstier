@@ -56,6 +56,7 @@ const select = async (page, n) => {
       [1, 4],
       [2, 4],
       [3, 3],
+      [4, 1],
       [5, 2],
     ]) {
       await select(page, n);

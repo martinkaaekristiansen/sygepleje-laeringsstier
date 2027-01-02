@@ -30,7 +30,7 @@ test('new and returning learners see the same three levels on semester 2', () =>
   old.paths = old.paths.filter((p) => p.id !== CREATININE_ID);
   old.installed = old.installed.filter((id) => id !== CREATININE_ID);
   const state = addNewBuiltins(old);
-  assert.deepEqual(addNewBuiltins(state).paths, builtins);
+  assert.deepEqual(addNewBuiltins(state).paths, [...old.paths, path]);
   const record = (state.progress[path.id] = {
     done: [],
     notes: {},

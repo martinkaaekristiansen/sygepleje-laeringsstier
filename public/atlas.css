@@ -1,0 +1,1086 @@
+body:has(.atlas) {
+  overflow: hidden;
+}
+body:has(.atlas) .site-footer {
+  display: none !important;
+}
+.atlas {
+  --night: #05101c;
+  --mint: #66ecd4;
+  --line: #c0e8ff30;
+  --muted: #b8cbd9;
+  --glass: #071723e8;
+  --focus: #74fae0;
+  --gutter: clamp(20px, 5.25vw, 96px);
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  color: #f5fbff;
+  background: var(--night);
+  color-scheme: dark;
+  font: 500 1rem/1.5 var(--catalog-font);
+  isolation: isolate;
+  text-align: left;
+}
+.atlas [hidden] {
+  display: none !important;
+}
+.atlas svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+.atlas :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  font: 600 0.92rem/1.24 var(--catalog-font);
+  background: #1023349c;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.atlas :is(button, a):hover {
+  color: white;
+  background: #1b3444;
+  border-color: #94ced4a8;
+}
+.atlas h1,
+.atlas h2,
+.atlas h3,
+.atlas p {
+  color: inherit;
+  margin: 0;
+  padding: 0;
+  line-height: 1.55;
+  font-family: inherit;
+  text-align: inherit;
+}
+.ax-menu,
+.ax-play {
+  position: absolute;
+  inset: 0;
+}
+.ax-menu {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 71% 42%, #0d3446 0%, #091d30 29%, transparent 59%),
+    linear-gradient(112deg, #061321, #040e1b 80%);
+}
+.ax-top,
+.ax-bar,
+.ax-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ax-top {
+  padding: clamp(16px, 3.8vh, 44px) var(--gutter) 0;
+  z-index: 1;
+}
+.ax-brand {
+  font-size: clamp(1.05rem, 1.56vw, 1.4rem);
+  font-weight: 730;
+  letter-spacing: -0.043em;
+  margin-left: 7px;
+}
+.ax-term {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.ax-tools {
+  margin-left: auto;
+}
+.ax-top :is(button, a) {
+  border-radius: 99px;
+  background: #0e223366;
+}
+.ax-top button:has(span),
+.ax-bar > button {
+  padding: 0 16px;
+}
+.ax-tools button[data-tool='help']:has(span) {
+  border-color: transparent;
+  background: none;
+}
+.ax-tools button[data-tool='help']:hover {
+  color: var(--mint);
+}
+.ax-main {
+  width: min(1580px, 100%);
+  margin: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gutter) clamp(22px, 6.6vh, 86px);
+}
+.ax-hero {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 425px;
+}
+.ax-art {
+  display: block;
+  aspect-ratio: 1;
+  background: url('./atlas-organs.webp') 0 0/200% 200% no-repeat;
+  flex-shrink: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.ax-air {
+  background-position: 100% 0;
+}
+.ax-renal {
+  background-position: 0 100%;
+}
+.ax-gut {
+  background-position: 100% 100%;
+}
+.ax-illustration {
+  position: absolute;
+  top: 50%;
+  right: 2%;
+  transform: translateY(-49%);
+  height: min(95%, 47vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  mix-blend-mode: screen;
+}
+.ax-illustration .ax-art {
+  width: 100%;
+  mask-image:
+    radial-gradient(ellipse 66% 56% at 50% 49%, black 74%, transparent 100%),
+    linear-gradient(transparent, black 1.65%, black 92%, transparent),
+    linear-gradient(90deg, transparent, black 14%, black 86%, transparent);
+  mask-composite: intersect, intersect;
+  animation: ax-appear 0.48s ease-out both;
+}
+.ax-illustration .ax-art:is(.ax-blood, .ax-air) {
+  background-size: 208%;
+  background-position: 0 0;
+}
+.ax-illustration .ax-art.ax-air {
+  background-position: 100% 0;
+}
+.ax-illustration .ax-art:is(.ax-renal, .ax-gut) {
+  background-size: 206%;
+  background-position: 0 100%;
+}
+.ax-illustration .ax-art.ax-gut {
+  background-position: 100% 100%;
+}
+.ax-illustration:after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(#0000, transparent 90%, #000);
+  pointer-events: none;
+}
+@keyframes ax-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.ax-copy {
+  position: relative;
+  z-index: 1;
+  width: 54%;
+  padding: 38px 0 24px;
+}
+.ax-kicker,
+.ax-location > div,
+.ax-nav small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--mint);
+  font-size: 0.79rem;
+  letter-spacing: 0.155em;
+  font-weight: 720;
+  text-transform: uppercase;
+}
+.ax-kicker svg {
+  width: 28px;
+  height: 28px;
+}
+.ax-copy h1 {
+  font-size: clamp(2.5rem, 5.2vw, 5.16rem);
+  letter-spacing: -0.065em;
+  font-weight: 720;
+  line-height: 1.1;
+  margin: 0.22em 0 0.31em;
+}
+.ax-copy h1.ax-long {
+  font-size: clamp(2.1rem, 4.7vw, 4.65rem);
+}
+.ax-copy p {
+  font-size: clamp(1.04rem, 1.38vw, 1.35rem);
+  font-weight: 420;
+  color: #c2d2df;
+  max-width: 26em;
+  text-wrap: pretty;
+}
+.ax-startpoint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 1.65rem 0 2.2rem;
+  font-size: 1rem;
+}
+.ax-startpoint svg {
+  width: 19px;
+  color: var(--mint);
+}
+.ax-startpoint em {
+  color: var(--muted);
+  margin-left: 0.3em;
+  font-weight: 400;
+}
+.ax-startpoint em:before {
+  content: '·';
+  margin-right: 0.5em;
+}
+.atlas [data-start] {
+  background: var(--mint);
+  color: #06212b;
+  border: 0;
+  border-radius: 99px;
+  gap: 13px;
+  padding: 0 29px;
+  height: 59px;
+  font-size: 1.06rem;
+  font-weight: 740;
+  box-shadow: 0 6px 40px #42ffde20;
+}
+.atlas [data-start]:hover {
+  color: #011819;
+  background: #98ffe7;
+}
+.ax-choice > .ax-kicker {
+  color: #a7bacb;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+.ax-choice > .ax-kicker:after {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.ax-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(10px, 1.4vw, 25px);
+}
+.ax-tabs button {
+  position: relative;
+  justify-content: flex-start;
+  text-align: left;
+  padding: clamp(12px, 1.35vw, 22px) 7px;
+  gap: clamp(7px, 1vw, 17px);
+  border-radius: 18px;
+  background: linear-gradient(110deg, #102337cc, #0a1a2a);
+  border-color: #b4d7ff32;
+  font-size: clamp(0.94rem, 1.23vw, 1.22rem);
+  letter-spacing: -0.03em;
+}
+.ax-tabs .ax-art {
+  width: clamp(48px, 5.7vw, 96px);
+  mask-image: radial-gradient(ellipse, black 57%, transparent 73%);
+}
+.ax-tabs .ax-art:is(.ax-blood, .ax-air) {
+  background-size: 211%;
+}
+.ax-tabs small {
+  display: block;
+  font-size: clamp(0.76rem, 0.97vw, 0.94rem);
+  color: #adbfcd;
+  font-weight: 410;
+  margin-top: 6px;
+  letter-spacing: 0;
+}
+.ax-tabs i {
+  display: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: #002528;
+  padding: 2px;
+}
+.ax-tabs i svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.ax-tabs button[aria-pressed='true'] {
+  border-color: var(--mint);
+  box-shadow: inset 0 0 0 1px var(--mint);
+  background: linear-gradient(115deg, #10313d, #09212d);
+}
+.ax-tabs [aria-pressed='true'] i {
+  display: block;
+}
+.ax-play {
+  background: #071622;
+  overflow: hidden;
+}
+.ax-play canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+.ax-play canvas:active {
+  cursor: grabbing;
+}
+.ax-play:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#020a15b5, transparent 27%, transparent 66%, #020915b5);
+}
+.ax-play > div {
+  position: absolute;
+  z-index: 1;
+}
+.ax-play button {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+}
+.ax-play button[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: #6bf5da88;
+}
+.ax-bar {
+  inset: 20px 24px auto;
+}
+.ax-location {
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40%;
+  text-shadow: 0 2px 6px #000b;
+  text-align: center;
+  pointer-events: none;
+}
+.ax-location > div {
+  justify-content: center;
+  font-size: 0.73rem;
+}
+.ax-location h1 {
+  font-size: clamp(1.45rem, 2.1vw, 2.4rem);
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+.ax-location em {
+  font-size: 1rem;
+  font-weight: 440;
+}
+.ax-cases {
+  top: 90px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 5px;
+  gap: 3px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--glass);
+}
+.ax-cases button {
+  border: 0;
+  background: none;
+  justify-content: flex-start;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 11px;
+  font-weight: 540;
+}
+.ax-cases button[aria-pressed='true'] {
+  background: #17514e;
+}
+.ax-cases button:not([data-mode=''])[aria-pressed='true'] {
+  background: #722f35;
+  color: #ffddbb;
+}
+.ax-zoom {
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ax-nav,
+.ax-facts {
+  bottom: 22px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: center;
+}
+.ax-facts {
+  border: 1px solid var(--line);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(735px, 65%);
+  padding: 16px 21px;
+  align-items: flex-start;
+  border-radius: 17px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  font-size: 1rem;
+  gap: 21px;
+  max-height: 28%;
+  overflow: auto;
+}
+.ax-facts p {
+  flex: 1;
+  font-weight: 440;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.ax-facts p + p {
+  border-left: 1px solid var(--line);
+  padding-left: 21px;
+}
+.ax-facts b {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--mint);
+  letter-spacing: 0.02em;
+  margin-bottom: 0.17em;
+}
+.ax-nav {
+  pointer-events: none;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  align-items: center;
+  justify-content: space-between;
+  right: 92px;
+}
+.ax-nav button {
+  gap: 7px;
+  pointer-events: auto;
+  text-align: left;
+  justify-content: start;
+  padding: 14px 14px 14px 9px;
+  border-radius: 16px;
+  max-width: 23%;
+  background: #071723d6;
+}
+.ax-nav [data-direction='1'] {
+  flex-direction: row-reverse;
+  text-align: right;
+  padding: 14px 9px 14px 14px;
+}
+.ax-nav [data-direction='1']:first-child:last-child {
+  margin-left: auto;
+}
+.ax-nav [data-direction='-1'] + [data-direction='1'] {
+  margin-left: auto;
+}
+.ax-nav small {
+  font-size: 0.72rem;
+  margin-bottom: 6px;
+  display: block;
+}
+.ax-nav strong,
+.ax-nav em {
+  display: block;
+  font-size: 1rem;
+}
+.ax-nav em {
+  font-size: 0.88rem;
+  color: #c3d6e0;
+  font-weight: 430;
+  margin-top: 4px;
+}
+.ax-nav svg {
+  color: var(--mint);
+}
+.ax-labels {
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ax-labels span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  color: white;
+  font-size: 0.9rem;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 5px #000,
+    0 0 9px #000;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.ax-labels span:before {
+  content: '';
+  width: 34px;
+  border-top: 1px solid white;
+  margin-right: 6px;
+  box-shadow: 0 1px 3px #000;
+}
+.ax-labels span:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: white;
+}
+.ax-labels .ax-flip {
+  transform: translate(-100%, -50%);
+  flex-direction: row-reverse;
+}
+.ax-labels .ax-flip:before {
+  margin: 0 0 0 6px;
+}
+.ax-labels .ax-flip:after {
+  right: 0;
+  left: auto;
+}
+.ax-fallback,
+.atlas .journey-notice {
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  max-width: 380px;
+  color: #ffe0ac;
+  background: #081826;
+  padding: 10px;
+  border-radius: 12px;
+}
+.atlas dialog {
+  background: #0b1c2b;
+  color: #f5fbff;
+  border: 1px solid var(--line);
+  padding: 24px 28px 30px;
+  border-radius: 22px;
+  width: min(595px, 94%);
+  max-height: 87dvh;
+  overscroll-behavior: contain;
+}
+.atlas dialog::backdrop {
+  background: #000b16aa;
+  backdrop-filter: blur(8px);
+}
+.ax-close {
+  position: sticky;
+  top: 0;
+  float: right;
+  margin-left: 8px;
+  z-index: 1;
+}
+.atlas dialog h2 {
+  font-size: 1.55rem;
+  letter-spacing: -0.04em;
+}
+.atlas dialog h3 {
+  margin-top: 1.05rem;
+  font-size: 1.1rem;
+  color: var(--mint);
+}
+.atlas dialog p {
+  color: #ccdae5;
+  font-weight: 410;
+  margin: 0.45rem 0 1rem;
+}
+.ax-index {
+  display: grid;
+  gap: 7px;
+}
+.ax-index button {
+  display: block;
+  padding: 12px 16px;
+  text-align: left;
+  line-height: 1.42;
+}
+.ax-index em {
+  font-weight: 420;
+  color: var(--muted);
+  margin-left: 9px;
+}
+.ax-index small {
+  display: block;
+  color: #ffcaab;
+  font-size: 0.86rem;
+}
+.ax-index button[aria-current='true'] {
+  border-color: var(--mint);
+  background: #0f323d;
+}
+@media (max-width: 1100px) {
+  .ax-main,
+  .ax-top {
+    --gutter: 3.25vw;
+  }
+  .ax-tabs button {
+    font-size: 0.92rem;
+    padding-left: 4px;
+    gap: 6px;
+  }
+  .ax-tabs small {
+    font-size: 0.78rem;
+  }
+  .ax-tabs i {
+    right: 6px;
+    top: 6px;
+  }
+  .ax-bar > button span {
+    display: none;
+  }
+  .ax-bar > button {
+    padding: 0;
+  }
+  .ax-bar,
+  .ax-tools {
+    gap: 6px;
+  }
+  .ax-bar {
+    inset: 15px 15px auto;
+  }
+  .ax-location {
+    top: 16px;
+    left: 45%;
+    width: 41%;
+  }
+  .ax-zoom {
+    right: 14px;
+  }
+  .ax-nav {
+    left: 14px;
+    right: 72px;
+  }
+  .ax-nav button {
+    max-width: 27%;
+  }
+  .ax-cases {
+    top: 75px;
+    left: 14px;
+  }
+  .ax-facts {
+    bottom: 15px;
+    width: 78%;
+  }
+}
+@media (max-width: 900px) {
+  .ax-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ax-tabs button {
+    font-size: 1.04rem;
+    gap: 12px;
+    padding: 12px;
+  }
+  .ax-tabs .ax-art {
+    width: 62px;
+  }
+  .ax-copy h1 {
+    font-size: 4.9vw;
+  }
+  .ax-startpoint em {
+    display: block;
+    margin-left: 0;
+  }
+  .ax-startpoint em:before {
+    display: none;
+  }
+}
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .ax-top {
+    --gutter: 4vw;
+    padding-top: max(12px, env(safe-area-inset-top));
+    gap: 7px;
+  }
+  .ax-top button:has(span) {
+    padding: 0;
+  }
+  .ax-top button span,
+  .ax-term {
+    display: none;
+  }
+  .ax-brand {
+    margin-left: 2px;
+    white-space: nowrap;
+  }
+  .ax-main {
+    padding: 0 5vw max(22px, env(safe-area-inset-bottom));
+  }
+  .ax-hero {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 12px 0 23px;
+  }
+  .ax-illustration {
+    position: relative;
+    inset: auto;
+    transform: none;
+    height: clamp(174px, 29vh, 55vw);
+  }
+  .ax-copy {
+    width: 100%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+  }
+  .ax-copy h1,
+  .ax-copy h1.ax-long {
+    font-size: clamp(1.7rem, 8vw, 3rem);
+    margin: 0.14em 0 0.32em;
+  }
+  .ax-copy .ax-kicker {
+    font-size: 0.71rem;
+  }
+  .ax-copy p {
+    font-size: 1rem;
+    line-height: 1.44;
+  }
+  .ax-startpoint {
+    margin: 14px 0;
+    font-size: 0.88rem;
+  }
+  .ax-startpoint em {
+    display: inline;
+  }
+  .ax-startpoint em:before {
+    content: '·';
+    display: inline;
+    margin: 0 5px;
+  }
+  .atlas [data-start] {
+    min-height: 50px;
+    height: auto;
+    font-size: 1rem;
+  }
+  .ax-tabs {
+    gap: 9px;
+  }
+  .ax-tabs button {
+    padding: 11px 6px;
+    gap: 3px;
+    flex-direction: column;
+    border-radius: 14px;
+    font-size: clamp(0.83rem, 3.55vw, 1.05rem);
+  }
+  .ax-tabs .ax-art {
+    width: clamp(46px, 6.65vh, 82px);
+  }
+  .ax-tabs small {
+    display: none;
+  }
+  .ax-choice > .ax-kicker {
+    font-size: 0.73rem;
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 760px), (max-height: 620px) {
+  .ax-bar {
+    inset: 10px 12px auto;
+  }
+  .ax-bar > button {
+    padding: 0;
+  }
+  .ax-bar > button span,
+  .ax-tools button[data-tool='full']:not(.ax-top button) {
+    display: none;
+  }
+  .ax-location {
+    top: 67px;
+    left: 50%;
+    width: 94%;
+  }
+  .ax-location h1 {
+    font-size: 1.3rem;
+  }
+  .ax-location > div {
+    font-size: 0.65rem;
+  }
+  .ax-location em {
+    font-size: 0.87rem;
+  }
+  .ax-cases {
+    top: 141px;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: row;
+    width: max-content;
+    max-width: 96%;
+    padding: 3px;
+    gap: 0;
+  }
+  .ax-cases button {
+    padding: 4px 8px;
+    line-height: 1.12;
+    min-height: 41px;
+    justify-content: center;
+    font-size: 0.84rem;
+  }
+  .ax-nav {
+    position: absolute;
+    inset: auto 10px max(11px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 6px;
+    transform: none;
+  }
+  .ax-nav button,
+  .ax-nav [data-direction='1'] {
+    max-width: none;
+    min-width: 0;
+    width: 100%;
+    gap: 3px;
+    justify-content: center;
+    text-align: center;
+    padding: 7px 4px;
+    min-height: 81px;
+    overflow-wrap: anywhere;
+  }
+  .ax-nav strong,
+  .ax-nav em {
+    font-size: 0.87rem;
+    margin-top: 1px;
+  }
+  .ax-nav em {
+    font-size: 0.79rem;
+  }
+  .ax-nav small {
+    margin-bottom: 4px;
+    font-size: 0.63rem;
+  }
+  .ax-nav svg {
+    width: 16px;
+  }
+  .ax-nav:has(button:nth-child(3)) svg {
+    display: none;
+  }
+  .ax-facts {
+    width: calc(100% - 24px);
+    bottom: calc(var(--nav-height, 97px) + max(20px, env(safe-area-inset-bottom) + 10px));
+    display: block;
+    padding: 11px 14px;
+    max-height: 24%;
+    font-size: 0.94rem;
+  }
+  .ax-facts p + p {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin-top: 7px;
+    padding: 7px 0 0;
+  }
+  .ax-facts b {
+    display: inline;
+    margin-right: 4px;
+  }
+  .ax-zoom {
+    right: 10px;
+    top: 42%;
+    gap: 4px;
+  }
+  .ax-zoom button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .ax-fallback {
+    top: 40%;
+    width: 74%;
+  }
+  .atlas dialog {
+    padding: 15px;
+  }
+  .ax-index em {
+    display: block;
+    margin-left: 0;
+  }
+}
+@media (max-width: 359px) {
+  .ax-brand {
+    font-size: 0.98rem;
+  }
+  .ax-top .ax-tools button[data-tool='full'] {
+    display: none;
+  }
+  .ax-tabs button {
+    font-size: 0.76rem;
+  }
+  .ax-nav svg {
+    display: none;
+  }
+  .ax-cases button {
+    font-size: 0.8rem;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .ax-zoom {
+    flex-direction: row;
+    right: 10px;
+    top: 48%;
+  }
+  .ax-zoom button[data-tool='pause'] {
+    display: none;
+  }
+  .ax-facts {
+    max-height: 20%;
+  }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  .ax-top .ax-tools button span,
+  .ax-term {
+    display: none;
+  }
+  .ax-menu .ax-hero {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    min-height: 280px;
+    padding: 0;
+  }
+  .ax-copy {
+    width: 58%;
+    display: block;
+    padding: 10px 0;
+  }
+  .ax-copy h1,
+  .ax-copy h1.ax-long {
+    font-size: 4.7vw;
+  }
+  .ax-copy p {
+    font-size: 0.93rem;
+  }
+  .ax-illustration {
+    position: absolute;
+    right: 0;
+    height: min(97%, 39vw);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .ax-startpoint {
+    margin: 12px 0;
+  }
+  .ax-tabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ax-tabs button {
+    font-size: 0.78rem;
+    gap: 0;
+    flex-direction: column;
+    padding: 7px 1px;
+  }
+  .ax-tabs small,
+  .ax-tabs i {
+    display: none !important;
+  }
+  .ax-tabs .ax-art {
+    width: 41px;
+  }
+  .ax-location {
+    top: 8px;
+    left: 44%;
+    width: 42%;
+  }
+  .ax-location h1 {
+    font-size: 1.1rem;
+  }
+  .ax-location > div {
+    display: none;
+  }
+  .ax-bar {
+    gap: 4px;
+    inset: 6px 8px auto;
+  }
+  .ax-bar button {
+    min-height: 36px;
+    min-width: 36px;
+  }
+  .ax-cases {
+    left: 9px;
+    top: 54px;
+    transform: none;
+    max-width: 32%;
+    flex-direction: column;
+  }
+  .ax-cases button {
+    min-height: 33px;
+    padding: 3px 6px;
+  }
+  .ax-zoom {
+    right: 8px;
+    top: 44%;
+  }
+  .ax-zoom button {
+    min-width: 35px;
+    min-height: 35px;
+  }
+  .ax-facts {
+    width: 50%;
+    left: 10px;
+    bottom: 8px;
+    transform: none;
+    max-height: 29%;
+    font-size: 0.89rem;
+  }
+  .ax-nav {
+    inset: auto 8px 8px 52%;
+  }
+  .ax-nav svg {
+    display: none;
+  }
+  .ax-nav button,
+  .ax-nav [data-direction='1'] {
+    min-height: 65px;
+    padding: 6px 4px;
+  }
+  .ax-nav strong {
+    font-size: 0.77rem;
+  }
+  .ax-nav em {
+    font-size: 0.73rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

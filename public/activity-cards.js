@@ -1,3 +1,4 @@
+import { ATLAS_ID } from './atlas-catalog.js';
 import { CREATININE_ID, creatininePath } from './creatinine-data.js';
 import { ROOM_ID, roomPath } from './stue13-catalog.js';
 import { VISION_ID } from './vision-catalog.js';
@@ -29,6 +30,13 @@ const cards = {
     alt: 'En hospitalsseng i nattelys bag døren til stue 13',
     hook: roomPath.description,
     metric: '13 min · Mobil, computer og XR',
+  },
+  [ATLAS_ID]: {
+    type: '3D- og VR-spil',
+    action: 'Udforsk kroppen',
+    cover: 'atlas',
+    alt: 'Hjertet med kranskar og store blodkar',
+    metric: '4 organsystemer · Fri udforskning',
   },
   [VISION_ID]: {
     type: 'AR/VR-spil',

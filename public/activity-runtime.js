@@ -1,3 +1,4 @@
+import { ATLAS_ID } from './atlas-catalog.js';
 import { CREATININE_ID } from './creatinine-data.js';
 import { ROOM_ID } from './stue13-catalog.js';
 import { VISION_ID } from './vision-catalog.js';
@@ -24,6 +25,11 @@ export const activityRuntime = {
     load: () => import('./stue13-game.js'),
     styles: ['stue13.css'],
     artwork: ['stue13-*.webp'],
+  },
+  [ATLAS_ID]: {
+    load: () => import('./atlas-game.js'),
+    styles: ['atlas.css'],
+    artwork: ['atlas-*.webp'],
   },
   [VISION_ID]: {
     load: () => import('./vision-game.js'),

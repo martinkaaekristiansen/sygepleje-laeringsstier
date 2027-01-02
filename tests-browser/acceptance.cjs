@@ -13,7 +13,7 @@ const home=async page=>{await page.locator('.site-brand').first().click();await 
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],requests=[];let accept=true;
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));page.on('dialog',d=>accept?d.accept():d.dismiss());
   await page.goto(base);await page.locator('#catalog-title').waitFor();
-  const initial=await readState(page);assert.deepEqual(initial.paths.map(p=>p.semester),[3,5,1,1,1,1,3,3,2,2,2,5,2]);assert.equal(await page.locator('[data-semester]').count(),7);
+  const initial=await readState(page);assert.deepEqual(initial.paths.map(p=>p.semester),[3,5,1,1,1,1,3,3,2,2,2,5,2,4]);assert.equal(await page.locator('[data-semester]').count(),7);
   assert.equal(await page.getByRole('link',{name:/Underviser/}).count(),0);
   await page.locator('[data-semester="1"]').click();assert.equal(await page.locator('.path-card').count(),4);assert.equal(await page.locator('.filters button').count(),2);assert.equal(await page.locator('[data-action=teacher]').count(),0);
   await page.goto(base+'#/underviser');await page.locator('#catalog-title').waitFor();assert.equal(await page.locator('input[type=password],#editor').count(),0);
@@ -28,7 +28,7 @@ const home=async page=>{await page.locator('.site-brand').first().click();await 
   accept=false;await page.locator('[data-action=retry]').click();assert.equal(await page.locator(`[data-answer="0:${q.correct}"]`).getAttribute('aria-pressed'),'true');
   accept=true;await page.locator('[data-action=retry]').click();await page.locator('#feedback-0').waitFor({state:'detached'});
   await home(page);assert.equal(await page.locator('.continue-card').count(),1);assert.match(await page.locator('.resume-status').textContent(),/0 af 4 trin gennemført/);
-  for(const path of initial.paths.filter(p=>p.semester!==1 && p.id!=='doedelig-dosis'&&p.id!=='medicinregning'&&p.id!=='naar-kroppen-svigter'&&p.id!=='bag-sygdommen'&&p.id!=='hvad-ser-patienten'&&p.id!=='stue-13'&&p.id!=='kreatininets-rejse')) {
+  for(const path of initial.paths.filter(p=>p.semester!==1 && p.id!=='doedelig-dosis'&&p.id!=='medicinregning'&&p.id!=='naar-kroppen-svigter'&&p.id!=='bag-sygdommen'&&p.id!=='hvad-ser-patienten'&&p.id!=='stue-13'&&p.id!=='kreatininets-rejse'&&p.id!=='kroppen-indefra')) {
    await page.locator(`[data-semester="${path.semester}"]`).click();await page.locator(`.path-card [data-open="${path.id}"]`).click();
    let count=0;
    for(let i=0;i<path.steps.length;i++) {
@@ -41,7 +41,7 @@ const home=async page=>{await page.locator('.site-brand').first().click();await 
    await page.getByRole('heading',{name:'Alle trin er gennemgået.',exact:true}).waitFor();assert.equal(count,path.semester===3?20:36);
    await home(page);assert.equal(await page.locator('.continue-card').count(),0);
   }
-  const complete=await readState(page);for(const p of initial.paths.filter(p=>p.semester!==1 && p.id!=='doedelig-dosis'&&p.id!=='medicinregning'&&p.id!=='naar-kroppen-svigter'&&p.id!=='bag-sygdommen'&&p.id!=='hvad-ser-patienten'&&p.id!=='stue-13'&&p.id!=='kreatininets-rejse'))assert.equal(complete.progress[p.id].done.length,p.steps.length);
+  const complete=await readState(page);for(const p of initial.paths.filter(p=>p.semester!==1 && p.id!=='doedelig-dosis'&&p.id!=='medicinregning'&&p.id!=='naar-kroppen-svigter'&&p.id!=='bag-sygdommen'&&p.id!=='hvad-ser-patienten'&&p.id!=='stue-13'&&p.id!=='kreatininets-rejse'&&p.id!=='kroppen-indefra'))assert.equal(complete.progress[p.id].done.length,p.steps.length);
   assert.equal(Object.keys(complete.progress[initial.paths[1].id].notes).length,12);
   await page.setViewportSize({width:390,height:844});await page.reload();await page.locator('#catalog-title').waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.locator(`.path-card [data-open="${initial.paths[1].id}"]`).click();await page.locator('#lesson-heading').waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:'/tmp/laeringsstier-studerende.png'});

@@ -174,6 +174,45 @@ function virtualHeadset() {
       console.log('PASS', game, 'mouse and touch look, reset, stereo, controller answer and exit');
       await p.close();
     }
+    // The exploratory route has no answers, score or final state. Exercise
+    // both the in-headset comparison panel and a change of organ system.
+    {
+      const p = await b.newPage({ viewport: { width: 720, height: 540 }, reducedMotion: 'reduce' });
+      p.setDefaultTimeout(75000);
+      const errors = [];
+      p.on('pageerror', (err) => errors.push(err.message));
+      await p.addInitScript(virtualHeadset);
+      await p.goto(base + '#/sti/kroppen-indefra/udforsk');
+      await p.click('[data-start]');
+      await p.click('[data-xr]');
+      await p.waitForFunction(
+        () => document.querySelector('[data-vr=active]') && eyes.left >= 2 && eyes.right >= 2,
+      );
+      async function select(x, y) {
+        await p.evaluate(([a, b]) => window.selectAt(a, b), [x, y]);
+        await p.waitForTimeout(170);
+        await p.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            ),
+        );
+      }
+      await select(0.5, 0.8);
+      await p.locator('[data-mode=iron].atlas').waitFor();
+      await select(0.73, 0.92);
+      await p.locator('[data-place=ra]').waitFor();
+      await select(0.27, 0.92);
+      await p.locator('[data-place=svc]').waitFor();
+      await select(0.15, 0.06);
+      await select(0.27, 0.41);
+      await p.locator('[data-place=glomerulus]').waitFor();
+      await select(0.86, 0.06);
+      await p.waitForFunction(() => !document.querySelector('[data-vr=active]'));
+      assert.deepEqual(errors, []);
+      console.log('PASS Kroppen indefra: stereo, pathology, both directions, new route, exit');
+      await p.close();
+    }
   } finally {
     await b.close();
   }

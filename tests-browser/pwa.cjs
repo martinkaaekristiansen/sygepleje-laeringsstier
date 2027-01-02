@@ -222,6 +222,7 @@ async function offlineGames(browser, base, catalog, root) {
       medicinregning: '.medication-training',
       'naar-kroppen-svigter': '.kin-game',
       'bag-sygdommen': '.age-game',
+      'kroppen-indefra': '.atlas [data-start]',
       'hvad-ser-patienten': '.vision-game .v-view canvas',
       'stue-13': '.s13 [data-act=start]',
     };

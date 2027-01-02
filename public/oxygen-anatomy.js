@@ -69,7 +69,7 @@ async function unionWall(parent, branches, radii, radius, color) {
 }
 // The lips open into the vestibule outside the dental arches. The roof and
 // cheeks taper only behind the molars, at the passage into the oropharynx.
-function oralCavity() {
+export function oralCavity() {
   const group = new T.Group(),
     lining = material(0xc76676, { map: tissueMap(2, 1), side: T.DoubleSide, roughness: 0.46 }),
     gums = material(0xbf5364, { roughness: 0.41 }),
